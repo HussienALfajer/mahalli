@@ -1,0 +1,1232 @@
+{
+  "note": "Fingerprint of the approved feature scope. Never edit by hand. Regenerate with `node scripts/catalogue.mjs lock` only after the owner approves a scope change.",
+  "count": 175,
+  "retired": [],
+  "features": {
+    "F-NEW-001": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:d30e3796c7329b8f",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-NEW-002": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:a0013ca41cc5e99e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-NEW-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:0dee13a1df3850cc",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-NEW-004": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:90624365116dc1b2",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-NEW-005": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "sourced",
+      "text": "sha256:6f2e0d87bcb72f98",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-NEW-006": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:d0783389188744d7",
+      "note": "sha256:3f013ba7423f625c"
+    },
+    "F-NEW-007": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:e4eccc21d293beeb",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-NEW-008": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:2e849317e1972160",
+      "note": "sha256:7c2cd3f89638cf8a"
+    },
+    "F-NEW-009": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:192aaa70f86b3670",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-NEW-010": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:6b94af09e6e6dd07",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-NEW-011": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:74d19951d96f6221",
+      "note": "sha256:59a495cd23de451c"
+    },
+    "F-NEW-012": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:560109be4fe629b1",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-USED-001": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:bbbc5802ac6ab545",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-USED-002": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:54778e8e712ca937",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-USED-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:53ba140113758b96",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-USED-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:f0365328ade12be8",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-USED-005": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:2d7480c72877be84",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-USED-006": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:c30fd34f03de9082",
+      "note": "sha256:3d8a8cb7d291747c"
+    },
+    "F-USED-007": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:240ed20192095694",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-USED-008": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:bce8aac95a2a39db",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-USED-009": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:dc74903db7f6170b",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-USED-010": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:f63773aca5efffa0",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-USED-011": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:3f933c347fc5c51c",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-ACC-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:c773f00597083d74",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-ACC-002": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:de1853d598c10398",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-ACC-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:38798721ea7d92d8",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-ACC-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:234a5991273b9a1b",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-ACC-005": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:cd707a945f693d25",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-ACC-006": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:bcb013fcaa693268",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-ACC-007": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:f58029334c0324c9",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-ACC-008": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:fec6a812cc6533d9",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:cc87772556b3c2d3",
+      "note": "sha256:d8ef8d418b5ef52d"
+    },
+    "F-REP-002": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:3fcaa1c8f156288a",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-003": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "sourced",
+      "text": "sha256:ff30177aee82eb86",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:bec6914aa974408e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-005": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:84b045f12103c3d5",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-006": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:1b71cdd300339540",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-007": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:fe449c68ada489e3",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-008": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:8885751f086d8d48",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-009": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "field",
+      "text": "sha256:ee1e1e8f63800991",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-010": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:6f46d7ca313b1695",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-011": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:2f9a3d366e703846",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-012": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:03e5e57db76beb3e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-013": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:48230b717dafeed2",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-014": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:9db89366c919c241",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-015": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:fb1f15d95f59a85e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-016": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:b2ed134219c52f41",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-017": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:75baecf1f3b24971",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-018": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:fa379d793c3dad70",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-019": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:f896b831582c798b",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-REP-020": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:1fd6a8d498d1a7df",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-SWS-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:fec6bda649593fbb",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-SWS-002": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:5ca97bab5573cfcc",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-SWS-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:e2a33e4b23969d09",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-SWS-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:f41bc2920d533c07",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-SWS-005": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:51c0ce042e13117d",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PRT-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:ff019ed8cb692779",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PRT-002": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:b835a0b3fec1038b",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PRT-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:6e0d132e92e6c796",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PRT-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:4ac310591df8f724",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PRT-005": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:6e29950db9cc2eef",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PRT-006": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:d2dfff555b6bf58e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PRT-007": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:4492a8d854345b84",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:fa2486b40e9914f6",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-002": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:47c520faa5154bdd",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:5f766d162f5ff425",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:c34991b78fd11a4b",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-005": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "field",
+      "text": "sha256:d6029cd409662aa8",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-006": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:054d3a46c00263cd",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-007": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:27ec50ae02f799b4",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-008": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:01267b9bc7237b3a",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-009": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:75f0a443d1ff2364",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-010": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:3d7016c28ffb2c4e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-011": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:cc720e24175c9dd0",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-TOP-012": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:d107f597359fbed1",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:ed94388a7769dc91",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-002": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "field",
+      "text": "sha256:f172e932b0411de2",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:e3a55c2a57c8d24e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:b61046ce0ca0e61a",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-005": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "sourced",
+      "text": "sha256:353d9ca5c2e4443e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-006": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:589aa8b158ae2414",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-007": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:1b9d8fbaecfcd678",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-008": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:65118c38549fa769",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-009": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:c80ef6bc97911b0d",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-010": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:9ad9cf8f1863c43e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-011": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:ea63f707e75bee27",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-012": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:166a5e347202cb88",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-013": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:8fc2f4ebdc09ac42",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-POS-014": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:5b712558eda0f2a5",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PUR-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:f4d4947e7b2ce3e8",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PUR-002": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:4e70a68baeb1083c",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PUR-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:415d1c1e9808d9d3",
+      "note": "sha256:870f7ada30b4711c"
+    },
+    "F-PUR-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:6d1ed17d5345e631",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PUR-005": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:85928c919be8987a",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PUR-006": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:3a472e9183b66145",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-PUR-007": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:d3c135609ae4f72a",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-DEB-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:f91eb42ca64625f9",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-DEB-002": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:216e11b7244153ed",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-DEB-003": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:25621b3ebf92d559",
+      "note": "sha256:ca86548ea2043906"
+    },
+    "F-DEB-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:c4ed9ffbabbc568e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-DEB-005": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:debc33216aabf175",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-DEB-006": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:30236db8a2545c92",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-DEB-007": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:6f3d90c958b689b2",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-DEB-008": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:98f01f139aeefe6d",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-DEB-009": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:f136581b692e9ca4",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CSH-001": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:bf2e763f4ad1fc58",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CSH-002": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:2e5a2677cf90de9b",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CSH-003": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:f298d93a900edacc",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CSH-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:71269cbd533ea408",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CSH-005": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:b7e6edbf75367b39",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CSH-006": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "sourced",
+      "text": "sha256:13fe968a431cf5de",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CSH-007": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:64b9c11d409ea802",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CSH-008": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:4d71757803f9f489",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CSH-009": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:db13441d7437fbc0",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CSH-010": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:859d030a9a2c537a",
+      "note": "sha256:20bdd497631483c1"
+    },
+    "F-CSH-011": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:95ed855868e7ac2b",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-EMP-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:7c69520febafc102",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-EMP-002": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:05e2e3040d318e9b",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-EMP-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:07c00da780d80bd2",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-EMP-004": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:48f0b308f301fedf",
+      "note": "sha256:57067519076d08ae"
+    },
+    "F-EMP-005": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:a2bc7dc2b022a9fe",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-EMP-006": {
+      "phase": 2,
+      "differentiator": true,
+      "evidence": "sourced",
+      "text": "sha256:515b796b6b6b993e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-EMP-007": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:d6d9df3ec37c6721",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-EMP-008": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:d309e38bd1090a6c",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-EMP-009": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:558e1df8bb4f5d62",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-EMP-010": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:a36f2c4f80125bf0",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-EMP-011": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:8f4dcb28acb6f683",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-RPT-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:1b1b8d07c7746ca3",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-RPT-002": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:ac10c80640282535",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-RPT-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:8119b66ddaf78fed",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-RPT-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:1d7cf8855e2c8efb",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-RPT-005": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:e0295a4c7ee2c1c1",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-RPT-006": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:ba6cceb9eea38e5d",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-RPT-007": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:7ba00dfd8299f578",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-RPT-008": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:8be7bf91f4e41357",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-RPT-009": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:4b6540a32f542216",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-RPT-010": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:4a09c9695e27b81c",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CRM-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:a5282ea14751cd34",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CRM-002": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:a647ae8cefa848bb",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CRM-003": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:1a6089835a5497a4",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CRM-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:8e18afb598845d03",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CRM-005": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:8bc5fc466abf4cc3",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CRM-006": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:375146d33bcaa0e8",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CRM-007": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:ec864eee3510f3a4",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CRM-008": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:01a8fe8b5b4be2e6",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-CRM-009": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:cda5cea573c6d64e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BRN-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:adc8617934c88be2",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BRN-002": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:153f884834cc5d58",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BRN-003": {
+      "phase": 2,
+      "differentiator": true,
+      "evidence": "sourced",
+      "text": "sha256:387cc678672ed6a9",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BRN-004": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:efb420b97d1aa3c5",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BRN-005": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:a0114c9a91ef5134",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BRN-006": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:bcfec421277c0a0c",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-OFF-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:07f19e3ed3dafab3",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-OFF-002": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:7fc062fa6bea58a1",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-OFF-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:b9a8403c311e9055",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-OFF-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:635438f3f3e19a01",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-OFF-005": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:cede936f0d2f04fb",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-OFF-006": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:542912965c43d619",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-OFF-007": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:2a6c074924cd199b",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-OFF-008": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:06b6a97dc54e2315",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BAK-001": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:fa5477425b961bc4",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BAK-002": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:0a31f0f9388ebdfb",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BAK-003": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:47e145a44b967043",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BAK-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:4bdfd4cad1576066",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BAK-005": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:0fb4ffd90cbe6760",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BAK-006": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:61dab77ab25c8acf",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-BAK-007": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:0b040610a7f47335",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-LIC-001": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:560cd93a12761c29",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-LIC-002": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:d65d887d7ed5668e",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-LIC-003": {
+      "phase": 1,
+      "differentiator": true,
+      "evidence": "inferred",
+      "text": "sha256:9dfefef466b54aef",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-LIC-004": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:b2d06d3afa3850c6",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-LIC-005": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:31ccaf581a3bdecc",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-LIC-006": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:fe502e2682b3e16d",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-LIC-007": {
+      "phase": 2,
+      "differentiator": false,
+      "evidence": "inferred",
+      "text": "sha256:f847bacfc53e8f94",
+      "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-LIC-008": {
+      "phase": 3,
+      "differentiator": false,
+      "evidence": "sourced",
+      "text": "sha256:fc4a80c5aef093b8",
+      "note": "sha256:e3b0c44298fc1c14"
+    }
+  }
+}

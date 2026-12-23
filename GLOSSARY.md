@@ -1,0 +1,190 @@
+# Glossary
+
+One English term per concept, with the Arabic the shop person sees. Read it before naming anything in code or writing interface text.
+
+How it works:
+
+- The English term is the link between documents, code identifiers and translation keys. Use the same word everywhere; do not introduce a synonym.
+- The Arabic column is the wording of the approved scope report (a few terms are in the form the module files use, for example the singular «سند صرف»), in the trade's own vocabulary. Interface strings start from it. A spec quotes the final string exactly, and a string that differs from this column is a change to this file in the same commit.
+- A new entity, status value or document type gets a row here in the same commit that introduces it.
+- Code identifiers are added to each row when the entity is first built; none exist yet.
+- Arabic is written in Arabic script, never transliterated. In documents, terms that are not in this file are described in English and the Arabic is decided with the owner in the slice spec.
+
+Contents: Product and people · Devices and stock · Used devices · Repair · Software services and parts · Top-up · Sales and documents · Money and cash boxes · Debts and installments · Staff and control · Sync and data · Words to keep apart
+
+## Product and people
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| Mahalli | محلّي | The product. The name is one configuration value (Q-11). |
+| Shop | محل | The business that uses the system; also a warranty type (the shop's own warranty, as opposed to the agent's). |
+| Owner | المالك | The person who owns the shop and holds every permission. |
+| Agent | وكيل | Three uses, always qualified: brand agent (agent warranty), reseller agent (sells activation codes), agent line (خط وكيل, an operator SIM for selling balance). |
+| Trader | تاجر | A customer type that buys at the trader price. |
+| Supplier | المورد | Whoever the shop buys stock from. |
+| Guarantor | كفيل | The person who guarantees an installment contract. |
+
+## Devices and stock
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| Device unit | قطعة | One physical phone, identified by its IMEI. Never "item" or "product", which mean the model. The report's word «قطعة» is also everyday Arabic for a spare part, so the interface wording is settled in the slice spec. |
+| IMEI | IMEI | The 15-digit device identifier; a dual-SIM device has two (IMEI 1, IMEI 2). |
+| In stock | في المخزون | Device unit status. |
+| Sold | مباع | Device unit status. |
+| On a repair ticket | على تذكرة صيانة | Device unit status. |
+| At an external workshop | عند ورشة خارجية | Device unit status. |
+| Returned to supplier | مرتجع للمورد | Device unit status. |
+| Consignment | أمانة / برسم الأمانة | Device unit status and arrangement: the device belongs to someone else and the shop sells it for them. |
+| Missing | مفقود | Device unit status. |
+| Device registration, customs status | التعريف / الجمركة | Optional attribute per IMEI (Q-01). |
+| Fixed local price | سعر محلي ثابت | An item excluded from bulk repricing by exchange rate. |
+| Awaiting supplier | بانتظار المورد | The bin for defective goods waiting for the supplier's credit. |
+| Retail price | مفرق | Price tier. |
+| Wholesale price | جملة | Price tier. |
+| Trader price | سعر تاجر | Price tier. |
+| Price code | رمز سعر | A code on the label that hides the cost from the customer. |
+| To-buy list | للشراء | Items to reorder. |
+| Low-stock list | قائمة النواقص | Items below their minimum quantity. |
+| Stock count | جرد | Counting stock and recording differences. |
+
+## Used devices
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| Used-device purchase voucher | سند شراء مستعمل | The document for buying a device from a person, with the seller's identity. |
+| Declaration of ownership | «أقر بأن الجهاز ملكي وغير مسروق» | The seller's signed statement on the voucher. |
+| Trade-in | التبديل | The customer hands in a device as part of the payment for another. |
+| Trade-in difference | فرق التبديل | What the customer pays on top of the device handed in. |
+| Grade: new in box | جديد بالكرتونة | Condition grade. |
+| Grade: very clean | نظيف جدًا | Condition grade. |
+| Grade: clean | نظيف | Condition grade. |
+| Grade: visibly used | مستعمل واضح | Condition grade. |
+| Grade: for parts | للقطع | Condition grade. |
+| Reported, do not buy | مبلَّغ عنه / لا تشترِ | The shop's local list of IMEIs not to buy. |
+| Inspection warranty | ضمان فحص | A short warranty on a used device. |
+
+## Repair
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| Repair ticket | تذكرة صيانة | The record of one device received for repair, from intake to delivery. |
+| Intake receipt | إيصال استلام | The printed receipt handed to the customer at intake. |
+| Passcode | رمز القفل | The device unlock code or pattern; protected data (F-REP-003). |
+| Status: received | مستلَم | Repair ticket status. |
+| Status: under inspection | قيد الفحص | Repair ticket status. |
+| Status: awaiting customer approval | بانتظار موافقة الزبون | Repair ticket status. |
+| Status: awaiting part | بانتظار قطعة | Repair ticket status. |
+| Status: under repair | قيد الإصلاح | Repair ticket status. |
+| Status: ready for delivery | جاهز للتسليم | Repair ticket status. |
+| Status: delivered | مُسلَّم | Repair ticket status. |
+| Outcome: repaired | تم الإصلاح | Repair outcome. |
+| Outcome: cannot be repaired | لا يمكن إصلاحه | Repair outcome. |
+| Outcome: customer refused the price | رفض الزبون السعر | Repair outcome. |
+| Outcome: warranty return | مرتجع ضمان | Repair outcome. |
+| Deposit | عربون | Money taken in advance on a repair ticket. |
+| Inspection fee | رسم فحص | A fee taken when the ticket is priced after inspection ("inspection first", فحص أولًا); deducted at delivery or refunded with a voucher on cancellation (F-REP-007). |
+| Part needed | قطعة مطلوبة | A part request on a ticket; its states are needed (مطلوبة), ordered from the supplier (طُلبت من المورد), arrived (وصلت). |
+| External repair | الصيانة الخارجية | Sending the device to another workshop. |
+| Devices outside the shop now | الأجهزة خارج المحل الآن | The list of devices at external workshops. |
+| Repair warranty | ضمان الصيانة | The warranty on a repair; a return under it opens a warranty ticket (تذكرة ضمان). |
+| Unclaimed devices | الأجهزة غير المستلمة | Devices ready but not collected. |
+
+## Software services and parts
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| Flashing | التفليش | Software service type. |
+| Network unlocking | فك الشبكة | Software service type. |
+| FRP or iCloud bypass | تخطي FRP أو iCloud | Software service type; needs the customer's identity and declaration (F-SWS-002). |
+| Data transfer | نقل البيانات | Software service type. |
+| Tool credit | كريديت | Prepaid balance on a servicing tool. |
+| Part grade: original | أصلي | Spare part quality grade. |
+| Part grade: original pulled | أصلي سحب | Spare part quality grade. The report names the grade and does not define it. |
+| Part grade: copy | كوبي | Spare part quality grade. |
+
+"IMEI change" (تغيير IMEI) is deliberately not a service type in the system (F-SWS-003).
+
+## Top-up
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| Balance wallet | محفظة رصيد | The shop's prepaid balance with one operator or service, from which top-ups are sold. Not an e-wallet. |
+| Agent line | خط وكيل | An operator SIM the shop uses to transfer balance. |
+| Failed or disputed transfer | تحويل فاشل أو متنازع عليه | Top-up status. |
+| Debts to distributors | ديون الموزعين | What the shop owes balance distributors. |
+
+## Sales and documents
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| Invoice | فاتورة | The sales document. Never edited after issue (C-07). |
+| Voucher | سند | A numbered document of a money or stock movement. |
+| Receipt voucher | سند قبض | Money received from a customer. |
+| Payment voucher | سند صرف | Money paid to a supplier or as an expense. |
+| Credit note | إشعار دائن | The document that reverses an invoice or records a supplier's credit. |
+| Reversal entry | قيد عكسي | The ledger entry that cancels another; the only way to "delete". |
+| Deleted, modified, refunded report | محذوف، معدَّل، مسترجَع | The daily report of cancelled, changed and returned transactions. |
+| Credit sale | آجل | A sale paid later; the amount goes on the customer's account. |
+| Transfer | تحويل | Payment method. The report lists it next to e-wallets and remittance without defining it. |
+| Remittance | حوالة | Payment method. Listed by the report, not defined. |
+| On account | على الحساب | Payment method: added to the customer's account. |
+| Branch transfer voucher | سند تحويل بين الفروع | Stock moved between branches. |
+
+## Money and cash boxes
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| SYP | ليرة | The Syrian pound. The new pound equals 100 old pounds (C-01). |
+| SYP only mode | ليرة فقط | The default display policy: customers see SYP only (C-03). |
+| Show the equivalent in old pounds | أظهر المعادل بالقديمة | The switch for the transition period. The report also writes it «أظهر المعادل بالليرة القديمة»; the slice spec settles the final string. |
+| Exchange rate | سعر الصرف | The rate from the owner's dated table; official or market (F-CSH-002). |
+| Cash box | صندوق | A place money is held and counted: one for each currency the shop holds and one for each e-wallet (F-CSH-005). |
+| Safe | خزنة | The cash box that holds money outside the drawer. |
+| Daily close | إقفال يومي | Counting each cash box at the end of the day and recording the difference. |
+| Owner withdrawals | مسحوبات المالك | Money the owner takes; a separate type, not an expense. |
+| E-wallet | محفظة إلكترونية | A mobile payment service the shop receives or pays money through. Service names are data, never code (C-04). |
+
+## Debts and installments
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| Customer account | ذمة الزبون | What a customer owes, per currency. |
+| Supplier account | ذمة المورد | What the shop owes a supplier, per currency. |
+| Owed to suppliers | المستحق للموردين | The total on the owner's dashboard. |
+| Promised to pay on | وعد بالدفع في | The date field on a debt. |
+| Installment contract | عقد تقسيط | The contract for a sale paid on a schedule. |
+| Due this week | مستحق هذا الأسبوع | Installment list. |
+| Late | متأخر | Installment list. |
+| Pledge | رهن | An item held as security. |
+| Consignment amounts owed | ذمم الأمانة | What the shop owes owners of consigned devices. |
+
+## Staff and control
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| Audit log | سجل العمليات | The append-only record of sensitive actions (F-EMP-004). |
+| Price override | تجاوزات السعر | Selling at a price other than the listed one. |
+| Today's exceptions | استثناءات اليوم | The owner's daily summary of unusual actions. |
+| Return rate | نسبة الرجوع | Share of repairs that come back, per technician or parts supplier. |
+
+## Sync and data
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| Last sync | آخر مزامنة | The indicator that is always visible (F-OFF-002). |
+| Paper ledger | الدفتر | What the shop uses today; the quick-start import begins from it. |
+| Commercial register | السجل التجاري | Shop identity field for statutory invoices. |
+| Tax number | الرقم الضريبي | Shop identity field for statutory invoices. |
+| Chamber of commerce | غرفة التجارة | Shop identity field for statutory invoices. |
+
+## Words to keep apart
+
+- **Credit sale (آجل)** puts the amount on the customer's account with no schedule; an **installment sale (تقسيط)** has a contract and a schedule.
+- **Deposit (عربون)** is money taken in advance on a repair ticket; a **down payment** is the first payment of an installment contract.
+- **Balance wallet (محفظة رصيد)** holds operator balance the shop resells; an **e-wallet** holds the shop's own money and is treated as a cash box.
+- **Device warranty** covers a sold device (agent or shop); **repair warranty (ضمان الصيانة)** covers a repair; **inspection warranty (ضمان فحص)** covers a used device for a short period.
+- **Consignment (أمانة)** is someone else's device sold by the shop; **trade-in (التبديل)** makes the device the shop's own.
+- **Return** means a customer returning goods; **return rate (نسبة الرجوع)** means repairs that come back; **purchase return** means goods sent back to a supplier. Qualify the word every time.
+- **Agent (وكيل)** always needs its qualifier: brand agent, reseller agent, agent line.
+- **Serial number** is not IMEI. Competitors say "serial"; Mahalli validates and tracks IMEI and stores the serial number as a separate field.

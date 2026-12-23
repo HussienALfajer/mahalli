@@ -1,0 +1,25 @@
+# Claude Code: personal, per-machine files
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+
+# Secrets and signing material: never committed (see CLAUDE.md, "Git")
+secrets/
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# Data that must not enter the repository
+*.dump
+*.sql.gz
+*.bak
+
+# Tooling and operating system
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,705 @@
+{
+  "note": "Delivery state per feature. Statuses: not_started, specified, in_progress, implemented, verified, deferred. A verified entry also carries verified: { date, evidence }.",
+  "features": {
+    "F-NEW-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-NEW-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-NEW-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-NEW-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-NEW-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-NEW-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-NEW-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-NEW-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-NEW-009": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-NEW-010": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-NEW-011": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-NEW-012": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-USED-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-USED-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-USED-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-USED-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-USED-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-USED-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-USED-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-USED-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-USED-009": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-USED-010": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-USED-011": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-ACC-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-ACC-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-ACC-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-ACC-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-ACC-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-ACC-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-ACC-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-ACC-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-009": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-010": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-011": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-012": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-013": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-014": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-015": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-016": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-017": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-018": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-019": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-REP-020": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-SWS-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-SWS-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-SWS-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-SWS-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-SWS-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PRT-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PRT-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PRT-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PRT-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PRT-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PRT-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PRT-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-009": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-010": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-011": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-TOP-012": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-009": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-010": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-011": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-012": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-013": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-POS-014": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PUR-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PUR-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PUR-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PUR-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PUR-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PUR-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-PUR-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-DEB-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-DEB-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-DEB-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-DEB-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-DEB-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-DEB-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-DEB-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-DEB-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-DEB-009": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CSH-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CSH-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CSH-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CSH-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CSH-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CSH-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CSH-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CSH-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CSH-009": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CSH-010": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CSH-011": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-EMP-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-EMP-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-EMP-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-EMP-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-EMP-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-EMP-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-EMP-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-EMP-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-EMP-009": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-EMP-010": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-EMP-011": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-RPT-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-RPT-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-RPT-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-RPT-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-RPT-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-RPT-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-RPT-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-RPT-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-RPT-009": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-RPT-010": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CRM-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CRM-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CRM-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CRM-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CRM-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CRM-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CRM-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CRM-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-CRM-009": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BRN-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BRN-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BRN-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BRN-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BRN-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BRN-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-OFF-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-OFF-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-OFF-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-OFF-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-OFF-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-OFF-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-OFF-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-OFF-008": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BAK-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BAK-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BAK-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BAK-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BAK-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BAK-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-BAK-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-LIC-001": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-LIC-002": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-LIC-003": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-LIC-004": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-LIC-005": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-LIC-006": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-LIC-007": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-LIC-008": {
+      "status": "not_started",
+      "slice": null
+    }
+  }
+}
