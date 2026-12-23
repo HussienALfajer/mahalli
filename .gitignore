@@ -30,3 +30,6 @@ build/
 .flutter-plugins-dependencies
 ephemeral/
 apps/client/lib/src/l10n/generated/
+
+# What an image test draws when it differs from the approved image
+**/test/**/failures/

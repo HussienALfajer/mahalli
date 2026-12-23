@@ -2,6 +2,18 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Harness built (M0, step 3)
+
+- Decision by the owner: step 3 first, then a second session on the design before M1, because the screens of the skeleton did not please or need changes. Which changes was not said yet. Recorded in `docs/decisions/README.md` and STATUS.
+- Done: `scripts/product-check.mjs` (format, analysis, tests, builds, called by `verify.mjs`), `scripts/test-count.mjs` with its numbers, checks of the pinned Flutter and the oldest systems, `.github/workflows/check.yml` for Windows and Linux, the component sheet as approved images, three path rules in `.claude/rules/`, and in `/close-slice` the condition that the journey and an image of both platforms are part of the record.
+- Verified by: each protection was seen failing once on purpose (a wrong test, a skipped one, 19 of 20 tests, another Flutter version, Windows 7 in the manifest, a second `minSdk`). `node scripts/verify.mjs`: OK in 59 seconds on this machine, 157 tests and 3 builds. On GitHub, Linux passed at the first run: 87 tests, the server, the Android release for all processors. Windows passed every test there, the approved images included, and stopped at the test count, which was two behind; corrected.
+- Found: a flake in the kill tests, under load only. Programs started with `dart run` at the same time share a temporary folder of libraries and delete it for each other. They are now built first and run in three files side by side: 23 seconds for the package instead of 98.
+- The approved images are compared on Windows only, as 0004 says. Whether they are equal on Linux was not tried.
+- Tried and rejected: the Android debug build for a phone's processor in the local check. It needs an engine of 180 MB that nothing else on this machine uses; the check builds for the emulator, and GitHub builds the release for all processors.
+- Two builds of Android seemed to crash; both were ended by a time limit of the session itself while the engine was downloading. The engine fetched through a temporary mirror in the session before had to be fetched again, because Gradle ties a file to the address it came from.
+- Not verified: hosting the server on Linux, HTTPS, and everything STATUS names.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Walking skeleton built (M0, step 2)
 
 - Done: the five packages of the workspace (`rules`, `sync`, `data`, `server`, `client`), `scripts/setup.mjs`, `tokens.mjs`, `source-rules.mjs` and `e2e.mjs`, and Flutter 3.50.4 pinned in `.fvmrc`. No catalogue feature, so no slice ID and no spec.

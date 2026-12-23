@@ -133,8 +133,19 @@ export function checkSource() {
 
   for (const file of staleTokenFiles()) problems.push(`${file} does not agree with docs/design/tokens.json; run: node scripts/tokens.mjs`);
 
-  // The product's name stands in three places that cannot read each other.
   const read = (file) => readFileSync(join(ROOT, file), 'utf8');
+
+  // The oldest systems the client runs on stand once each, in the files that build it.
+  const oldest = {
+    'apps/client/android/app/build.gradle.kts': ['Android 7.0 (minSdk = 24)', /\bminSdk\s*=\s*(.*)/g, '24'],
+    'apps/client/windows/runner/runner.exe.manifest': ['Windows 10', /<supportedOS Id="([^"]*)"/g, '{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}'],
+  };
+  for (const [file, [system, finds, wanted]] of Object.entries(oldest)) {
+    const found = [...read(file).matchAll(finds)].map((match) => match[1].trim());
+    if (found.join() !== wanted) problems.push(`${file}: the oldest system is ${system} and stands once (decision 0003); found: ${found.join(', ') || 'nothing'}`);
+  }
+
+  // The product's name stands in three places that cannot read each other.
   const name = JSON.parse(read(`${CLIENT}src/l10n/app_ar.arb`)).appName;
   const others = {
     'apps/client/android/app/src/main/res/values/strings.xml': (text) => /<string name="app_name">([^<]*)</.exec(text)?.[1],

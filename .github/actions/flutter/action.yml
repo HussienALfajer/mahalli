@@ -1,0 +1,25 @@
+name: Flutter
+description: The Flutter version pinned in .fvmrc, and the packages and SQLite libraries of the repository.
+
+runs:
+  using: composite
+  steps:
+    - id: pinned
+      shell: bash
+      run: echo "version=$(node -p "JSON.parse(require('fs').readFileSync('.fvmrc', 'utf8')).flutter")" >> "$GITHUB_OUTPUT"
+    - id: stored
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/fvm/versions/${{ steps.pinned.outputs.version }}
+        key: flutter-${{ runner.os }}-${{ steps.pinned.outputs.version }}
+    - if: steps.stored.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ steps.pinned.outputs.version }}
+      run: git clone --quiet --depth 1 --branch "$VERSION" https://github.com/flutter/flutter.git "$HOME/fvm/versions/$VERSION"
+    - shell: bash
+      env:
+        VERSION: ${{ steps.pinned.outputs.version }}
+      run: |
+        "$HOME/fvm/versions/$VERSION/bin/flutter" --version
+        node scripts/setup.mjs

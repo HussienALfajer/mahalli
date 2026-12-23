@@ -11,16 +11,17 @@ The first file a session reads. It is overwritten at the end of every session th
 
 ## Now
 
-Steps 1 and 2 of M0 are finished: every decision the skeleton needed has an accepted record, and the skeleton runs on Windows, on an Android emulator and with a real server. The four test layers of 0004 were each exercised once:
+M0 is finished: every decision the skeleton needed has an accepted record, the skeleton runs on Windows, on an Android emulator and with a real server, and one command checks everything.
 
-- Layers 1 and 2: 155 tests (`packages/rules` 20, `packages/sync` 12, `packages/data` 40, `apps/server` 15, `apps/client` 68). `verify.mjs` does not run them yet.
-- Layer 3: `node scripts/e2e.mjs` passes, with each platform once as the first work device and once as the one that joins.
-- Layer 4: the release builds were used by hand; images in `docs/specs/evidence/M0-walking-skeleton/`.
+- `node scripts/verify.mjs` runs format, analysis, 157 tests (`packages/rules` 20, `packages/sync` 12, `packages/data` 40, `apps/server` 15, `apps/client` 70) and the builds of the server, Windows and Android. A skipped test, fewer tests without a reason, or another Flutter than the pinned one fails it.
+- The same script runs on GitHub for every pull request: Windows with the approved images and the Windows release, Linux with the server, its tests and the Android release.
+- `node scripts/e2e.mjs` is the journey (layer 3); images of the release builds in use (layer 4) are in `docs/specs/evidence/M0-walking-skeleton/`.
 
 ## Next
 
-1. Step 3 of M0, the harness: build, lint and tests inside `scripts/verify.mjs`; a check that the installed Flutter is the pinned one; a failure when a test is skipped or the number of tests falls; continuous integration, which also builds the server and runs the sync tests on Linux; the approved image of the component sheet at both densities (0013); path-scoped rules in `.claude/rules/`. Run it on Opus 5.6 at `high`: it decides what every later slice is checked by, and Linux is new ground.
-2. Before M1, two decisions with the owner: the list of feature switches (D-15, first part), then navigation and the home screen (D-16), chosen from drawn samples. Run them on Opus 5.6 at `high`.
+1. **A second design session with the owner (D-13), before M1.** The owner looked at the screens of the skeleton and wants the look changed; what exactly is not said yet, so the session starts by asking. Judge the look on drawn screens of a real shop (an invoice, the stock, a repair ticket) on a phone and on Windows, not on the sign-in and trial screens. Start from the component sheet, `apps/client/test/approved/components-touch.png` and `components-desk.png`. The result is a record that supersedes 0013 where it differs, the changed tokens and components, and new approved images. Run it on Opus 5.6 at `high`: every later screen inherits it.
+2. Then two decisions with the owner: the list of feature switches (D-15, first part), then navigation and the home screen (D-16), chosen from drawn samples in the final look. Opus 5.6 at `high`.
+3. M1 also waits for the gate of 0003 on a real low-end phone.
 
 ## Waiting on the owner
 
@@ -38,8 +39,9 @@ Steps 1 and 2 of M0 are finished: every decision the skeleton needed has an acce
 
 ## Known problems
 
-- The server program was seen running on Windows only, and over plain HTTP on this computer. Linux and HTTPS are untested; Linux belongs to step 3 of M0.
+- The server is built and tested on Linux by GitHub only; it was never hosted, and HTTPS is untested.
 - Not in the skeleton and needed before a real shop: a way back in when the owner forgets the PIN, a screen to add staff or remove a work device (the data layer does both), a notice on the first device when another one has joined, the application's own icon, and a release key (the release APK is signed with the debug key until D-14).
+- Nothing on GitHub forces a pull request to wait for its checks: `main` has no branch protection. A session holds to the rule in `CLAUDE.md`, "Git".
 - Two copies of the Windows application opened at the same time were not tried.
 - `docs/research/README.md` says the reports are kept exactly as delivered. The copy of the practices report carries one section added during setup, which the table row in the same file says. The folder is protected by a deny rule, so a session cannot reword the sentence; the owner can, or can leave it.
 - The Stop hook was tested by running its script, not yet seen firing at the end of a live turn. If a session ends a reply while `node scripts/verify.mjs --quick` fails and nothing objects, the hook is not loaded: say so.
