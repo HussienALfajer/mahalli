@@ -2,6 +2,17 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Correction: UI SDK exists, and it is for the web
+
+- Corrects the entry below, which says that no product named "UI SDK" was found. The owner pointed out that there is one. It is at https://ui-sdk.dev, its code is in `vercel-labs/ui`, and its packages are published by shadcn. The earlier session relied on a search summary and did not look at npm.
+- What it is: a TypeScript library of interface behaviours (keyboard, focus, selection, popups, drag and drop, accessibility) and more than 50 unstyled components, with adapters for React, Vue, Svelte, Solid, Web Components and Angular. Beta (0.1.0-beta.26), Apache-2.0.
+- With Flutter: no. There is no Dart or Flutter adapter, and its core works on browser elements and browser events, which Flutter does not have. A proposal for React Native (issue 1530) is open without an answer.
+- Result: 0003 and 0013 stand; nothing adopted. Flutter's Material components already bring the behaviours this library adds to the web.
+- Where it could fit later: pages that open in a browser, if they are built as web pages. These are the control panel (F-LIC-011), the repair tracking page (F-REP-017) and the customer portal (F-DEB-009). How they are built is not decided.
+- Seen on the way, not evaluated: `shadcn_ui` and `forui`, third-party Flutter packages with the shadcn look. Using one would need a record that supersedes part of 0013.
+- Verified by: its documentation, repository and package data, read and not run; `node scripts/verify.mjs`: OK.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Navigation added to the plan; Vercel's interface kits checked
 
 - Decision by the owner: navigation and the home screen get their own decision session before M1. The design guide had not said that they were missing.
