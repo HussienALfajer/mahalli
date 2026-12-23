@@ -1,0 +1,110 @@
+{
+  "about": "Where every feature of the catalogue belongs (decision 0015): in the core, which every shop has, in one switch, or under \"later\", a release 3 feature that gets its place when it is scheduled. Keys are permanent. node scripts/verify.mjs checks this file against the module tables.",
+  "switches": {
+    "devices": {
+      "name": "الأجهزة",
+      "release": 1,
+      "needs": [],
+      "needsConnectedMode": false,
+      "features": [
+        "F-NEW-001", "F-NEW-002", "F-NEW-003", "F-NEW-004", "F-NEW-005", "F-NEW-006", "F-NEW-008", "F-NEW-009",
+        "F-NEW-010", "F-NEW-011", "F-NEW-012"
+      ]
+    },
+    "used": {
+      "name": "المستعمل والتبديل",
+      "release": 1,
+      "needs": ["devices"],
+      "needsConnectedMode": false,
+      "features": [
+        "F-USED-001", "F-USED-002", "F-USED-003", "F-USED-004", "F-USED-005", "F-USED-006", "F-USED-007", "F-USED-008",
+        "F-USED-009", "F-USED-010", "F-USED-011", "F-PRT-004"
+      ]
+    },
+    "repair": {
+      "name": "الصيانة وقطع الغيار",
+      "release": 1,
+      "needs": [],
+      "needsConnectedMode": false,
+      "features": [
+        "F-REP-001", "F-REP-002", "F-REP-003", "F-REP-004", "F-REP-005", "F-REP-006", "F-REP-007", "F-REP-008",
+        "F-REP-009", "F-REP-010", "F-REP-011", "F-REP-012", "F-REP-013", "F-REP-014", "F-REP-015", "F-REP-016",
+        "F-REP-017", "F-REP-018", "F-REP-019", "F-REP-020", "F-PRT-001", "F-PRT-002", "F-PRT-003", "F-PRT-005",
+        "F-PRT-006", "F-PRT-007", "F-RPT-003", "F-RPT-008"
+      ]
+    },
+    "software": {
+      "name": "خدمات السوفت وير",
+      "release": 1,
+      "needs": [],
+      "needsConnectedMode": false,
+      "features": [
+        "F-SWS-001", "F-SWS-002", "F-SWS-003", "F-SWS-004", "F-SWS-005"
+      ]
+    },
+    "topup": {
+      "name": "الشحن والخدمات الرقمية",
+      "release": 1,
+      "needs": [],
+      "needsConnectedMode": false,
+      "features": [
+        "F-TOP-001", "F-TOP-002", "F-TOP-003", "F-TOP-004", "F-TOP-005", "F-TOP-006", "F-TOP-007", "F-TOP-008",
+        "F-TOP-009", "F-TOP-010", "F-TOP-011", "F-TOP-012"
+      ]
+    },
+    "installments": {
+      "name": "التقسيط",
+      "release": 2,
+      "needs": [],
+      "needsConnectedMode": false,
+      "features": [
+        "F-DEB-005", "F-DEB-006", "F-DEB-007"
+      ]
+    },
+    "branches": {
+      "name": "الفروع",
+      "release": 2,
+      "needs": [],
+      "needsConnectedMode": true,
+      "features": [
+        "F-BRN-002", "F-BRN-003", "F-BRN-004", "F-BRN-005"
+      ]
+    },
+    "payroll": {
+      "name": "الرواتب والعمولات والدوام",
+      "release": 2,
+      "needs": [],
+      "needsConnectedMode": false,
+      "features": [
+        "F-EMP-008", "F-EMP-009", "F-EMP-010"
+      ]
+    },
+    "cloud_backup": {
+      "name": "النسخ الاحتياطي السحابي",
+      "release": 2,
+      "needs": [],
+      "needsConnectedMode": true,
+      "features": [
+        "F-BAK-006"
+      ]
+    }
+  },
+  "core": [
+    "F-NEW-007", "F-ACC-001", "F-ACC-002", "F-ACC-003", "F-ACC-004", "F-ACC-005", "F-ACC-006", "F-ACC-007",
+    "F-POS-001", "F-POS-002", "F-POS-003", "F-POS-004", "F-POS-005", "F-POS-006", "F-POS-007", "F-POS-008",
+    "F-POS-009", "F-POS-010", "F-POS-011", "F-POS-012", "F-POS-013", "F-PUR-001", "F-PUR-002", "F-PUR-003",
+    "F-PUR-004", "F-PUR-005", "F-PUR-006", "F-DEB-001", "F-DEB-002", "F-DEB-003", "F-DEB-004", "F-DEB-008",
+    "F-CSH-001", "F-CSH-002", "F-CSH-003", "F-CSH-004", "F-CSH-005", "F-CSH-006", "F-CSH-007", "F-CSH-008",
+    "F-CSH-009", "F-CSH-010", "F-CSH-011", "F-EMP-001", "F-EMP-002", "F-EMP-003", "F-EMP-004", "F-EMP-005",
+    "F-EMP-006", "F-EMP-007", "F-RPT-001", "F-RPT-002", "F-RPT-004", "F-RPT-005", "F-RPT-006", "F-RPT-007",
+    "F-RPT-009", "F-CRM-001", "F-CRM-002", "F-CRM-003", "F-CRM-004", "F-CRM-005", "F-CRM-006", "F-CRM-007",
+    "F-CRM-008", "F-BRN-001", "F-BRN-006", "F-OFF-001", "F-OFF-002", "F-OFF-003", "F-OFF-004", "F-OFF-005",
+    "F-OFF-006", "F-OFF-007", "F-OFF-008", "F-BAK-001", "F-BAK-002", "F-BAK-003", "F-BAK-004", "F-BAK-005",
+    "F-LIC-001", "F-LIC-002", "F-LIC-003", "F-LIC-004", "F-LIC-005", "F-LIC-006", "F-LIC-007", "F-LIC-009",
+    "F-LIC-010", "F-LIC-011", "F-LIC-012"
+  ],
+  "later": [
+    "F-ACC-008", "F-POS-014", "F-PUR-007", "F-DEB-009", "F-EMP-011", "F-RPT-010", "F-CRM-009", "F-BAK-007",
+    "F-LIC-008"
+  ]
+}

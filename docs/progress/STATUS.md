@@ -4,14 +4,14 @@ The first file a session reads. It is overwritten at the end of every session th
 
 - Updated: 2026-12-24
 - Milestone: M0 Foundations (see `docs/roadmap/roadmap.md`)
-- Product code: the walking skeleton. One trial record, created on either client without a connection, reaches the other through the server; behind a PIN, in encrypted databases, with one SYP amount in the money type. No catalogue feature. Decided: 0003 to 0012 and 0014, which replaced 0013 (`docs/decisions/README.md`); the rest of the stack is not chosen.
+- Product code: the walking skeleton. One trial record, created on either client without a connection, reaches the other through the server; behind a PIN, in encrypted databases, with one SYP amount in the money type. No catalogue feature. Decided: 0003 to 0012, 0014, which replaced 0013, 0015 and 0016 (`docs/decisions/README.md`); the rest of the stack is not chosen.
 - Features: 0 of 179 verified; 0 of 112 in release 1 (`node scripts/catalogue.mjs stats`)
 - Last verified slice: none
 - Repository check: `node scripts/verify.mjs` passes
 
 ## Now
 
-The second design session (D-13) is done: the interface is black and white, colour is for status only (0014), and every screen of the skeleton is drawn in it. The guide is `docs/design/README.md`, with a page for each component.
+The two decisions before M1 are made: five feature switches and a core (0015, with `docs/product/feature-switches.json` for all 179 features), and navigation with a home for each role (0016, drawn in `docs/design/samples/navigation-*.png`). Neither is built: the skeleton still has its one screen. The look is 0014, and its guide is `docs/design/README.md`.
 
 M0 is finished: every decision the skeleton needed has an accepted record, the skeleton runs on Windows, on an Android emulator and with a real server, and one command checks everything.
 
@@ -21,8 +21,8 @@ M0 is finished: every decision the skeleton needed has an accepted record, the s
 
 ## Next
 
-1. **Two decisions with the owner, before M1**: the list of feature switches (D-15, first part), then navigation and the home screen (D-16), chosen from drawn samples in the look of 0014. The samples in `docs/design/samples/` already show a menu, tabs and shortcut keys; they settle nothing. Opus 5.6 at `high`: every later screen hangs on both.
-2. M1 also waits for the gate of 0003 on a real low-end phone.
+1. **The spec of the first slice of M1**, with `/write-spec`: staff, sign-in by role and permissions (F-EMP-001 to F-EMP-003), which bring the menu, the bar and the switches of 0015 and 0016 into the code. Writing the spec needs no phone. Opus 5.6 at `high`, the row for writing a slice spec.
+2. Building M1 waits for the gate of 0003 on a real low-end phone.
 
 ## Waiting on the owner
 
@@ -36,7 +36,7 @@ M0 is finished: every decision the skeleton needed has an accepted record, the s
 - Before the first connected shop: where the server is hosted, and the plain Arabic text that tells a shop that the owner of Mahalli is technically able to open its data (0010).
 - Decision records 0001 and 0002: read them and confirm, or say what to change (a change is a new record that supersedes the old one).
 - Photos of receipts from three or four Syrian shops: they show which digits people expect (0012) and help D-09.
-- Field interviews with shop owners (Q-05); they do not block M0.
+- Field interviews with shop owners (Q-05). Two questions to add: which sections a shop would want hidden (0015), and whether one open invoice for each employee is enough in release 1 (0016; more than one is F-POS-013, release 2).
 
 ## Known problems
 

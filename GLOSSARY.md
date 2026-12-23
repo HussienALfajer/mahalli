@@ -10,7 +10,7 @@ How it works:
 - Code identifiers are added to each row when the entity is first built, as "In code". A term without one is not built yet.
 - Arabic is written in Arabic script, never transliterated. In documents, terms that are not in this file are described in English and the Arabic is decided with the owner in the slice spec.
 
-Contents: Product and people · Devices and stock · Used devices · Repair · Software services and parts · Top-up · Sales and documents · Money and cash boxes · Debts and installments · Staff and control · Sync and data · Words to keep apart
+Contents: Product and people · Devices and stock · Used devices · Repair · Software services and parts · Top-up · Sales and documents · Money and cash boxes · Debts and installments · Staff and control · Finding the way · Sync and data · Words to keep apart
 
 ## Product and people
 
@@ -169,6 +169,20 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 | Price override | تجاوزات السعر | Selling at a price other than the listed one. |
 | Today's exceptions | استثناءات اليوم | The owner's daily summary of unusual actions. |
 | Return rate | نسبة الرجوع | Share of repairs that come back, per technician or parts supplier. |
+
+## Finding the way
+
+The main places, their order and the home of each role are in decision 0016; the feature switches in 0015 and `docs/product/feature-switches.json`.
+
+| English term | Arabic | Meaning |
+|---|---|---|
+| Place | قسم | One entry of the menu: الرئيسية، البيع، الصيانة، المخزون، الشحن، الزبائن، المشتريات، الصناديق، التقارير، الإعدادات. |
+| Home | الرئيسية | The first screen: what to do now. Not the today dashboard. |
+| Waiting today | ينتظرك اليوم | The list on the home: what is late, ready or due. |
+| Today dashboard | أرقام اليوم | How the day went (F-RPT-001). Hidden on the home until asked for. |
+| More | المزيد | The last entry of the bar on a phone: other jobs and the remaining places. |
+| Unfinished invoice | مسودة، والزر «متابعة الفاتورة» | An invoice not issued yet. It has no number and stays with its person on that work device. |
+| Feature switch | مفتاح | Turns a group of features on or off for a shop; set by the owner of Mahalli only. The shop sees «أقسام مطفأة». Not a setting and not a permission. |
 
 ## Sync and data
 

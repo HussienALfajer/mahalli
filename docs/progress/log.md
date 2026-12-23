@@ -2,6 +2,18 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-24 Feature switches and navigation decided (D-15 first part, D-16)
+
+- Decisions by the owner: device stock is a switch like the other four of release 1; the rest of the list and the rules of switching off as proposed; alternative A for navigation (bar on the phone, side menu on Windows, a home for each role); today's figures hidden until asked for. Records 0015 and 0016. The owner answered four questions; the rules around them (scan, unfinished invoice, back, keys, what is not permitted) stood on the page they chose from and were not asked one by one.
+- Done: `docs/product/feature-switches.json` places all 179 features (68 of release 1 in the core, 44 in five switches), and `scripts/feature-switches.mjs` checks it inside `node scripts/verify.mjs`, the quick part included.
+- Drawn: 25 screens in throwaway HTML outside the repository, three alternatives with the same shop and people. Three sheets of them are kept in `docs/design/samples/`. The owner chose from a private page.
+- Reviewed by a separate critic session, one round, ten findings, nearly all corrected before the owner saw the drawings. The four that changed the rules are named in 0016.
+- Tried and rejected: one switch for each module, ready-made editions, a board of tiles, starting without a home. The reasons are in the records.
+- Verified by: the placement check was seen failing on six faults made on purpose; `node scripts/verify.mjs`: OK, 173 tests and 3 builds.
+- No product code was written. The checks that 0015 and 0016 ask of the application come with the first slice of M1.
+- Not verified: no shop owner confirmed the list of switches, and no seller tried the navigation. States drawn by nobody: nothing waiting, offline, and a scan of something not permitted.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-24 A busy file is no longer taken for a lost key
 
 - Asked for by the owner after the design session, which had found it. A bug fix, so no spec.
