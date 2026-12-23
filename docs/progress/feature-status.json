@@ -700,6 +700,22 @@
     "F-LIC-008": {
       "status": "not_started",
       "slice": null
+    },
+    "F-LIC-009": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-LIC-010": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-LIC-011": {
+      "status": "not_started",
+      "slice": null
+    },
+    "F-LIC-012": {
+      "status": "not_started",
+      "slice": null
     }
   }
 }

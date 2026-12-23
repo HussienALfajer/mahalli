@@ -1,6 +1,6 @@
 # Module map
 
-The approved scope is 18 modules and 175 features. Each module file holds the purpose of the module, what the evidence says, the feature table and the domain details an implementer needs. Open only the module files a task touches.
+The approved scope is 18 modules and 179 features: 175 from the scope report and four added at the owner's request (F-LIC-009 to F-LIC-012). Each module file holds the purpose of the module, what the evidence says, the feature table and the domain details an implementer needs. Open only the module files a task touches.
 
 | No. | Module | Arabic name | Code | File | Features | Phase 1 | Phase 2 | Phase 3 | Differentiators |
 |---|---|---|---|---|---|---|---|---|---|
@@ -21,10 +21,10 @@ The approved scope is 18 modules and 175 features. Each module file holds the pu
 | 15 | Multi-branch | تعدد الفروع | `BRN` | `docs/product/modules/15-multi-branch.md` | 6 | 1 | 5 | 0 | 1 |
 | 16 | Offline operation and sync | العمل دون إنترنت والمزامنة | `OFF` | `docs/product/modules/16-offline-sync.md` | 8 | 5 | 3 | 0 | 1 |
 | 17 | Backup and data portability | النسخ الاحتياطي ونقل البيانات | `BAK` | `docs/product/modules/17-backup-data-portability.md` | 7 | 5 | 1 | 1 | 2 |
-| 18 | Licensing, distribution and statutory invoicing | الترخيص والتوزيع والفوترة النظامية | `LIC` | `docs/product/modules/18-licensing-distribution-invoicing.md` | 8 | 5 | 2 | 1 | 1 |
-| | Total | | | | 175 | 108 | 55 | 12 | 29 |
+| 18 | Licensing, distribution and statutory invoicing | الترخيص والتوزيع والفوترة النظامية | `LIC` | `docs/product/modules/18-licensing-distribution-invoicing.md` | 12 | 9 | 2 | 1 | 1 |
+| | Total | | | | 179 | 112 | 55 | 12 | 29 |
 
-Evidence grades across the catalogue: 70 `sourced`, 74 `inferred`, 31 `field`. `node scripts/catalogue.mjs stats` prints these numbers from the module files.
+Evidence grades across the catalogue: 70 `sourced`, 74 `inferred`, 35 `field`. `node scripts/catalogue.mjs stats` prints these numbers from the module files.
 
 ## How to read a feature row
 

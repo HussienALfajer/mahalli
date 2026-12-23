@@ -31,7 +31,7 @@ The scripts need Node.js 20 or later and nothing else.
 
 ## Scope rules
 
-- The approved scope is 18 modules and 175 features in `docs/product/modules/`. A feature row (text, phase, differentiator, evidence, note) changes only with the owner's explicit approval; then run `node scripts/catalogue.mjs lock`. Never run `lock` to make a failing check pass.
+- The approved scope is 18 modules and 179 features in `docs/product/modules/`. A feature row (text, phase, differentiator, evidence, note) changes only with the owner's explicit approval; then run `node scripts/catalogue.mjs lock`. Never run `lock` to make a failing check pass.
 - Build what the feature rows and the slice spec say. An idea outside them goes in the report to the owner, not into the code.
 - Evidence grade `field` means no source confirmed the feature. Build everything the row says, in its simplest form and with its variable parts as data, so that field feedback changes it cheaply. Building less than the row is a scope change.
 - An open question (`docs/product/open-questions.md`) has a working assumption: build on it, cite the Q number in the spec, and keep the choice cheap to reverse. Only the owner changes a question's status or assumption.

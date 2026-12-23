@@ -2,6 +2,15 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 New scope approved, build order improved
+
+- Decisions by the owner: approved the four feature rows of Q-15 (now F-LIC-009 to F-LIC-012, all phase 1), and the timing of the remaining decisions; allowed the session to change any decision it judged unfit.
+- Changed on that permission: backup, restore, export and updating moved from M7 to M3, with a first pilot shop after M3. Reason: 112 features before the first real shop is the largest risk of the plan, and the only thing that blocked an earlier pilot was backup standing in the last milestone.
+- Reviewed and kept as they are: 0003, 0004, 0005.
+- The new rows are graded `field`: they come from the owner's request and no source confirms that shops want them.
+- Verified by: `node scripts/catalogue.mjs lock`, then `node scripts/verify.mjs`: OK, 179 features.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Decisions 0003, 0004 and 0005 accepted
 
 - Decisions by the owner: 0003 (Flutter), 0004 (four test layers) and 0005 (one application, local and connected mode, features switched per shop).

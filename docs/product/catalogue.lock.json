@@ -1,6 +1,6 @@
 {
   "note": "Fingerprint of the approved feature scope. Never edit by hand. Regenerate with `node scripts/catalogue.mjs lock` only after the owner approves a scope change.",
-  "count": 175,
+  "count": 179,
   "retired": [],
   "features": {
     "F-NEW-001": {
@@ -1227,6 +1227,34 @@
       "evidence": "sourced",
       "text": "sha256:fc4a80c5aef093b8",
       "note": "sha256:e3b0c44298fc1c14"
+    },
+    "F-LIC-009": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:16a3dd9ba1837675",
+      "note": "sha256:05536a9b674b31fe"
+    },
+    "F-LIC-010": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:e434c4f94ea908ab",
+      "note": "sha256:05536a9b674b31fe"
+    },
+    "F-LIC-011": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:c29a0ee4bb3e74f1",
+      "note": "sha256:05536a9b674b31fe"
+    },
+    "F-LIC-012": {
+      "phase": 1,
+      "differentiator": false,
+      "evidence": "field",
+      "text": "sha256:8ee47572190d3c5d",
+      "note": "sha256:05536a9b674b31fe"
     }
   }
 }

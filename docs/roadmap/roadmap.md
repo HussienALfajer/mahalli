@@ -3,7 +3,7 @@
 Two layers with different authority:
 
 - **Releases** are approved scope. Which feature belongs to which release is fixed by the Phase column of the module tables and comes from the scope report (`docs/research/product-scope-report.ar.md`, section "الإصدار الأول يغطي دورة الجهاز والمال"). It changes only with the owner's approval.
-- **Milestones inside release 1** are a proposed build order, written during project setup on 2026-12-23. The owner can reorder them at any time; Q-05 (what owners actually want) may change the order. The current position is in `docs/progress/STATUS.md`, not here.
+- **Milestones inside release 1** are a proposed build order, written during project setup on 2026-12-23. The same day, with the owner's permission to change any decision, backup, restore, export and updating moved from M7 to M3, so that a real shop can try the product after M3 instead of at the very end. The owner can reorder them at any time; Q-05 (what owners actually want) may change the order. The current position is in `docs/progress/STATUS.md`, not here.
 
 Contents: Release logic · Release 1 · Release 2 · Release 3 · Excluded · Build order for release 1 · Slices · Tensions inside the approved scope
 
@@ -11,7 +11,7 @@ Contents: Release logic · Release 1 · Release 2 · Release 3 · Excluded · Bu
 
 Release 1 must let a single shop, where one to five people work, leave the paper ledger completely from the first day and answer three questions with confidence: where is every device now, how much is in every cash box, and who owes me and whom do I owe. Anything that does not serve these questions is deferred. This ordering is a judgement built on the evidence, not the result of a demand survey.
 
-## Release 1: the base the product cannot be sold without (108 features)
+## Release 1: the base the product cannot be sold without (112 features)
 
 What goes in:
 
@@ -29,6 +29,7 @@ What goes in:
 - Offline operation with continuous sync.
 - Local backup, restore and export.
 - Licensing by activation codes through reseller agents.
+- A local and a connected mode in one application, features switched per shop, a control panel, and updates (added by the owner on 2026-12-23).
 
 Why here: these are the minimum comparison rows in the category (ticket, IMEI, point of sale, notifications, reports), plus what Syria imposes (two currencies, offline), plus what the nearest competitor leaves empty.
 
@@ -56,19 +57,19 @@ Every phase 1 feature appears in exactly one milestone; `node scripts/verify.mjs
 
 ### M0 Foundations (no catalogue features)
 
-1. **Technology decisions.** One decision record for each item in `docs/decisions/README.md`. A decision session may write throwaway code to compare options; only the decision record is kept.
+1. **Technology decisions.** One decision record for each item that `docs/decisions/README.md` places before the walking skeleton; the others come later, at the point the same table gives. A decision session may write throwaway code to compare options; only the decision record is kept.
 2. **Walking skeleton.** The thinnest slice that touches every layer: one trivial record created on the Android client in an Arabic right-to-left screen built from the design system of D-13, saved locally while offline, synced to the server, visible on the Windows client, behind sign-in, with one money amount stored and displayed through the chosen money type, exercised by an automated end-to-end check.
 3. **Harness.** The build, lint and test commands join `scripts/verify.mjs`; test layout, continuous integration, and path-scoped rules in `.claude/rules/` for the chosen stack.
 
-M0 is done when all three hold: every decision D-01 to D-13 has an accepted record (or the owner has postponed it past release 1 in writing); the walking skeleton's end-to-end check passes on this machine; and `node scripts/verify.mjs` runs the build, lint and tests. No slice of M1 is specified before that. The walking skeleton delivers no catalogue feature, so it has no slice spec: item 2 above is its definition of done, together with the "Confirmation" section of each decision record it exercises.
+M0 is done when all three hold: every decision that "When each decision is needed" in `docs/decisions/README.md` places before the walking skeleton has an accepted record; the walking skeleton's end-to-end check passes on this machine; and `node scripts/verify.mjs` runs the build, lint and tests. No slice of M1 is specified before that. The walking skeleton delivers no catalogue feature, so it has no slice spec: item 2 above is its definition of done, together with the "Confirmation" section of each decision record it exercises.
 
 In parallel and outside the code, the owner collects the field answers that `docs/product/open-questions.md` asks for. None of them blocks M0.
 
-### M1 Platform base (15 features)
+### M1 Platform base (16 features)
 
-What every later slice stands on: staff, permissions, the audit log, the currency engine and the offline base.
+What every later slice stands on: staff, permissions, the audit log, the currency engine, the offline base and the two modes. It starts only after the low-end phone gate of decision 0003 has passed. From here on every optional screen asks its feature switch (decision 0005), although switching a shop's features by code or from the control panel arrives in M7.
 
-- F-OFF-001 to F-OFF-005, F-BRN-001, F-LIC-001
+- F-OFF-001 to F-OFF-005, F-BRN-001, F-LIC-001, F-LIC-009
 - F-EMP-001 to F-EMP-004
 - F-CSH-001 to F-CSH-004
 
@@ -81,14 +82,17 @@ Stock enters through purchases; devices by IMEI, accessories and parts by quanti
 - F-PRT-001, F-PRT-002
 - F-PUR-001 to F-PUR-004
 
-### M3 Sales, cash boxes and debts (26 features)
+### M3 Sales, cash boxes, debts and data safety (30 features)
 
-The invoice, the money it moves, and the customer who pays later.
+The invoice, the money it moves, the customer who pays later, and the safety a real shop needs before it trusts the system.
 
 - F-POS-001 to F-POS-012, F-NEW-006, F-PRT-003, F-LIC-005
 - F-CSH-005 to F-CSH-009
 - F-DEB-001 to F-DEB-004
 - F-CRM-001, F-CRM-004
+- F-BAK-001 to F-BAK-003, F-LIC-012
+
+**First pilot.** When M3 is verified, one friendly shop that mostly sells tries the product with real data, in local mode, beside its paper ledger. What it teaches may reorder M4 to M7. No shop uses real data before backup and restore are verified.
 
 ### M4 Repair and software services (21 features)
 
@@ -107,13 +111,11 @@ Gated by Q-03: confirm the business model with shop owners before specifying the
 
 - F-TOP-001 to F-TOP-007
 
-### M7 Reports, data safety and release (14 features)
-
-No pilot shop uses the product with real data before local backup and restore are verified.
+### M7 Reports, licensing and release (13 features)
 
 - F-RPT-001 to F-RPT-006
-- F-BAK-001 to F-BAK-005
-- F-LIC-002 to F-LIC-004
+- F-BAK-004, F-BAK-005
+- F-LIC-002 to F-LIC-004, F-LIC-010, F-LIC-011
 
 ## Slices
 

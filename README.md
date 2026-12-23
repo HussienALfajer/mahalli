@@ -24,7 +24,7 @@ node scripts/catalogue.mjs stats   # features by module, phase and status
 | Read | To learn |
 |---|---|
 | [docs/product/brief.md](docs/product/brief.md) | What the product is, who it is for, and its principles |
-| [docs/product/modules.md](docs/product/modules.md) | The 18 modules and 175 features, with a file per module |
+| [docs/product/modules.md](docs/product/modules.md) | The 18 modules and 179 features, with a file per module |
 | [docs/product/constraints.md](docs/product/constraints.md) | Nine facts about Syria that constrain the design |
 | [docs/product/open-questions.md](docs/product/open-questions.md) | What is not confirmed yet, and the assumption used meanwhile |
 | [docs/product/competitors.md](docs/product/competitors.md) | The competitors and the ten gaps they leave |

@@ -27,6 +27,10 @@ This module covers how the product reaches shops, how it is activated and suppor
 | F-LIC-006 | Configurable tax engine, off by default: tax name, rates for each category, inclusive or exclusive, and a tax report for the period | 2 | no | inferred | |
 | F-LIC-007 | Phone and WhatsApp support in the local dialect, and video lessons inside the app | 2 | no | inferred | |
 | F-LIC-008 | Connection to e-invoicing if it is introduced, and an API and an MCP endpoint for reading | 3 | no | sourced | |
+| F-LIC-009 | Two modes in one application: local, with the data on one device and no server; and connected, with several devices that sync. Moving from local to connected keeps all data | 1 | no | field | Added at the owner's request on 2026-12-23 (Q-15); not in the scope report |
+| F-LIC-010 | Optional feature groups are switched on or off for each shop, by activation code in local mode and from the control panel in connected mode; switching off hides the feature and keeps its data readable and exportable | 1 | no | field | Added at the owner's request on 2026-12-23 (Q-15); not in the scope report |
+| F-LIC-011 | Control panel for the owner of Mahalli: the shops, their mode, enabled features, expiry date and issued codes | 1 | no | field | Added at the owner's request on 2026-12-23 (Q-15); not in the scope report |
+| F-LIC-012 | Updating the application from inside it or from a file, in both modes, with an automatic backup first | 1 | no | field | Added at the owner's request on 2026-12-23 (Q-15); not in the scope report |
 
 ## Domain details
 

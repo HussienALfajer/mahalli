@@ -35,22 +35,24 @@ Every decision is judged against `docs/architecture/drivers.md` and the constrai
 | D-08 | Arabic, right-to-left and numerals | Localisation mechanism; fonts; direction isolates; which digits are displayed (Q-14) | F-LIC-001 | — |
 | D-09 | Printing, labels and scanning | Thermal 58 and 80 mm, A4 and A5, label printers; rendering Arabic on receipts; image and PDF output for shops without a printer; barcode and QR reading | F-POS-011, F-POS-012, F-ACC-004, F-REP-011, Q-10 | — |
 | D-10 | Testing and verification | Test layers; how an agent drives and inspects the interface on Android and on Windows; rendered-output tests for receipts; continuous integration | `docs/architecture/drivers.md` | 0004 |
-| D-11 | Licensing | Activation code format, which also carries the mode, the enabled features and the expiry date (0005); offline verification; where the signing key lives; licence transfer when a device changes; what happens when a subscription ends (F-BAK-005) | C-09, F-LIC-003 | — |
-| D-12 | Backup format | Single encrypted file; key handling; restore test inside the app; export formats | F-BAK-001 to F-BAK-003 | — |
+| D-11 | Licensing | Activation code format, which also carries the mode, the enabled features and the expiry date (0005); offline verification; where the signing key lives; licence transfer when a device changes; what happens when a subscription ends (F-BAK-005); how long a connected shop keeps full use when the server cannot be reached, so that an outage never stops a sale | C-09, F-LIC-003 | — |
+| D-12 | Backup format | Single encrypted file; key handling; restore test inside the app; export formats; in local mode, the age of the last backup always visible and a reminder to keep a copy off the device (0005) | F-BAK-001 to F-BAK-003 | — |
 | D-13 | Design system and visual identity | Colour, type scale, spacing and the component set, built on the UI toolkit of D-01 and the fonts of D-08; density for low-end phones and for a Windows desktop; right-to-left mirroring rules; the empty, loading, error and offline states every screen shows; how the design is kept as tokens in the repository so that a screen can be checked against it; the logo and app icon, made after the name check of Q-11 | D-01, D-08, Q-11, Q-14, `docs/specs/README.md` | — |
 | D-14 | Application updates | How a new version reaches a local shop and a connected one: from inside the application, and from a file for a shop without internet; backup before installing; what is sent when checking for an update (nothing about the shop); custody of the Android signing key, whose loss [ends the ability to update the application](https://developer.android.com/studio/publish/app-signing); Google's developer verification from 2027 (0003); how old a version may be and still sync | C-08, C-09, F-LIC-002, 0005 | — |
-| D-15 | Feature switches in detail | The list of switchable groups; the core that can never be switched off; which groups depend on others; how the application behaves in the middle of work when a switch changes; which combinations are tested; the vendor's control panel | 0005, F-LIC-003 | — |
+| D-15 | Feature switches in detail | The list of switchable groups; the core that can never be switched off (at least the audit log, reversals, permissions, backup, restore and export); which groups depend on others; how the application behaves in the middle of work when a switch changes; which combinations are tested; the vendor's control panel | 0005, F-LIC-003 | — |
 
 Gap-free numbering while several devices are offline (D-06) is a real conflict between two approved rules, "works offline" and "sequential without gaps". The decision record must resolve it explicitly, for example with a numbering series per device, and the owner must accept the result because it shows on every invoice.
 
-## When each decision is needed (proposed, for the owner to confirm)
+## When each decision is needed
 
-Proposed on 2026-12-23, when the owner asked what must be decided now and what can wait. Until the owner confirms it, M0 still ends as `docs/roadmap/roadmap.md` says: every decision accepted.
+Approved by the owner on 2026-12-23. A decision taken in two parts gets two records.
 
 | When | Decisions | Why then |
 |---|---|---|
 | Now, before the walking skeleton | D-02, D-03, D-05, D-06; from D-04 the language, the database and the separation of shops; D-07 sign-in; D-08; from D-13 the colours, type and basic components | They shape every stored record and every screen. Changing them later means rewriting data that shops already have |
-| Before M1 | D-15: the list of switches, the core and the dependencies | Every screen built from M1 on asks a switch |
+| Before M1 | From D-15 the list of switches, the core and the dependencies | Every screen built from M1 on asks a switch |
 | Before M2 | D-09, tried on a real printer and scanner | M2 prints the first labels and scans the first IMEI |
-| Before the first pilot shop | D-11, D-12, D-14, the control panel of D-15, and where the server is hosted (D-04) | Nothing built before then depends on their details, and more will be known |
+| Before M3 | D-12, D-14; the rest of D-07 | M3 delivers backup and updating, and ends with the first pilot shop |
+| Before the first connected shop | From D-04 where the server is hosted, its backups and who watches it | Until then the server runs only for testing |
+| Before M7 | D-11; from D-15 the control panel | Nothing built before then depends on their details, and more will be known |
 | Before selling | Prices and plans; the logo and icon, after the name check (Q-11) | Commercial, and no code depends on them |
