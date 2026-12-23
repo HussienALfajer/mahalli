@@ -2,6 +2,14 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Model and effort rule
+
+- Decision by the owner: every report that names a next step ends with the model and the effort level to run it at.
+- Done: new section "Model and effort" in `CLAUDE.md` with one table (Opus 5.6 is the default; Fable 5.2 only where Opus 5.6 at `xhigh` fell short); the reports of `/start-session`, `/write-spec` and `/close-slice` now end with that line; STATUS names the model and effort of the next step.
+- Basis: the model table of `docs/research/claude-code-practices-report.ar.md`. The rows for writing a spec and closing a slice (`high`) are this session's reading, not a published recommendation.
+- Verified by: `node scripts/verify.mjs`: OK.
+- Not verified: whether the rows are right for this project; no product code has been built on either model yet.
+
 ## 2026-12-23 GitHub repository
 
 - Done: added decision D-13 (design system and visual identity) to the decisions to make, because the plan named no point at which the design system and the logo are chosen; M0 now ends when D-01 to D-13 are accepted. Created the public repository https://github.com/HussienALfajer/mahalli under the owner's account and pushed `main`, then this branch, at the owner's request.

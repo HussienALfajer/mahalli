@@ -13,6 +13,6 @@ The goal is a short, true picture of where the project stands, before any new wo
 4. Run `echo mahalli-hook-selftest`. The git guard hook must block it; if the command runs, the hooks are not loaded in this session, and that goes in the report.
 5. If STATUS names a slice in progress, read its spec in `docs/specs/` and the latest entry in `docs/progress/log.md`.
 
-Then tell the owner, in Arabic and in a few lines: the milestone and what was last verified; whether the check passes; anything left unfinished or surprising; the next step according to STATUS and the roadmap; and what is waiting on the owner.
+Then tell the owner, in Arabic and in a few lines: the milestone and what was last verified; whether the check passes; anything left unfinished or surprising; the next step according to STATUS and the roadmap; what is waiting on the owner; and, as the last line, the model and effort to run the next step at (CLAUDE.md, "Model and effort").
 
 Do not start the next step unless the owner asked for it in the same message. If they did, carry on with it after the report: from an up-to-date `main`, or from the unmerged branch only when the owner said to continue on it.

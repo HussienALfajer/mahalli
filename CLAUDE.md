@@ -62,6 +62,22 @@ These hold in every module. Details and sources are in `docs/architecture/driver
 
 Procedures: `/start-session` at the start of a working session, `/write-spec` to turn the next slice into a spec, `/close-slice` to verify and close one.
 
+## Model and effort
+
+Every report that names a next step ends with the model and the effort level to run that step at, and one clause saying why. The owner asked for this on 2026-12-23 as a standing rule. It covers the reports of the three procedures, the first item of "Next" in `docs/progress/STATUS.md`, and the brief of any session proposed to the owner.
+
+| Next step | Model and effort |
+|---|---|
+| A scoped feature slice: a screen, a form, a report, a receipt | Opus 5.6 at `medium` |
+| Money and the two currencies, debts, IMEI states, sync and conflicts, migrations, a bug in existing code | Opus 5.6 at `high` |
+| A technology or design decision session, writing a slice spec, closing a slice | Opus 5.6 at `high` |
+| A bug that resists reproduction, or a long run left unattended | Opus 5.6 at `xhigh` |
+| Work where Opus 5.6 at `xhigh` has already fallen short | Fable 5.2 at `high` |
+| A wide mechanical edit: a rename, moving interface strings | Sonnet 5.6 at `medium` |
+| A small correction, a question, a status check | The current model at `low` |
+
+Opus 5.6 is the default. Fable 5.2 costs twice as much per token: name it only for its row, and say what fell short. When a step fits two rows, take the higher effort. The evidence behind the table is in `docs/research/claude-code-practices-report.ar.md`; when experience on this project contradicts a row, propose the change to the owner.
+
 ## Git
 
 - Never commit on `main`. Work on a branch named `feat/s-NNN-short-name`, `fix/short-name` or `chore/short-name`. A branch the app creates for a worktree session keeps the name the app gave it. A hook blocks commits on `main` and force pushes.

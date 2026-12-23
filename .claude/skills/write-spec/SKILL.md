@@ -39,6 +39,6 @@ Work on the slice's branch, `feat/s-NNN-short-name`, created from an up-to-date 
 2. Rewrite `docs/progress/STATUS.md` so that "Now" names the slice, its spec file, its branch and its status, and add an entry at the top of `docs/progress/log.md`.
 3. Run `node scripts/verify.mjs`.
 4. Commit on the slice's branch and push it if a remote exists. The pull request is opened when the slice is closed.
-5. Tell the owner in Arabic what the slice will deliver, list the open markers, and ask whether they approve the spec. When they say yes in the conversation and no marker remains, set `Status: ready`, fill in the `Approved` line with the date, and commit. Building starts in a new session from the spec file.
+5. Tell the owner in Arabic what the slice will deliver, list the open markers, and ask whether they approve the spec. When they say yes in the conversation and no marker remains, set `Status: ready`, fill in the `Approved` line with the date, and commit. Building starts in a new session from the spec file: tell the owner which model and effort to run that session at (CLAUDE.md, "Model and effort").
 
 Write no product code in this session.
