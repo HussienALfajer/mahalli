@@ -11,7 +11,7 @@ Mahalli (Arabic: «محلّي») is a management system for small and medium mob
 5. A ledger of debts and installments.
 6. A currency engine that stores cost in USD and displays and sells in SYP.
 
-The owner approved the scope on 2026-12-23: the 18 modules and 175 features in `docs/product/modules/`, with their three-phase plan, exactly as written in the scope report (`docs/research/product-scope-report.ar.md`).
+The owner approved the scope on 2026-12-23: the 18 modules in `docs/product/modules/`, with their three-phase plan and the 175 features exactly as written in the scope report (`docs/research/product-scope-report.ar.md`). The same day the owner added four features (F-LIC-009 to F-LIC-012) for the two modes, per-shop feature switches, a control panel and updates, which makes 179.
 
 ## Who it is for
 
@@ -55,13 +55,13 @@ Each principle is a rule for every feature. Where one follows from a Syria const
 - A sync server that can be self-hosted, in a Gulf region or in the national data centre.
 - iOS is low priority.
 
-The technology for these is not chosen yet. The decisions to make are listed in `docs/decisions/README.md`.
+Both clients are built from one Flutter codebase (decision 0003). A shop uses them in local or in connected mode (decision 0005). The rest of the technology is not chosen yet; the decisions to make are listed in `docs/decisions/README.md`.
 
 ## Releases
 
 | Release | Purpose | Features |
 |---|---|---|
-| 1 | The base the product cannot be sold without: the device-and-money cycle for a single shop | 108 |
+| 1 | The base the product cannot be sold without: the device-and-money cycle for a single shop | 112 |
 | 2 | What a shop asks for as it grows: branches, installment contracts, commissions and payroll, remote owner controls | 55 |
 | 3 (later) | What shines in advertising but does not decide the purchase: AI helpers, customer portal, online store, automatic messaging and payments, API | 12 |
 

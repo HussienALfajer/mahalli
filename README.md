@@ -2,7 +2,7 @@
 
 A management system for small and medium mobile phone shops in Syria: device stock by IMEI, used devices and trade-in, repair, top-up, sales, debts, cash boxes in two currencies, staff control and reports. It works offline, speaks the trade's Arabic, and runs on Android and Windows with a sync server the shop's data does not depend on.
 
-**State:** project definition complete; no product code yet; the technology stack is not chosen. The current position is in [docs/progress/STATUS.md](docs/progress/STATUS.md).
+**State:** project definition complete; no product code yet; the client technology is chosen (Flutter), the rest of the stack is not. The current position is in [docs/progress/STATUS.md](docs/progress/STATUS.md).
 
 ## How this repository is worked on
 
@@ -24,7 +24,7 @@ node scripts/catalogue.mjs stats   # features by module, phase and status
 | Read | To learn |
 |---|---|
 | [docs/product/brief.md](docs/product/brief.md) | What the product is, who it is for, and its principles |
-| [docs/product/modules.md](docs/product/modules.md) | The 18 modules and 175 features, with a file per module |
+| [docs/product/modules.md](docs/product/modules.md) | The 18 modules and 179 features, with a file per module |
 | [docs/product/constraints.md](docs/product/constraints.md) | Nine facts about Syria that constrain the design |
 | [docs/product/open-questions.md](docs/product/open-questions.md) | What is not confirmed yet, and the assumption used meanwhile |
 | [docs/product/competitors.md](docs/product/competitors.md) | The competitors and the ten gaps they leave |

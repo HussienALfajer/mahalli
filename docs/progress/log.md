@@ -2,6 +2,36 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 New scope approved, build order improved
+
+- Decisions by the owner: approved the four feature rows of Q-15 (now F-LIC-009 to F-LIC-012, all phase 1), and the timing of the remaining decisions; allowed the session to change any decision it judged unfit.
+- Changed on that permission: backup, restore, export and updating moved from M7 to M3, with a first pilot shop after M3. Reason: 112 features before the first real shop is the largest risk of the plan, and the only thing that blocked an earlier pilot was backup standing in the last milestone.
+- Reviewed and kept as they are: 0003, 0004, 0005.
+- The new rows are graded `field`: they come from the owner's request and no source confirms that shops want them.
+- Verified by: `node scripts/catalogue.mjs lock`, then `node scripts/verify.mjs`: OK, 179 features.
+- Next: see `docs/progress/STATUS.md`.
+
+## 2026-12-23 Decisions 0003, 0004 and 0005 accepted
+
+- Decisions by the owner: 0003 (Flutter), 0004 (four test layers) and 0005 (one application, local and connected mode, features switched per shop).
+- Done: finished the Compose trial that the entry below calls unfinished and measured both applications the same way. Compose is lighter on Android, Flutter on Windows; the table is in 0003. The recommendation stood, with a new gate: a real low-end phone before M1.
+- The owner asked whether a browser would be better: added to 0003 as option E and rejected as the main client, because of where the data would live and how printers are reached.
+- Tried and rejected: turning a local shop into a connected one just to update it or add a feature (0005, option D).
+- Added: D-14 (updates), D-15 (feature switches in detail), a proposed timing for every decision, and Q-15 with four new feature rows for the owner to approve. No feature row was changed.
+- Not verified: anything from inside Syria, a real phone, a real printer or scanner, Flutter 3.50, typing with a real Arabic keyboard, the Compose test on Android, Android tests on GitHub's runners.
+- Verified by: `node scripts/verify.mjs`: OK.
+- Next: see `docs/progress/STATUS.md`.
+
+## 2026-12-23 Decision session D-01 and D-10
+
+- Done: wrote records 0003 (one Flutter codebase, D-01) and 0004 (four test layers, D-10), both `proposed`; the owner has not accepted them. Branch `chore/d-01-d-10-client-and-testing`.
+- Tried in throwaway code outside the repository: one Arabic screen in Flutter 3.41.2. Image tests: 2 of 2 passed. The same end-to-end test passed on the Windows application and on an Android emulator. Release builds measured; figures in 0003.
+- Not finished: the same trial in Compose Multiplatform 1.13.0. One failure from a version mismatch in the trial, then slow downloads. Record 0003 says so.
+- Not verified: anything from inside Syria, a real phone, a real printer or scanner, Flutter 3.50, and Android tests on GitHub's runners.
+- Found on the way: Google extends Android developer verification worldwide from 2027, and Syria is not a listed country for developer registration. It affects F-LIC-002 and D-11; it is under "Waiting on the owner" in STATUS.
+- Verified by: `node scripts/verify.mjs`: OK.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Model and effort rule
 
 - Decision by the owner: every report that names a next step ends with the model and the effort level to run it at.

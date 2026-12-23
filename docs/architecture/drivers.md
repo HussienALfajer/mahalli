@@ -1,6 +1,6 @@
 # Architecture drivers and engineering invariants
 
-What the architecture must achieve and the rules every part of the code must keep. This file names no technology: the stack is not chosen yet, and the decisions to make are listed in `docs/decisions/README.md`. Read it before a technology decision, before designing anything that stores money, stock or history, and when reviewing such a change.
+What the architecture must achieve and the rules every part of the code must keep. This file names no technology: what is chosen, and the decisions still to make, are listed in `docs/decisions/README.md`. Read it before a technology decision, before designing anything that stores money, stock or history, and when reviewing such a change.
 
 Two kinds of rule appear below, with different authority:
 
@@ -104,7 +104,7 @@ When two attributes conflict, the higher one wins. Speed of building is not on t
 
 - Every invariant above needs a test that fails when it is broken; a rule that only exists as prose will eventually be broken by a change that looks reasonable.
 - Agent-written tests tend to have weak assertions. A review checks that the tests of money, sync and audit paths would actually fail on a wrong result.
-- How an agent verifies the interface on Android and on Windows as a user would is unsolved until the stack is chosen, and it is a criterion for choosing the stack (see D-10 in `docs/decisions/README.md`).
+- How an agent verifies the interface on Android and on Windows as a user would is settled by decision 0004 (four test layers).
 
 ## Sources
 

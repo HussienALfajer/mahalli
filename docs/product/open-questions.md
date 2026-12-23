@@ -8,12 +8,12 @@ How to use this file:
 - A question that is not blocking carries a working assumption: build on it, cite the question ID in the spec, and keep the choice cheap to reverse (the "design guard").
 - A blocking question keeps its features out of the build queue until the owner answers it.
 - When the owner answers a question, the answer becomes a constraint in `docs/product/constraints.md` or a decision in `docs/decisions/`, and the status line here points to it.
-- Every feature graded `field` in the module tables is a hypothesis of the same kind: practitioner knowledge that no source confirmed. There are 31 of them; the module files carry the grade per row and `node scripts/catalogue.mjs stats` gives the totals.
+- Every feature graded `field` in the module tables is a hypothesis of the same kind: practitioner knowledge that no source confirmed. There are 35 of them; the module files carry the grade per row and `node scripts/catalogue.mjs stats` gives the totals.
 - The questions and the "why it matters" and "how to confirm" lines come from the scope report. The working assumptions, design guards and blocking flags were proposed during project setup on 2026-12-23 and the owner has not reviewed them yet: treat them as defaults until the owner confirms or changes them.
 
 The research behind the scope trialled no product and read no discussion among shop owners, so the order of what hurts owners most is not established. The most useful next step outside the code is to interview five to ten shop owners in more than one governorate, use Warshati Plus for a week, and ask a reseller of the Al-Ameen accounting program.
 
-Contents: Q-01 device registration · Q-02 SYP circular · Q-03 top-up business model · Q-04 Syrian accounting programs · Q-05 owner pain points · Q-06 Warshati Plus depth · Q-07 installment sales · Q-08 used-device and unclaimed-device law · Q-09 sales tax · Q-10 hardware and messaging · Q-11 product name · Q-12 who the intended competitor is · Q-13 wording with two readings · Q-14 displayed digits · Notes on sources
+Contents: Q-01 device registration · Q-02 SYP circular · Q-03 top-up business model · Q-04 Syrian accounting programs · Q-05 owner pain points · Q-06 Warshati Plus depth · Q-07 installment sales · Q-08 used-device and unclaimed-device law · Q-09 sales tax · Q-10 hardware and messaging · Q-11 product name · Q-12 who the intended competitor is · Q-13 wording with two readings · Q-14 displayed digits · Q-15 new scope for modes and switches · Notes on sources
 
 ## Q-01 Device customs and IMEI registration after 1 June 2025
 
@@ -154,6 +154,16 @@ Contents: Q-01 device registration · Q-02 SYP circular · Q-03 top-up business 
 - Design guard: every number shown to a user goes through one formatting function, and the digit set is a shop setting.
 - How to confirm: ask the owner; look at receipts from three or four Syrian shops.
 - Blocking: no for the walking skeleton; decide before the first receipt or invoice slice (decision D-08).
+
+## Q-15 New scope: two modes, feature switches, control panel, updates
+
+- Status: answered on 2026-12-23. The owner approved all four rows; they are F-LIC-009 to F-LIC-012 in module 18, in the order (a) to (d).
+- Question: On 2026-12-23 the owner asked for a local and a connected form of the product and for full control of features per shop, and accepted the principle (decision 0005). The approved 175 features have no row for it. Does the owner approve these four rows for module 18? (a) Phase 1: "Two modes in one application: local, with the data on one device and no server; and connected, with several devices that sync. Moving from local to connected keeps all data." (b) Phase 1: "Optional feature groups are switched on or off for each shop, by activation code in local mode and from the control panel in connected mode; switching off hides the feature and keeps its data readable and exportable." (c) Phase 1: "Control panel for the owner of Mahalli: the shops, their mode, enabled features, expiry date and issued codes." (d) Phase 1: "Updating the application from inside it or from a file, in both modes, with an automatic backup first."
+- Why it matters: without rows, nothing is planned, built or verified for them; with them, release 1 grows from 108 to 112 features.
+- Working assumption: decision 0005 binds the design now; the four rows are approved scope like any other.
+- Design guard: the mode and the switches are data about the shop from the first version, so adding the rows later changes no stored record.
+- How to confirm: ask the owner.
+- Blocking: no. Raised by the owner's request, not in the scope report.
 
 ## Notes on sources
 
