@@ -11,19 +11,18 @@ The first file a session reads. It is overwritten at the end of every session th
 
 ## Now
 
-Project setup is finished: the approved scope, constraints, open questions, roadmap, engineering invariants and Claude Code configuration are written. The folder is not a git repository yet.
+Project setup is finished: the approved scope, constraints, open questions, roadmap, engineering invariants and Claude Code configuration are written. The repository is public on GitHub as `origin` (https://github.com/HussienALfajer/mahalli); `main` is its default branch and holds everything written so far. New work starts from an up-to-date `main` on its own branch and reaches `main` through a pull request.
 
 ## Next
 
-1. Turn the folder into a git repository: `git init -b main` (this machine's default branch name is `master`, so the name must be given), a first commit on `main`, then all further work on branches. Create the remote repository when the owner says where.
-2. Decide the technology stack: one decision session per group of related items in `docs/decisions/README.md`, starting with D-01 (client technology) and D-10 (testing and verification), because the others depend on them.
-3. Build the walking skeleton described under M0 in the roadmap.
+1. Decide the technology stack: one decision session per group of related items in `docs/decisions/README.md`, starting with D-01 (client technology) and D-10 (testing and verification), because the others depend on them.
+2. Build the walking skeleton described under M0 in the roadmap.
 
 ## Waiting on the owner
 
-- Where the remote repository lives (GitHub account or other), and whether pull requests are merged by the owner or by Claude Code after checks pass. Until told otherwise, pull requests are left open for the owner.
+- Whether pull requests are merged by the owner or by Claude Code after checks pass. Until told otherwise, pull requests are left open for the owner. (The owner asked a session to merge the first one, on 2026-12-23; that was one request, not a standing rule.)
 - A read of `docs/product/open-questions.md`: confirm or change the working assumptions, especially Q-02 (SYP circular), Q-03 (top-up business model), Q-11 (product name availability), Q-12 (intended competitor), Q-13 (wording ambiguities) and Q-14 (digits).
-- A ruling on each row of "Tensions inside the approved scope" in the roadmap, when its slice comes up, and a yes or a change to the proposed build order M0 to M7.
+- A ruling on each row of "Tensions inside the approved scope" in the roadmap, when its slice comes up, and a yes or a change to the proposed build order M0 to M7 and to D-13 (design system and visual identity), added to the decisions on 2026-12-23.
 - Decision records 0001 and 0002: read them and confirm, or say what to change (a change is a new record that supersedes the old one).
 - Field interviews with shop owners (Q-05); they do not block M0.
 
