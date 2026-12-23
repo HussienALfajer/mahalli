@@ -57,10 +57,10 @@ Every phase 1 feature appears in exactly one milestone; `node scripts/verify.mjs
 ### M0 Foundations (no catalogue features)
 
 1. **Technology decisions.** One decision record for each item in `docs/decisions/README.md`. A decision session may write throwaway code to compare options; only the decision record is kept.
-2. **Walking skeleton.** The thinnest slice that touches every layer: one trivial record created on the Android client in an Arabic right-to-left screen, saved locally while offline, synced to the server, visible on the Windows client, behind sign-in, with one money amount stored and displayed through the chosen money type, exercised by an automated end-to-end check.
+2. **Walking skeleton.** The thinnest slice that touches every layer: one trivial record created on the Android client in an Arabic right-to-left screen built from the design system of D-13, saved locally while offline, synced to the server, visible on the Windows client, behind sign-in, with one money amount stored and displayed through the chosen money type, exercised by an automated end-to-end check.
 3. **Harness.** The build, lint and test commands join `scripts/verify.mjs`; test layout, continuous integration, and path-scoped rules in `.claude/rules/` for the chosen stack.
 
-M0 is done when all three hold: every decision D-01 to D-12 has an accepted record (or the owner has postponed it past release 1 in writing); the walking skeleton's end-to-end check passes on this machine; and `node scripts/verify.mjs` runs the build, lint and tests. No slice of M1 is specified before that. The walking skeleton delivers no catalogue feature, so it has no slice spec: item 2 above is its definition of done, together with the "Confirmation" section of each decision record it exercises.
+M0 is done when all three hold: every decision D-01 to D-13 has an accepted record (or the owner has postponed it past release 1 in writing); the walking skeleton's end-to-end check passes on this machine; and `node scripts/verify.mjs` runs the build, lint and tests. No slice of M1 is specified before that. The walking skeleton delivers no catalogue feature, so it has no slice spec: item 2 above is its definition of done, together with the "Confirmation" section of each decision record it exercises.
 
 In parallel and outside the code, the owner collects the field answers that `docs/product/open-questions.md` asks for. None of them blocks M0.
 
