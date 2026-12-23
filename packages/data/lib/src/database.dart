@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:drift/drift.dart';
 import 'package:drift/isolate.dart';
 import 'package:drift/native.dart';
@@ -22,6 +24,12 @@ final class ShopDatabase extends _$ShopDatabase {
     final isolate = await DriftIsolate.spawn(() => NativeDatabase.opened(openEncryptedDatabase(path, DatabaseKey.parse(keyHex))));
     return ShopDatabase._(await isolate.connect(singleClientMode: true));
   }
+
+  /// Throws what keeps the file from opening, in its own type, which [openInBackground] would lose.
+  static void tryKey(String path, DatabaseKey key) => openEncryptedDatabase(path, key).close();
+
+  /// The same on an isolate of its own: a busy file is waited for, and the screen must not stand still meanwhile.
+  static Future<void> tryKeyInBackground(String path, DatabaseKey key) => Isolate.run(() => tryKey(path, key));
 
   @override
   int get schemaVersion => 1;

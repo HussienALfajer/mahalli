@@ -85,8 +85,12 @@ final class DeviceStore {
     if (key == null) return const KeyMissing();
     final databaseKey = DatabaseKey.parse(key);
     try {
-      // Tried here first, where the refusal keeps its type. Any other problem is not about the key and is not hidden.
-      openEncryptedDatabase(_file.path, databaseKey).close();
+      // Any other problem is not about the key and is not hidden: a key called missing can be given up in [startAfresh].
+      if (inBackground) {
+        await ShopDatabase.tryKeyInBackground(_file.path, databaseKey);
+      } else {
+        ShopDatabase.tryKey(_file.path, databaseKey);
+      }
     } on CannotOpenDatabase {
       return const KeyMissing();
     }
@@ -172,7 +176,7 @@ final class DeviceStore {
   }
 
   /// Lets a removed device, or one whose key is gone, start again as a new device. The file a key may still turn up
-  /// for is set aside and never deleted.
+  /// for is set aside and never deleted. Throws, and changes nothing, when it cannot tell at this moment.
   Future<void> startAfresh() async {
     switch (await open()) {
       case RemovedDevice():

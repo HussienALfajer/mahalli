@@ -15,15 +15,14 @@ The second design session (D-13) is done: the interface is black and white, colo
 
 M0 is finished: every decision the skeleton needed has an accepted record, the skeleton runs on Windows, on an Android emulator and with a real server, and one command checks everything.
 
-- `node scripts/verify.mjs` runs format, analysis, 169 tests (`packages/rules` 20, `packages/sync` 12, `packages/data` 40, `apps/server` 15, `apps/client` 82) and the builds of the server, Windows and Android. A skipped test, fewer tests without a reason, or another Flutter than the pinned one fails it.
+- `node scripts/verify.mjs` runs format, analysis, 173 tests (`packages/rules` 20, `packages/sync` 14, `packages/data` 42, `apps/server` 15, `apps/client` 82) and the builds of the server, Windows and Android. A skipped test, fewer tests without a reason, or another Flutter than the pinned one fails it.
 - The same script runs on GitHub for every pull request: Windows with the approved images and the Windows release, Linux with the server, its tests and the Android release.
 - `node scripts/e2e.mjs` is the journey (layer 3); images of the release builds in use (layer 4) are in `docs/specs/evidence/M0-walking-skeleton/`.
 
 ## Next
 
-1. **A bug that can lock a shop out of its data for a moment** (first of "Known problems"): a branch `fix/busy-database` with a check that fails first. Opus 5.6 at `high`: a bug in existing code, about the file that holds everything.
-2. **Two decisions with the owner, before M1**: the list of feature switches (D-15, first part), then navigation and the home screen (D-16), chosen from drawn samples in the look of 0014. The samples in `docs/design/samples/` already show a menu, tabs and shortcut keys; they settle nothing. Opus 5.6 at `high`: every later screen hangs on both.
-3. M1 also waits for the gate of 0003 on a real low-end phone.
+1. **Two decisions with the owner, before M1**: the list of feature switches (D-15, first part), then navigation and the home screen (D-16), chosen from drawn samples in the look of 0014. The samples in `docs/design/samples/` already show a menu, tabs and shortcut keys; they settle nothing. Opus 5.6 at `high`: every later screen hangs on both.
+2. M1 also waits for the gate of 0003 on a real low-end phone.
 
 ## Waiting on the owner
 
@@ -41,7 +40,7 @@ M0 is finished: every decision the skeleton needed has an accepted record, the s
 
 ## Known problems
 
-- When the database file is busy at the moment the application opens it, `openEncryptedDatabase` (`packages/sync/lib/src/encrypted_database.dart`) takes that for a wrong key, and the application says «بيانات المحل هنا مقفلة». Opening it again works, but the screen offers to start afresh, which erases the key if the file is still busy at that moment. Seen on the Android emulator in two of three runs of `node scripts/e2e.mjs`, which starts the application again right after closing it, so the journey fails until this is corrected. A trial correction, not kept: set `busy_timeout` before the first read, and call only SQLite's "not a database" (26) a wrong key. With it the whole journey passed, in both directions.
+- When the beginning of the database file is damaged, SQLite answers as it does to a wrong key, so the application says «بيانات المحل هنا مقفلة». «البدء من جديد» then sets the file aside but deletes the key, and with it the last chance of a repair. To settle with D-12, which decides what happens to keys and backups.
 - `node scripts/e2e.mjs` stands still when its Windows window is minimised: the application then draws nothing. Leave the window alone while it runs.
 - The server is built and tested on Linux by GitHub only; it was never hosted, and HTTPS is untested.
 - Not in the skeleton and needed before a real shop: a way back in when the owner forgets the PIN, a screen to add staff or remove a work device (the data layer does both), a notice on the first device when another one has joined, the application's own icon, and a release key (the release APK is signed with the debug key until D-14).

@@ -135,6 +135,28 @@ void main() {
     await device.createShop();
   });
 
+  test('a file that stays busy is not a lost key: starting afresh is refused, and the key stays', () async {
+    final (_, [device]) = await shopOn(1);
+    final secrets = {...device.secrets.values};
+    await device.shop.close();
+    final other = openEncryptedDatabase('${device.folder.path}/shop.db', DatabaseKey.parse(secrets['database_key']!))
+      ..execute('PRAGMA journal_mode = DELETE')
+      ..execute('BEGIN EXCLUSIVE');
+    await expectLater(device.store.startAfresh(), throwsA(isNot(isA<StateError>())));
+    expect(device.secrets.values, secrets);
+    expect(device.folder.listSync().where((file) => file.path.contains('unreadable')), isEmpty);
+    other.close();
+    expect(await device.restart(), isA<ShopReady>());
+  });
+
+  test('a wrong key is told from every other trouble when the database works in the background too', () async {
+    final (_, [device]) = await shopOn(1);
+    device.inBackground = true;
+    expect(await device.restart(), isA<ShopReady>());
+    device.secrets.values['database_key'] = DatabaseKey.random().hex;
+    expect(await device.restart(), isA<KeyMissing>());
+  });
+
   test('a second shop cannot be created over the first', () async {
     final (_, [device]) = await shopOn(1);
     final opened = device.store;

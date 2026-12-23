@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
 import 'package:mahalli_sync/mahalli_sync.dart';
@@ -142,9 +143,49 @@ void main() {
       again.close();
     });
 
+    test('waits for a file that is busy instead of calling its key wrong', () async {
+      final path = '${folder.path}/shop.db';
+      final key = DatabaseKey.random();
+      openEncryptedDatabase(path, key)
+        ..execute('CREATE TABLE customers (name TEXT NOT NULL) STRICT')
+        ..close();
+      final isHeld = ReceivePort();
+      await Isolate.spawn(_holdForAMoment, (path, key.hex, isHeld.sendPort));
+      await isHeld.first;
+      final db = openEncryptedDatabase(path, key);
+      expect(db.select('SELECT count(*) AS customers FROM customers').single['customers'], 0);
+      expect(db.select('PRAGMA journal_mode').single.values.single, 'wal');
+      db.close();
+    });
+
+    test('says that a damaged file is damaged, not that its key is wrong', () {
+      final file = File('${folder.path}/shop.db');
+      final key = DatabaseKey.random();
+      final db = openEncryptedDatabase(file.path, key)..execute('CREATE TABLE customers (name TEXT NOT NULL) STRICT');
+      for (var i = 0; i < 100; i += 1) {
+        db.execute("INSERT INTO customers VALUES ('${'x' * 400}')");
+      }
+      db.close();
+      final whole = file.readAsBytesSync();
+      file.writeAsBytesSync(whole.sublist(0, whole.length ~/ 2));
+      expect(() => openEncryptedDatabase(file.path, key), throwsA(isNot(isA<CannotOpenDatabase>())));
+      expect(() => openEncryptedDatabase(file.path, DatabaseKey.random()), throwsA(isA<CannotOpenDatabase>()));
+    });
+
     test('the key never appears when it is printed', () {
       final key = DatabaseKey.random();
       expect('$key', isNot(contains(key.hex)));
     });
   });
+}
+
+/// Has the file to itself for a moment, as a copy of the application does while it closes.
+void _holdForAMoment((String path, String key, SendPort isHeld) message) {
+  final (path, key, isHeld) = message;
+  final db = openEncryptedDatabase(path, DatabaseKey.parse(key))
+    ..execute('PRAGMA journal_mode = DELETE')
+    ..execute('BEGIN EXCLUSIVE');
+  isHeld.send(true);
+  sleep(const Duration(milliseconds: 500));
+  db.close();
 }
