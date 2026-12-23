@@ -2,6 +2,14 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 GitHub repository
+
+- Done: added decision D-13 (design system and visual identity) to the decisions to make, because the plan named no point at which the design system and the logo are chosen; M0 now ends when D-01 to D-13 are accepted. Created the public repository https://github.com/HussienALfajer/mahalli under the owner's account and pushed `main`, then this branch, at the owner's request.
+- Checked before publishing: no tracked file contains a key, a token or a personal detail (pattern search over all 67 files). The commits carry the owner's name and e-mail address; the owner was asked and chose to keep them public.
+- Decisions by the owner: the repository is public; the commit e-mail stays as it is; this first pull request is merged by the session.
+- Verified by: `node scripts/verify.mjs`: OK.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Git repository
 
 - Done: `git init -b main`, first commit on `main` with all 67 files, then the work branch `chore/technology-decisions`, which carries this entry and the STATUS update.

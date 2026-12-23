@@ -66,8 +66,8 @@ Procedures: `/start-session` at the start of a working session, `/write-spec` to
 
 - Never commit on `main`. Work on a branch named `feat/s-NNN-short-name`, `fix/short-name` or `chore/short-name`. A branch the app creates for a worktree session keeps the name the app gave it. A hook blocks commits on `main` and force pushes.
 - Stage only the files you changed. Never commit a secret, a signing key, a database dump or real customer data.
-- When a task is complete, commit, push the branch and open a pull request. Do not merge it: the owner merges. Until a remote repository exists, stop after the commit and say so.
-- Start new work from an up-to-date `main`. If an earlier branch is not merged yet, the newest status and records live on it: tell the owner, and wait for the merge or, if the owner says to continue, branch from that branch. While no remote exists the owner merges by asking a session to: `git switch main`, then `git merge --ff-only <branch>`.
+- When a task is complete, commit, push the branch and open a pull request. Do not merge it: the owner merges, or asks a session to merge that one pull request. The remote is `origin` on GitHub.
+- Start new work from an up-to-date `main`. If an earlier branch is not merged yet, the newest status and records live on it: tell the owner, and wait for the merge or, if the owner says to continue, branch from that branch.
 - Git is the undo. Commit at every passing check; checkpoints do not cover changes made by shell commands or subagents.
 
 ## Where things are
