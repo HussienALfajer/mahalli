@@ -2,6 +2,18 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-24 A busy file is no longer taken for a lost key
+
+- Asked for by the owner after the design session, which had found it. A bug fix, so no spec.
+- The fault: `openEncryptedDatabase` called every error of its first read a wrong key, and set its waiting time only after that read. Measured in a throwaway test: a wrong key always gives SQLite's code 26 (also with a write-ahead log left behind), a busy file 5, a file cut in half 11. All three led to «بيانات المحل هنا مقفلة».
+- It was worse than recorded before: the new test showed that «البدء من جديد» on a busy file did delete the key, with the shop's file still in place.
+- Done: the function waits up to five seconds from its first read on, and only code 26 is a wrong key. Everything else reaches the screen «تعذّر فتح بيانات المحل», which offers to try again and nothing that deletes. The key is tried on an isolate of its own, so that the wait does not freeze the screen. A build of SQLite that does not encrypt was a third way to the same wrong answer; it is an error of its own now (changed after the journeys, and not tried, because there is no such build here). When starting afresh fails, the application shows what is the matter now; before, the button did nothing.
+- Verified by: tests that failed before and pass now (a file held by another copy, a file cut in half, starting afresh on a busy file, starting afresh that fails on the screen). `node scripts/e2e.mjs`: OK twice, in 132 and 127 seconds, both directions; before, two of three runs failed at this place. `node scripts/verify.mjs`: OK, 173 tests and 3 builds.
+- Seen on the way: a second journey started right after the first finds the emulator of the first one while it is closing, and fails with "No supported devices found". Wait until it is gone.
+- Found, not corrected: a file damaged at its beginning cannot be told from a wrong key, and starting afresh deletes a key that may still be needed for a repair. In "Known problems".
+- Not verified: a file held by another program, such as a virus scanner on Windows, and a cheap phone.
+- Next: D-15 (first part) and D-16, with the owner.
+
 ## 2026-12-24 Black and white: the look decided, written down and applied (D-13, second session)
 
 - Decision by the owner: black, white and grey instead of ink blue, with colour for a status only; and the design system documented by the method of a reference the owner brought (one page for each component, values that say their job), not by its identity. Record 0014 supersedes 0013 and repeats what stays of it.

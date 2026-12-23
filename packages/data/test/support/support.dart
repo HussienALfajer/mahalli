@@ -156,6 +156,9 @@ final class TestDevice {
 
   /// When it was turned on, in true time.
   DateTime bootedAt = DateTime.utc(2020);
+
+  /// Off, so that a test sees what its own isolate does.
+  var inBackground = false;
   Shop? _shop;
   late Employee person;
 
@@ -169,7 +172,7 @@ final class TestDevice {
     uptime: () => server.now().difference(bootedAt),
     pinCheck: quickPinCheck,
     linkTo: (_) => server.link(weather),
-    inBackground: false,
+    inBackground: inBackground,
   );
 
   Future<void> createShop() async {

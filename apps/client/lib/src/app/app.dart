@@ -114,7 +114,11 @@ final class _MahalliAppState extends State<MahalliApp> {
   }
 
   Future<void> _startAfresh() async {
-    await widget.store.startAfresh();
+    try {
+      await widget.store.startAfresh();
+    } on Object {
+      // Opening, below, shows what is the matter now.
+    }
     await _open();
   }
 

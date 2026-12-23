@@ -1,9 +1,9 @@
 {
   "tests": {
     "packages/rules": 20,
-    "packages/sync": 12,
+    "packages/sync": 14,
     "apps/server": 15,
-    "packages/data": 40,
+    "packages/data": 42,
     "apps/client": 82
   },
   "fewer": []

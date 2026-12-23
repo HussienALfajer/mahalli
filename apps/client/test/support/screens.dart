@@ -266,7 +266,13 @@ void testScreens(Screen screen) {
     await app.matches('key-missing');
     await app.tapText(strings.startAfresh);
     await app.matches('key-missing-question');
-    await app.tapText(strings.back);
+    // Starting afresh fails, so the person sees what is the matter now, not a button that does nothing.
+    app.secrets.isBroken = true;
+    await app.tapText(strings.yesStartAfresh);
+    expect(find.text(strings.openingFailedTitle), findsOneWidget);
+    app.secrets.isBroken = false;
+    await app.tapText(strings.tryAgain);
+    expect(find.text(strings.keyMissingTitle), findsOneWidget);
     app.secrets.values['database_key'] = key;
     await app.open();
     await app.signIn();
