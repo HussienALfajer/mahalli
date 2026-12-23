@@ -67,7 +67,7 @@ In parallel and outside the code, the owner collects the field answers that `doc
 
 ### M1 Platform base (16 features)
 
-What every later slice stands on: staff, permissions, the audit log, the currency engine, the offline base and the two modes. It starts only after the low-end phone gate of decision 0003 has passed. From here on every optional screen asks its feature switch (decision 0005), although switching a shop's features by code or from the control panel arrives in M7.
+What every later slice stands on: staff, permissions, the audit log, the currency engine, the offline base and the two modes. It starts only after the low-end phone gate of decision 0003 has passed and the decisions that `docs/decisions/README.md` places before M1 have accepted records (the list of feature switches, then navigation and the home screen). From here on every optional screen asks its feature switch (decision 0005), although switching a shop's features by code or from the control panel arrives in M7.
 
 - F-OFF-001 to F-OFF-005, F-BRN-001, F-LIC-001, F-LIC-009
 - F-EMP-001 to F-EMP-004
