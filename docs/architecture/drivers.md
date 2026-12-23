@@ -65,9 +65,12 @@ When two attributes conflict, the higher one wins. Speed of building is not on t
 - Scope rule: sync is continuous background work in small, compressed, resumable batches, with a "last sync" indicator always visible (F-OFF-002). Saves are atomic and work in progress is autosaved (F-OFF-003).
 - Scope rule: every record carries a branch identifier from release 1 (F-BRN-001).
 - Engineering rule: the local database is the source of truth for the interface; screens never read from the network directly.
-- Engineering rule: every operation a client creates has an identifier generated on the client and is applied at most once, however many times it is sent.
-- Engineering rule: insert-only records (money, stock movements, audit) merge by union. Each kind of mutable record (prices, customer details, settings) has a stated, tested conflict rule. A conflict that cannot be resolved safely is shown to a person in a queue; it is never overwritten silently (F-OFF-007, F-BRN-006).
+- Engineering rule: every operation a client creates has an identifier generated on the client and is applied at most once, however many times it is sent. One save is one operation; it carries results and not instructions, and arrives whole (decision 0009).
+- Engineering rule: insert-only records (money, stock movements, audit) merge by union. Each kind of mutable record (prices, customer details, settings) has a stated, tested conflict rule. A conflict that cannot be resolved safely is shown to a person in a queue; it is never overwritten silently (F-OFF-007, F-BRN-006). The rule for each kind of record is in decision 0009.
 - Engineering rule: "last write wins" by device clock is never used for money, debts, stock movements or the audit log.
+- Engineering rule: the operation log is never erased, so nothing that must be deleted later (a device passcode, a photo) enters it; the log carries a reference (decision 0009).
+- Engineering rule: an operation that a device cannot apply stops incoming sync and is shown; it is never skipped (decision 0009).
+- Engineering rule: no unique rule in the database refuses a row that arrives from another device; duplicates are flagged after they arrive (decision 0009).
 
 ### Time
 
@@ -93,6 +96,7 @@ When two attributes conflict, the higher one wins. Speed of building is not on t
 - Scope rule: each employee signs in with a personal PIN and is signed out automatically (F-EMP-003). Permissions are fine-grained (F-EMP-002).
 - Scope rule: the local backup is a single encrypted file (F-BAK-001).
 - Engineering rule: the private key that signs activation codes never enters this repository, a client build or a device. Clients hold only what is needed to verify a code.
+- Engineering rule: on the server each shop has its own encrypted file, the shop is taken from the device's verified identity and never from a request, and the server does not read what is inside an operation (decision 0010).
 - Engineering rule: identity documents and photos of sellers, customers and guarantors are personal data. They are stored encrypted at rest, shown only under a permission, and left out of logs and crash reports.
 - Engineering rule: no secret (key, password, token) is committed. Local secrets live in files that `.gitignore` excludes, and Claude Code is denied from reading the usual ones (`.env`, `.env.local`, `.env.production`, `secrets/` and keystore files; see `.claude/settings.json`). A new kind of secret file is added to both lists in the same change.
 
