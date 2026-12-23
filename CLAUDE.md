@@ -9,7 +9,7 @@ Mahalli is an offline-first management system for small and medium mobile phone 
 
 ## Current state
 
-- No product code exists yet. Decided: one Flutter codebase for both clients (0003), four test layers (0004), one application with a local and a connected mode and per-shop feature switches (0005), an encrypted SQLite database through Drift (0006), whole numbers for money (0007), device-made identifiers and one numbering series per device (0008), sync by exchanging a log of operations (0009), a Dart server with one encrypted SQLite file per shop (0010). The rest of the stack is not chosen: do not scaffold code, pick a framework or add a dependency outside a decision session. The decisions to make are listed in `docs/decisions/README.md`.
+- No product code exists yet. Decided: one Flutter codebase for both clients (0003), four test layers (0004), one application with a local and a connected mode and per-shop feature switches (0005), an encrypted SQLite database through Drift (0006), whole numbers for money (0007), device-made identifiers and one numbering series per device (0008), sync by exchanging a log of operations (0009), a Dart server with one encrypted SQLite file per shop (0010), sign-in by PIN and devices that join by code (0011), Arabic strings, font and digits (0012), the first part of the design system (0013). The rest of the stack is not chosen: do not scaffold code, pick a framework or add a dependency outside a decision session. The decisions to make are listed in `docs/decisions/README.md`.
 - The current position and next step are in `docs/progress/STATUS.md`.
 
 ## Commands
@@ -103,6 +103,7 @@ Read a file when its condition applies; do not load them all.
 | `docs/product/competitors.md` | Deciding where a feature must be better than what exists |
 | `GLOSSARY.md` | Before naming anything or writing interface text |
 | `docs/architecture/drivers.md` | Before any technology choice, and before designing storage of money, stock, history or sync |
+| `docs/design/README.md` | Building or reviewing anything a person sees |
 | `docs/decisions/README.md` | Before any technology or design choice |
 | `docs/specs/README.md` | Writing or building from a slice spec |
 | `docs/research/README.md` | You need the original Arabic evidence behind a feature or a practice |

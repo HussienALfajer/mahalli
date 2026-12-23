@@ -2,6 +2,18 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Decisions 0011, 0012 and 0013 accepted
+
+- Decisions by the owner: the three records; 4 digits for a staff PIN and 6 for the owner's; Western digits by default (Q-14 is answered); dark blue ("ink") as the main colour; a lost device hands over its unsent sales when it reconnects and then erases its data.
+- Done: records 0011 (D-07, sign-in part), 0012 (D-08) and 0013 (D-13, first part); the design system in `docs/design/` with four samples; a contrast check in `scripts/verify.mjs`; the engineering rules they add in `docs/architecture/drivers.md`; two glossary terms; requirements passed on to D-11 and D-12.
+- Tried in throwaway code outside the repository, results in the records: the time of the PIN check, mixed Arabic and Latin values, digits and fonts, plural forms, 800,000 typed amounts, the same screens in three colours, and Material's own components with our theme.
+- Found: Flutter's Arabic writes amounts in Western digits and dates in Arabic-Indic digits on the same screen, with Egyptian month names; an international phone number without isolation shows its groups in reverse; Tajawal has no equally wide digits; in a phone shop «جهاز» means merchandise, so a device that runs the application needs another name («جهاز عمل»).
+- Reviewed by a separate critic session: twelve findings on the samples. Eleven fixed; of the twelfth two small parts stay: the large total does not line up with the column above it, because its digits are bigger, and the table lines in the desktop sample end three pixels short. One review round, not two: the corrected samples were looked at by this session only.
+- Tried and rejected: PBKDF2 (45 times slower than Argon2id in plain Dart), Tajawal, petrol as the main colour (too close to the green of "ready").
+- Not verified: joining, removing and erasing a device; a cheap phone; a real Arabic keyboard; sunlight and old monitors; how WhatsApp draws isolated numbers; Flutter 3.50; anything from inside Syria.
+- Verified by: `node scripts/verify.mjs`: OK; with a colour made too pale on purpose it failed with five errors.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Pull requests are merged without asking
 
 - Decision by the owner: a session merges its own pull request at once, without asking. This answers the first item under "Waiting on the owner" in STATUS, which is removed.

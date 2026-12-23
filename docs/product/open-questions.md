@@ -147,7 +147,7 @@ Contents: Q-01 device registration · Q-02 SYP circular · Q-03 top-up business 
 
 ## Q-14 Which digits the interface displays
 
-- Status: open
+- Status: answered on 2026-12-23. The owner chose Western digits as the default after seeing the same invoice in both sets; each shop can change it. It is decision 0012. Still worth doing: look at receipts from three or four Syrian shops, because the Unicode data for Syria gives Arabic-Indic digits as the default.
 - Question: Should amounts, quantities and dates be displayed in Western digits (0 to 9) or Arabic-Indic digits (٠ to ٩)? The scope report does not say.
 - Why it matters: it shows on every screen, receipt and label, and mixing the two in one invoice looks like a fault.
 - Working assumption: Western digits by default, because IMEI numbers, phone numbers and supplier price lists are written in them; input accepts both sets everywhere. This default is a setup proposal with no source behind it.

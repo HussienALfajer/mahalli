@@ -163,6 +163,7 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 
 | English term | Arabic | Meaning |
 |---|---|---|
+| PIN | رمز الدخول | The number an employee signs in with (F-EMP-003). Never only «رمز». |
 | Audit log | سجل العمليات | The append-only record of sensitive actions (F-EMP-004). |
 | Price override | تجاوزات السعر | Selling at a price other than the listed one. |
 | Today's exceptions | استثناءات اليوم | The owner's daily summary of unusual actions. |
@@ -172,6 +173,7 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 
 | English term | Arabic | Meaning |
 |---|---|---|
+| Work device | جهاز عمل، والجمع أجهزة العمل | A phone or computer that runs Mahalli for the shop. Never only «جهاز», which means a phone the shop sells or repairs (decision 0011). |
 | Last sync | آخر مزامنة | The indicator that is always visible (F-OFF-002). |
 | Paper ledger | الدفتر | What the shop uses today; the quick-start import begins from it. |
 | Commercial register | السجل التجاري | Shop identity field for statutory invoices. |
@@ -180,6 +182,8 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 
 ## Words to keep apart
 
+- **PIN (رمز الدخول)** is the employee's; the **passcode (رمز القفل)** belongs to the customer's phone; the **price code (رمز سعر)** is printed on a label.
+- **Work device (جهاز عمل)** runs the application; a **device unit (قطعة)** is merchandise.
 - **Credit sale (آجل)** puts the amount on the customer's account with no schedule; an **installment sale (تقسيط)** has a contract and a schedule.
 - **Deposit (عربون)** is money taken in advance on a repair ticket; a **down payment** is the first payment of an installment contract.
 - **Balance wallet (محفظة رصيد)** holds operator balance the shop resells; an **e-wallet** holds the shop's own money and is treated as a cash box.
