@@ -87,13 +87,16 @@ When two attributes conflict, the higher one wins. Speed of building is not on t
 - Scope rule: the interface is Arabic first and right-to-left, in the trade's vocabulary (F-LIC-001). `GLOSSARY.md` fixes each term.
 - Engineering rule: no user-visible string is written in code; all go through the localisation layer, keyed in English.
 - Engineering rule: layout direction comes from the locale. Mixed-direction values inside Arabic text (an IMEI, a phone number, a price with a currency code, a Latin product name) are wrapped in direction isolates so they do not reorder.
-- Engineering rule: number input accepts both Arabic-Indic and Western digits. Which digits are displayed is a product choice that is still open (Q-14).
+- Engineering rule: number input accepts both Arabic-Indic and Western digits, and refuses an amount that can be read two ways instead of guessing. Western digits are displayed by default and the set is a shop setting; IMEI, phone, document numbers and model names are always Western (decision 0012).
+- Engineering rule: one library writes every number, amount and date. The toolkit's own Arabic data mixes two digit sets and uses month names that are not Syrian (decision 0012).
 - Engineering rule: receipts, invoices and labels are covered by tests that compare rendered output, because right-to-left faults do not show in logic tests.
 
 ### Security
 
 - Scope rule: a device passcode is stored encrypted, visible only to the assigned technician, hidden on printouts, deleted when the ticket closes, and every reveal is logged (F-REP-003).
 - Scope rule: each employee signs in with a personal PIN and is signed out automatically (F-EMP-003). Permissions are fine-grained (F-EMP-002).
+- Engineering rule: the PIN names the person and never protects the data; the device key does. Sign-in never needs a connection. The count of wrong attempts is written before the PIN is checked (decision 0011).
+- Engineering rule: a device joins a shop with a code that works once, and proves itself afterwards with its own token. A removed device gets nothing more, hands over what it had not sent, and erases its key (decision 0011).
 - Scope rule: the local backup is a single encrypted file (F-BAK-001).
 - Engineering rule: the private key that signs activation codes never enters this repository, a client build or a device. Clients hold only what is needed to verify a code.
 - Engineering rule: on the server each shop has its own encrypted file, the shop is taken from the device's verified identity and never from a request, and the server does not read what is inside an operation (decision 0010).

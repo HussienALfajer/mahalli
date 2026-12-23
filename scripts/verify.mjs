@@ -153,6 +153,34 @@ if (existsSync(settingsFile)) {
   }
 }
 
+// 4b. Design tokens: every pair of colours used together stays readable (decision 0013).
+const tokensFile = join(ROOT, 'docs/design/tokens.json');
+try {
+  const { color, contrast } = JSON.parse(readFileSync(tokensFile, 'utf8'));
+  for (const [name, value] of Object.entries(color)) {
+    if (!/^#[0-9A-F]{6}$/.test(value)) problems.push(`docs/design/tokens.json: ${name} is not a colour like #1E4196: ${value}`);
+  }
+  // Relative luminance and contrast ratio as WCAG 2 defines them.
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  for (const [kind, least] of [['text', 4.5], ['edge', 3]]) {
+    if (!contrast[kind]?.length) problems.push(`docs/design/tokens.json: no contrast pairs listed for "${kind}"`);
+    for (const [front, back] of contrast[kind] ?? []) {
+      if (!color[front] || !color[back]) {
+        problems.push(`docs/design/tokens.json: contrast pair names an unknown colour: ${front} on ${back}`);
+        continue;
+      }
+      const [dark, light] = [luminance(color[front]), luminance(color[back])].sort((x, y) => x - y);
+      const ratio = (light + 0.05) / (dark + 0.05);
+      if (!(ratio >= least)) problems.push(`docs/design/tokens.json: ${front} on ${back} has contrast ${ratio.toFixed(2)}; ${kind} needs ${least}`);
+    }
+  }
+} catch (error) {
+  problems.push(`docs/design/tokens.json cannot be read: ${error.message}`);
+}
+
 // 5. Full check only: the product's build, lint and tests join here when the stack is chosen (milestone M0).
 if (!QUICK) {
   // Nothing yet: there is no product code.
