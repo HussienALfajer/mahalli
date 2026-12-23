@@ -2,6 +2,16 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-24 First slice of M1 specified (S-001)
+
+- Done: `docs/specs/S-001-staff-sign-in.md`, status `draft`, for F-EMP-001 to F-EMP-003 with the menu, the bar, the home and the switches of 0015 and 0016. 25 acceptance checks. The three features are `specified`.
+- Decisions by the owner, eight questions: a place that is not built is absent; the owner and, within limits, a branch manager manage the staff; permissions for each employee, starting from the role; the cautious usual values; a manager who adds a technician leaves «رؤية رموز القفل» off until the owner grants it; one owner for now; the application makes the temporary PIN; work places follow the role and money places a permission.
+- Found while writing: two answers contradicted each other (a technician sees passcodes by default, a manager may not grant what they do not hold), so the owner was asked again. A manager can still give a technician a temporary PIN and sign in with it; the spec names it, and only the audit log shows it.
+- Left out on purpose, with their place in the spec: the way back in for an owner who forgot the PIN (the recovery password of 0011 needs D-12), a list of work devices, longer PINs on request.
+- Not verified: nobody from a shop was asked about the roles and their usual values. No product code was written.
+- Verified by: `node scripts/verify.mjs`: OK, 173 tests and 3 builds.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-24 Feature switches and navigation decided (D-15 first part, D-16)
 
 - Decisions by the owner: device stock is a switch like the other four of release 1; the rest of the list and the rules of switching off as proposed; alternative A for navigation (bar on the phone, side menu on Windows, a home for each role); today's figures hidden until asked for. Records 0015 and 0016. The owner answered four questions; the rules around them (scan, unfinished invoice, back, keys, what is not permitted) stood on the page they chose from and were not asked one by one.
