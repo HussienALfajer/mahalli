@@ -17,8 +17,10 @@ void main() {
         optionalSecret: List.filled(8, 3),
         associatedData: List.filled(12, 4),
       );
-      expect([for (final byte in await key.extractBytes()) byte.toRadixString(16).padLeft(2, '0')].join(),
-          '0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659');
+      expect(
+        [for (final byte in await key.extractBytes()) byte.toRadixString(16).padLeft(2, '0')].join(),
+        '0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659',
+      );
 
       // The tests of the reference implementation, through the product's own code.
       const check = PinCheck();
@@ -178,6 +180,48 @@ void main() {
       await device.shop.setRightTime(by: device.person, right: device.shop.clock.serverTime!);
       expect(device.shop.clock.now(), time);
       await issue();
+    });
+
+    test('that somebody corrected is asked about again when the device changed it or was restarted', () async {
+      var time = DateTime.utc(2026, 12, 23, 8);
+      final (_, [device]) = await shopOn(1, now: () => time);
+      Future<void> issue() => device.shop.entries.issue(by: device.person, description: 'شاحن', amount: const Money(1, Currency.syp));
+      final asks = throwsA(isA<WrongClock>().having((e) => e.problem, 'problem', ClockProblem.correctionOutdated));
+
+      // The battery was empty: the phone starts again in 2020, and the owner sets the time in the application.
+      device.bootedAt = time;
+      device.now = () => time.subtract(const Duration(days: 2500));
+      await device.restart();
+      await expectLater(issue(), throwsA(isA<WrongClock>()));
+      await device.shop.setRightTime(by: device.person, right: time);
+      await issue();
+      time = time.add(const Duration(hours: 1));
+      await device.restart();
+      await issue();
+      expect(device.shop.clock.now(), time);
+
+      // The network tells the phone the time. The correction of seven years is not added to that.
+      device.now = () => time;
+      expect(device.shop.clock.now(), time);
+      await expectLater(issue(), asks);
+      await device.restart();
+      await expectLater(issue(), asks);
+      await device.shop.setRightTime(by: device.person, right: time);
+      await issue();
+
+      // Its own clock is right now, so a restart is nothing to ask about.
+      device.bootedAt = time;
+      await device.restart();
+      await issue();
+
+      // A clock that somebody corrected by three hours may be right or wrong after a restart.
+      device.now = () => time.add(const Duration(hours: 3));
+      await device.shop.setRightTime(by: device.person, right: time);
+      time = time.add(const Duration(hours: 1));
+      await issue();
+      device.bootedAt = time;
+      await device.restart();
+      await expectLater(issue(), asks);
     });
 
     test('of a device in another time zone still gives the shop\'s date', () async {

@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
@@ -22,18 +21,21 @@ final class AppPage extends StatelessWidget {
     final heading = ConstrainedBox(
       constraints: BoxConstraints(minHeight: look.density.smallestTarget),
       child: Row(
-      spacing: AppSpace.s4,
-      children: [
-        if (Navigator.of(context).canPop())
-          IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            // The arrow turns by itself in a right-to-left screen.
-            icon: const Icon(Icons.arrow_back),
-            tooltip: Strings.of(context).back,
+        spacing: AppSpace.s4,
+        children: [
+          if (Navigator.of(context).canPop())
+            IconButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              // The arrow turns by itself in a right-to-left screen.
+              icon: const Icon(Icons.arrow_back),
+              tooltip: Strings.of(context).back,
+            ),
+          Expanded(
+            child: Semantics(header: true, child: Text(title, style: look.screenTitle)),
           ),
-        Expanded(child: Semantics(header: true, child: Text(title, style: look.screenTitle))),
-      ],
-    ));
+        ],
+      ),
+    );
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpace.s16,
@@ -51,7 +53,9 @@ final class AppPage extends StatelessWidget {
                 spacing: AppSpace.s12,
                 children: [
                   heading,
-                  Panel(child: Padding(padding: const EdgeInsetsDirectional.all(AppSpace.s24), child: content)),
+                  Panel(
+                    child: Padding(padding: const EdgeInsetsDirectional.all(AppSpace.s24), child: content),
+                  ),
                 ],
               ),
             ),
@@ -64,15 +68,36 @@ final class AppPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Bar(padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8), child: heading),
-            Expanded(child: SingleChildScrollView(padding: const EdgeInsetsDirectional.all(AppSpace.s16), child: content)),
-            if (main case final Widget main)
-              Bar(atTop: false, padding: const EdgeInsetsDirectional.all(AppSpace.s16), child: main),
+            Bar(
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
+              child: heading,
+            ),
+            Expanded(
+              child: SingleChildScrollView(padding: const EdgeInsetsDirectional.all(AppSpace.s16), child: content),
+            ),
           ],
         ),
       ),
+      bottomNavigationBar: main == null ? null : MainBar(child: main!),
     );
   }
+}
+
+/// The main button of a phone's screen, at the bottom and above the keyboard. It belongs outside the body of the
+/// scaffold: a short message then stands above the button instead of covering it for four seconds.
+final class MainBar extends StatelessWidget {
+  const MainBar({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsetsDirectional.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: SafeArea(
+      top: false,
+      child: Bar(atTop: false, padding: const EdgeInsetsDirectional.all(AppSpace.s16), child: child),
+    ),
+  );
 }
 
 /// A white surface with a thin edge, on the grey page.

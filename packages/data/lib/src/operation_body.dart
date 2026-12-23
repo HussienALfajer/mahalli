@@ -55,7 +55,14 @@ final class OperationBody {
         ],
         changes: [
           for (final item in json['changes']! as List<Object?>)
-            if (item case [final String id, final String table, final String record, final String field, final Object? value, final String? replaces])
+            if (item case [
+              final String id,
+              final String table,
+              final String record,
+              final String field,
+              final Object? value,
+              final String? replaces,
+            ])
               FieldChange(
                 id: RecordId.parse(id),
                 table: table,

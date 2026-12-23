@@ -14,10 +14,9 @@ final class Applier {
 
   /// Takes in an operation from elsewhere. One that is already here counts once.
   Future<void> applyOnce(Operation operation) async {
-    final known =
-        await (_db.select(_db.operations)
-              ..where((o) => o.device.equalsValue(operation.device) & o.number.equals(operation.number)))
-            .getSingleOrNull();
+    final known = await (_db.select(
+      _db.operations,
+    )..where((o) => o.device.equalsValue(operation.device) & o.number.equals(operation.number))).getSingleOrNull();
     if (known == null) return apply(operation);
     if (known.fingerprint != operation.fingerprint) {
       throw CannotApply('operation ${operation.number} of ${operation.device} is here with other content');

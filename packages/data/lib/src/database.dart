@@ -14,15 +14,12 @@ final class ShopDatabase extends _$ShopDatabase {
   ShopDatabase._(super.executor);
 
   /// Opens the file on this isolate.
-  factory ShopDatabase.open(String path, DatabaseKey key) =>
-      ShopDatabase._(NativeDatabase.opened(openEncryptedDatabase(path, key)));
+  factory ShopDatabase.open(String path, DatabaseKey key) => ShopDatabase._(NativeDatabase.opened(openEncryptedDatabase(path, key)));
 
   /// Opens the file on an isolate of its own, so that writing to a slow phone's storage never holds up a frame.
   static Future<ShopDatabase> openInBackground(String path, DatabaseKey key) async {
     final keyHex = key.hex;
-    final isolate = await DriftIsolate.spawn(
-      () => NativeDatabase.opened(openEncryptedDatabase(path, DatabaseKey.parse(keyHex))),
-    );
+    final isolate = await DriftIsolate.spawn(() => NativeDatabase.opened(openEncryptedDatabase(path, DatabaseKey.parse(keyHex))));
     return ShopDatabase._(await isolate.connect(singleClientMode: true));
   }
 

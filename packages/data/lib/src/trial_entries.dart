@@ -77,32 +77,29 @@ final class EntryBook {
   Future<DocumentNumber> _issue(Employee by, String description, Money amount, RecordId? reverses) async {
     _recorder.clock.requireRight();
     late DocumentNumber number;
-    await _recorder.save(
-      () async {
-        if (reverses != null) await _requireReversible(reverses);
-        // The number is given inside the save, from the documents themselves: a save that fails leaves no gap.
-        number = DocumentNumber(series, await _lastCounter() + 1);
-        return OperationBody(
-          kind: reverses == null ? 'trial_entry.issued' : 'trial_entry.reversed',
-          by: by.id,
-          rows: [
-            NewRow('trial_entries', {
-              'id': _recorder.ids.next(),
-              'branch': by.branch,
-              'series': number.series,
-              'counter': number.counter,
-              'description': description,
-              'amount': amount.minor,
-              'currency': amount.currency.code,
-              'business_date': '${zone.dateOf(_recorder.clock.now())}',
-              'issued_by': by.id,
-              'reverses': reverses,
-            }),
-          ],
-        );
-      },
-      andAlso: reverses == null ? () => saveDraft(by, null) : null,
-    );
+    await _recorder.save(() async {
+      if (reverses != null) await _requireReversible(reverses);
+      // The number is given inside the save, from the documents themselves: a save that fails leaves no gap.
+      number = DocumentNumber(series, await _lastCounter() + 1);
+      return OperationBody(
+        kind: reverses == null ? 'trial_entry.issued' : 'trial_entry.reversed',
+        by: by.id,
+        rows: [
+          NewRow('trial_entries', {
+            'id': _recorder.ids.next(),
+            'branch': by.branch,
+            'series': number.series,
+            'counter': number.counter,
+            'description': description,
+            'amount': amount.minor,
+            'currency': amount.currency.code,
+            'business_date': '${zone.dateOf(_recorder.clock.now())}',
+            'issued_by': by.id,
+            'reverses': reverses,
+          }),
+        ],
+      );
+    }, andAlso: reverses == null ? () => saveDraft(by, null) : null);
     return number;
   }
 
@@ -128,7 +125,6 @@ final class EntryBook {
       ? (_db.delete(_db.drafts)..where((d) => d.employee.equalsValue(by.id) & d.kind.equals(_draftKind))).go()
       : _db.into(_db.drafts).insertOnConflictUpdate(DraftRow(employee: by.id, kind: _draftKind, content: content));
 
-  Future<String?> draft(Employee by) async => (await (_db.select(
-    _db.drafts,
-  )..where((d) => d.employee.equalsValue(by.id) & d.kind.equals(_draftKind))).getSingleOrNull())?.content;
+  Future<String?> draft(Employee by) async =>
+      (await (_db.select(_db.drafts)..where((d) => d.employee.equalsValue(by.id) & d.kind.equals(_draftKind))).getSingleOrNull())?.content;
 }

@@ -1,4 +1,3 @@
-
 import 'package:drift/drift.dart';
 import 'package:mahalli_sync/mahalli_sync.dart';
 

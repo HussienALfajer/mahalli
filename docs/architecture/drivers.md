@@ -74,7 +74,7 @@ When two attributes conflict, the higher one wins. Speed of building is not on t
 
 ### Time
 
-- Engineering rule: store the device time, the server receipt time and a logical or hybrid counter. Do not order financial events or resolve conflicts by device wall clock alone; shop devices can have wrong clocks. Order inside one device comes from its operation number, and a clock that went wrong is never accepted silently (decision 0008).
+- Engineering rule: store the device time, the server receipt time and a logical or hybrid counter. Do not order financial events or resolve conflicts by device wall clock alone; shop devices can have wrong clocks. Order inside one device comes from its operation number, and a clock that went wrong is never accepted silently (decision 0008). Between two contacts with the server, its time is carried on by the device's uptime, not by the device clock: otherwise a changed clock would move the time it is checked against.
 - Engineering rule: store instants in UTC and apply the business time zone at display. The daily close and report boundaries are defined in the business time zone, and a document stores its business date when it is issued. Tests include skewed and backward-moving clocks.
 
 ### Schema changes

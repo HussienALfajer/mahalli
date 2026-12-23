@@ -98,7 +98,9 @@ void main() {
 
     test('a batch is cut at whole operations, holds at least one, and stays near 200 KB when compressed', () {
       final random = Random(3);
-      final sale = [for (var i = 0; i < 4000; i += 1) sealed(jsonEncode([for (var j = 0; j < 40; j += 1) '${random.nextInt(1 << 32)}']))];
+      final sale = [
+        for (var i = 0; i < 4000; i += 1) sealed(jsonEncode([for (var j = 0; j < 40; j += 1) '${random.nextInt(1 << 32)}'])),
+      ];
       final batch = cutBatch(sale);
       expect(batch.length, inExclusiveRange(1, sale.length));
       final packed = ExchangeRequest(operations: batch, after: 0).pack();

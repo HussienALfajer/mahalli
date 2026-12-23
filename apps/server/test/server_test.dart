@@ -42,8 +42,7 @@ void main() {
     ),
   );
 
-  Future<Map<String, Object?>> answer(Response response) async =>
-      jsonDecode(await response.readAsString()) as Map<String, Object?>;
+  Future<Map<String, Object?>> answer(Response response) async => jsonDecode(await response.readAsString()) as Map<String, Object?>;
 
   Future<({RecordId device, String token, String series})> join(String code, {bool bringsShop = false, RecordId? device}) async {
     final id = device ?? ids.next();
@@ -59,7 +58,12 @@ void main() {
       Operation.seal(device: device, number: number, format: 1, made: Stamp(number), madeAt: clock, body: body);
 
   Future<ExchangeReply> exchange(String token, List<Operation> operations, {int? after = 0, Duration wait = Duration.zero}) async {
-    final response = await send('POST', 'exchange', token: token, body: ExchangeRequest(operations: operations, after: after, wait: wait).pack());
+    final response = await send(
+      'POST',
+      'exchange',
+      token: token,
+      body: ExchangeRequest(operations: operations, after: after, wait: wait).pack(),
+    );
     expect(response.statusCode, 200);
     return ExchangeReply.unpack(await response.read().expand((chunk) => chunk).toList());
   }
@@ -78,7 +82,8 @@ void main() {
       final first = await join(storage.vendor.createShop('Al-Noor'), bringsShop: true);
       final code = await nextCode(first.token);
       final results = await Future.wait([
-        for (var i = 0; i < 2; i += 1) join(code).then<Object>((joined) => joined.series, onError: (Object error) => (error as JoinRefused).reason),
+        for (var i = 0; i < 2; i += 1)
+          join(code).then<Object>((joined) => joined.series, onError: (Object error) => (error as JoinRefused).reason),
       ]);
       expect(results, unorderedEquals(['B', JoinRefusal.usedCode]));
     });
@@ -176,7 +181,12 @@ void main() {
       await exchange(theirs.token, [operation(theirs.device, 1, body: '"their secret"')]);
 
       expect((await exchange(ours.token, const [])).log, isEmpty);
-      final forged = await send('POST', 'exchange', token: ours.token, body: ExchangeRequest(operations: [operation(theirs.device, 2)], after: 0).pack());
+      final forged = await send(
+        'POST',
+        'exchange',
+        token: ours.token,
+        body: ExchangeRequest(operations: [operation(theirs.device, 2)], after: 0).pack(),
+      );
       expect(forged.statusCode, 400);
       expect((await send('POST', 'devices/remove', token: ours.token, body: {'device': '${theirs.device}'})).statusCode, 404);
       final listed = (await answer(await send('GET', 'devices', token: ours.token)))['devices']! as List<Object?>;
@@ -186,9 +196,19 @@ void main() {
     });
 
     test('without a token, or with a made-up one, nothing answers', () async {
-      for (final (method, path) in [('POST', 'exchange'), ('POST', 'codes'), ('GET', 'devices'), ('POST', 'devices/remove'), ('GET', 'anything')]) {
+      for (final (method, path) in [
+        ('POST', 'exchange'),
+        ('POST', 'codes'),
+        ('GET', 'devices'),
+        ('POST', 'devices/remove'),
+        ('GET', 'anything'),
+      ]) {
         expect((await send(method, path, body: const <String, Object?>{})).statusCode, 401, reason: path);
-        expect((await send(method, path, token: DeviceToken.make(), body: const <String, Object?>{})).statusCode, 401, reason: path);
+        expect(
+          (await send(method, path, token: DeviceToken.make(), body: const <String, Object?>{})).statusCode,
+          401,
+          reason: path,
+        );
       }
     });
 
@@ -218,7 +238,10 @@ void main() {
         ..close();
       start();
       final identity = storage.vendor.identify(device.token)!;
-      expect(() => storage.shopOf(identity), throwsA(isA<StateError>().having((e) => e.message, 'message', allOf(contains('shop-1.db'), contains('99')))));
+      expect(
+        () => storage.shopOf(identity),
+        throwsA(isA<StateError>().having((e) => e.message, 'message', allOf(contains('shop-1.db'), contains('99')))),
+      );
     });
   });
 

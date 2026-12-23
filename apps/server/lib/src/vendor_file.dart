@@ -113,7 +113,9 @@ final class VendorFile {
     if (!opensShop && bringsShop || known != null) throw const JoinRefused(JoinRefusal.deviceHasAShop);
 
     var series = Series.first;
-    final taken = {for (final row in _db.select('SELECT series FROM devices WHERE shop = ?', [shop])) row['series'] as String};
+    final taken = {
+      for (final row in _db.select('SELECT series FROM devices WHERE shop = ?', [shop])) row['series'] as String,
+    };
     while (taken.contains(series)) {
       series = Series.after(series);
     }

@@ -151,6 +151,31 @@ void testScreens(Screen screen) {
     expect(find.text(strings.chooseDate), findsOneWidget);
     await app.tap(find.byIcon(Icons.calendar_today_outlined));
     await app.matches('clock-local-date');
+    await app.tapText('1');
+    await app.tapText(strings.choose);
+    await app.tap(find.byIcon(Icons.schedule_outlined));
+    await app.tapText(strings.choose);
+    await app.matches('clock-doubt');
+    await app.tap(find.byIcon(Icons.calendar_today_outlined));
+    await app.tapText('23');
+    await app.tapText(strings.choose);
+    // The pickers opened at the last thing recorded, so there is no doubt about pressing twice.
+    expect(find.text(strings.chosenDoubtful), findsNothing);
+    // What was typed is saved as soon as the time is right.
+    await app.tapText(strings.saveClock);
+    expect(find.textContaining('A-000005'), findsWidgets);
+
+    // The network tells the phone the time.
+    app.now = DateTime.utc(2026, 12, 23, 9);
+    await app.tapText(strings.newEntry);
+    await app.type('entryDescription', 'كفر');
+    await app.type('entryAmount', '400');
+    await app.tapText(strings.saveEntry);
+    await app.matches('entry-form-clock-changed');
+    await app.tapText(strings.setClock);
+    await app.matches('clock-changed');
+    await app.tapText(strings.shownIsRight);
+    expect(find.textContaining('A-000006'), findsWidgets);
   });
 
   testScreen('a copy of this work device', screen, (app) async {
@@ -171,6 +196,8 @@ void testScreens(Screen screen) {
     app.server.isForgetful = true;
     await app.open();
     await app.matches('fetching-shop-stopped');
+    await app.tester.tap(find.text(strings.tryAgain));
+    await app.tester.pump(const Duration(milliseconds: 100));
     app.server
       ..isForgetful = false
       ..isDown = true;
@@ -227,6 +254,9 @@ void testScreens(Screen screen) {
     final key = app.secrets.values.remove('database_key')!;
     await app.open();
     await app.matches('key-missing');
+    await app.tapText(strings.startAfresh);
+    await app.matches('key-missing-question');
+    await app.tapText(strings.back);
     app.secrets.values['database_key'] = key;
     await app.open();
     await app.signIn();

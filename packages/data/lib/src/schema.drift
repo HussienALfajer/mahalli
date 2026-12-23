@@ -14,6 +14,8 @@ CREATE TABLE this_device (
   server TEXT,
   -- What the person who set the right time added to the device's clock.
   clock_correction_ms INTEGER NOT NULL DEFAULT 0,
+  -- When this device was turned on, by its own clock at that moment. Null without a correction.
+  clock_corrected_boot_ms INTEGER,
   sign_out_after_minutes INTEGER NOT NULL DEFAULT 5,
   -- The shop removed this device: the screen stays locked while it hands over what it still holds.
   removed INTEGER NOT NULL DEFAULT 0

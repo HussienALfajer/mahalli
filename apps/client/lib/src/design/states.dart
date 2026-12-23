@@ -10,13 +10,26 @@ enum BandKind { bad, warn }
 
 /// What went wrong or needs attention: what, why, and what to do now. It never looks like the empty state.
 final class NoticeBand extends StatelessWidget {
-  const NoticeBand({required this.title, required this.body, this.kind = BandKind.bad, this.action, this.onAction, super.key});
+  const NoticeBand({
+    required this.title,
+    required this.body,
+    this.kind = BandKind.bad,
+    this.action,
+    this.onAction,
+    this.busyLabel,
+    this.busy = false,
+    super.key,
+  });
 
   final String title;
   final String body;
   final BandKind kind;
   final String? action;
   final VoidCallback? onAction;
+
+  /// What the button says while [busy].
+  final String? busyLabel;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +60,7 @@ final class NoticeBand extends StatelessWidget {
                     if (action case final String action)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(top: AppSpace.s8),
-                        child: AppButton(action, kind: ButtonKind.outlined, onPressed: onAction),
+                        child: AppButton(action, kind: ButtonKind.outlined, busy: busy, busyLabel: busyLabel, onPressed: onAction),
                       ),
                   ],
                 ),
@@ -69,7 +82,11 @@ final class EmptyState extends StatelessWidget {
   final String body;
 
   @override
-  Widget build(BuildContext context) => _Middle(mark: Icon(icon, size: _markSize), title: title, body: body);
+  Widget build(BuildContext context) => _Middle(
+    mark: Icon(icon, size: _markSize),
+    title: title,
+    body: body,
+  );
 }
 
 /// Something that takes longer than a moment. The mark moves, so that nobody takes it for a frozen screen.

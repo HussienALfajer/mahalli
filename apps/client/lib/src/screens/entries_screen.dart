@@ -68,8 +68,21 @@ final class _EntriesScreenState extends State<EntriesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(spacing: AppSpace.s8, children: [Expanded(child: title), const _Menu(), newEntry]),
-              Row(spacing: AppSpace.s24, children: [who, const Flexible(child: SyncLine())]),
+              Row(
+                spacing: AppSpace.s8,
+                children: [
+                  Expanded(child: title),
+                  const _Menu(),
+                  newEntry,
+                ],
+              ),
+              Row(
+                spacing: AppSpace.s24,
+                children: [
+                  who,
+                  const Flexible(child: SyncLine()),
+                ],
+              ),
               const Attention(),
               const SizedBox(height: AppSpace.s16),
               Expanded(child: Panel(child: list)),
@@ -88,7 +101,12 @@ final class _EntriesScreenState extends State<EntriesScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(children: [Expanded(child: title), const _Menu()]),
+                  Row(
+                    children: [
+                      Expanded(child: title),
+                      const _Menu(),
+                    ],
+                  ),
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: AppSpace.s12),
                     child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: AppSpace.s12, children: [who, const SyncLine()]),
@@ -97,14 +115,13 @@ final class _EntriesScreenState extends State<EntriesScreen> {
               ),
             ),
             const Attention(),
-            Expanded(child: ColoredBox(color: AppColor.surface, child: list)),
+            Expanded(
+              child: ColoredBox(color: AppColor.surface, child: list),
+            ),
           ],
         ),
       ),
-      // Not in the body: a message about a saved entry then stands above the button and does not cover it.
-      bottomNavigationBar: SafeArea(
-        child: Bar(atTop: false, padding: const EdgeInsetsDirectional.all(AppSpace.s16), child: newEntry),
-      ),
+      bottomNavigationBar: MainBar(child: newEntry),
     );
   }
 }
@@ -137,18 +154,40 @@ final class _EntryList extends StatelessWidget {
           width: amountWidth,
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: FittedBox(fit: BoxFit.scaleDown, child: Amount.inColumn(entry.amount, decimals: decimals)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Amount.inColumn(entry.amount, decimals: decimals),
+            ),
           ),
         );
-        Widget cells({required Widget number, required Widget what, required Widget by, required Widget date, required Widget time, required Widget amount}) => Row(
+        Widget cells({
+          required Widget number,
+          required Widget what,
+          required Widget by,
+          required Widget date,
+          required Widget time,
+          required Widget amount,
+        }) => Row(
           spacing: AppSpace.s16,
           children: [
-            SizedBox(width: AppSpace.s32 * 3, child: Align(alignment: AlignmentDirectional.centerStart, child: number)),
+            SizedBox(
+              width: AppSpace.s32 * 3,
+              child: Align(alignment: AlignmentDirectional.centerStart, child: number),
+            ),
             Expanded(flex: 3, child: what),
             Expanded(child: by),
-            SizedBox(width: AppSpace.s32 * 3, child: Align(alignment: AlignmentDirectional.centerStart, child: date)),
-            SizedBox(width: AppSpace.s24 * 2, child: Align(alignment: AlignmentDirectional.centerStart, child: time)),
-            SizedBox(width: amountWidth, child: Align(alignment: AlignmentDirectional.centerStart, child: amount)),
+            SizedBox(
+              width: AppSpace.s32 * 3,
+              child: Align(alignment: AlignmentDirectional.centerStart, child: date),
+            ),
+            SizedBox(
+              width: AppSpace.s24 * 2,
+              child: Align(alignment: AlignmentDirectional.centerStart, child: time),
+            ),
+            SizedBox(
+              width: amountWidth,
+              child: Align(alignment: AlignmentDirectional.centerStart, child: amount),
+            ),
           ],
         );
         Text one(String text, [TextStyle? style]) => Text(text, style: style ?? look.body, maxLines: 1, overflow: TextOverflow.ellipsis);
@@ -205,7 +244,13 @@ final class _EntryList extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(entry.description, style: look.strong, maxLines: 2, overflow: TextOverflow.ellipsis),
-                                      Wrap(spacing: AppSpace.s8, children: [number, Text(when, style: look.small.muted)]),
+                                      Wrap(
+                                        spacing: AppSpace.s8,
+                                        children: [
+                                          number,
+                                          Text(when, style: look.small.muted),
+                                        ],
+                                      ),
                                     ],
                                   ),
                                 ),

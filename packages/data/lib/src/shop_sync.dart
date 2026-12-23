@@ -51,21 +51,15 @@ final class SyncState {
   /// A removed device has sent everything it still held, so its key can be erased.
   final bool isHandedOver;
 
-  SyncState _with({
-    bool? isConnected,
-    bool? isReachable,
-    DateTime? lastComplete,
-    SyncStop? stop,
-    bool? isRemoved,
-    bool? isHandedOver,
-  }) => SyncState(
-    isConnected: isConnected ?? this.isConnected,
-    isReachable: isReachable ?? this.isReachable,
-    lastComplete: lastComplete ?? this.lastComplete,
-    stop: stop ?? this.stop,
-    isRemoved: isRemoved ?? this.isRemoved,
-    isHandedOver: isHandedOver ?? this.isHandedOver,
-  );
+  SyncState _with({bool? isConnected, bool? isReachable, DateTime? lastComplete, SyncStop? stop, bool? isRemoved, bool? isHandedOver}) =>
+      SyncState(
+        isConnected: isConnected ?? this.isConnected,
+        isReachable: isReachable ?? this.isReachable,
+        lastComplete: lastComplete ?? this.lastComplete,
+        stop: stop ?? this.stop,
+        isRemoved: isRemoved ?? this.isRemoved,
+        isHandedOver: isHandedOver ?? this.isHandedOver,
+      );
 }
 
 /// The device's side of the exchange (decision 0009).
@@ -198,8 +192,22 @@ final class ShopSync {
     if (!_wake.isCompleted) _wake.complete();
   }
 
-  /// Tries again now instead of at the end of the pause.
-  void retryNow() => _kick();
+  /// Tries again now instead of at the end of the pause. After a stop too: what stopped it may have been put right since,
+  /// and when it was not, the exchange stops again.
+  void retryNow() {
+    if (_state.stop != null) {
+      _tell(
+        SyncState(
+          isConnected: _state.isConnected,
+          isReachable: _state.isReachable,
+          lastComplete: _state.lastComplete,
+          isRemoved: _state.isRemoved,
+          isHandedOver: _state.isHandedOver,
+        ),
+      );
+    }
+    _kick();
+  }
 
   Future<void> close() async {
     _running = false;

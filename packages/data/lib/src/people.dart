@@ -64,9 +64,9 @@ final class People {
   final PinCheck _pinCheck;
 
   Stream<List<Employee>> watch() =>
-      (_db.select(_db.employees)..orderBy([(e) => OrderingTerm.desc(e.isOwner), (e) => OrderingTerm.asc(e.name)]))
-          .watch()
-          .map((rows) => [for (final row in rows) Employee.of(row)]);
+      (_db.select(_db.employees)..orderBy([(e) => OrderingTerm.desc(e.isOwner), (e) => OrderingTerm.asc(e.name)])).watch().map(
+        (rows) => [for (final row in rows) Employee.of(row)],
+      );
 
   /// Tries a PIN. The attempt is counted before the PIN is looked at, so closing the application does not undo it.
   Future<SignInResult> signIn(RecordId employee, String pin) async {
@@ -148,7 +148,14 @@ final class People {
         kind: 'employee.renamed',
         by: by.id,
         rows: [
-          _recorder.audit(branch: row.branch, event: 'employee.renamed', employee: by.id, record: employee, oldValue: row.name, newValue: name),
+          _recorder.audit(
+            branch: row.branch,
+            event: 'employee.renamed',
+            employee: by.id,
+            record: employee,
+            oldValue: row.name,
+            newValue: name,
+          ),
         ],
         changes: [await _recorder.change('employees', employee, 'name', name)],
       ),

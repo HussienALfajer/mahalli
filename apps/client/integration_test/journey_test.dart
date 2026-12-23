@@ -44,7 +44,11 @@ final class _Journey {
   late final Directory _folder;
   late final String _server;
 
-  DeviceStore get _store => DeviceStore(folder: _folder, secrets: SystemKeyStore(prefix: '$name-'), uptime: uptime);
+  DeviceStore get _store => DeviceStore(
+    folder: _folder,
+    secrets: SystemKeyStore(prefix: '$name-'),
+    uptime: uptime,
+  );
 
   Future<void> start() async {
     _folder = Directory('${(await getApplicationSupportDirectory()).path}/$name');
@@ -214,8 +218,7 @@ final class _Journey {
       find.byWidgetPredicate((widget) => widget is RichText && _plain(widget).contains(text), description: 'the text "$text"');
 
   /// Without the invisible marks around values.
-  static String _plain(RichText widget) =>
-      widget.text.toPlainText().replaceAll(RegExp('[\u2066-\u2069]'), '').replaceAll('\u00A0', ' ');
+  static String _plain(RichText widget) => widget.text.toPlainText().replaceAll(RegExp('[\u2066-\u2069]'), '').replaceAll('\u00A0', ' ');
 
   List<String> _shownTexts() => [for (final element in find.byType(RichText).evaluate()) _plain(element.widget as RichText)];
 

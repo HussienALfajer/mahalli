@@ -38,16 +38,35 @@ final class KeyMissingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final look = Look.of(context);
+    final device = thisDevice(strings, isDesk: look.isDesk);
     return AppPage(
       title: strings.appName,
-      main: AppButton(strings.startAfresh, kind: ButtonKind.outlined, onPressed: onStartAfresh),
+      main: AppButton(strings.startAfresh, kind: ButtonKind.outlined, onPressed: () => _ask(context)),
       children: [
-        NoticeBand(
-          title: strings.keyMissingTitle,
-          body: strings.keyMissingBody(thisDevice(strings, isDesk: Look.of(context).isDesk)),
-        ),
+        NoticeBand(title: strings.keyMissingTitle, body: strings.keyMissingBody(device)),
+        Text(strings.keyMissingElsewhere, style: look.body),
+        Text(strings.keyMissingOnlyHere(device), style: look.body),
       ],
     );
+  }
+
+  /// Starting afresh is right for one of the two cases and wrong for the other, so the question is asked once more.
+  Future<void> _ask(BuildContext context) async {
+    final strings = Strings.of(context);
+    final device = thisDevice(strings, isDesk: Look.of(context).isDesk);
+    final isElsewhere = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.isShopElsewhere),
+        content: Text(strings.keyMissingOnlyHere(device)),
+        actions: [
+          AppButton(strings.back, kind: ButtonKind.text, onPressed: () => Navigator.of(context).pop(false)),
+          AppButton(strings.yesStartAfresh, kind: ButtonKind.text, onPressed: () => Navigator.of(context).pop(true)),
+        ],
+      ),
+    );
+    if (isElsewhere ?? false) onStartAfresh();
   }
 }
 

@@ -35,6 +35,23 @@ void main() {
     expect(find.text('1260'), findsOneWidget);
   });
 
+  testScreen('the main button is never covered: not by the keyboard, and not by the message about the last entry', Screen.phone, (app) async {
+    await app.startWithShop();
+    await app.signIn();
+    for (final number in ['A-000001', 'A-000002']) {
+      await app.tapText(strings.newEntry);
+      app.tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+      await app.type('entryDescription', 'شاحن');
+      await app.type('entryAmount', '1260');
+      final keyboardTop = (app.tester.view.physicalSize.height - 600) / app.tester.view.devicePixelRatio;
+      expect(app.tester.getBottomLeft(find.text(strings.saveEntry)).dy, lessThan(keyboardTop));
+      await app.tapText(strings.saveEntry);
+      app.tester.view.resetViewInsets();
+      await app.settle();
+      expect(find.textContaining(number), findsWidgets);
+    }
+  });
+
   testScreen('touching and typing keep somebody signed in; doing nothing does not', Screen.phone, (app) async {
     await app.startWithShop();
     await app.signIn();

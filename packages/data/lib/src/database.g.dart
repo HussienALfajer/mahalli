@@ -58,6 +58,16 @@ class ThisDevice extends Table with TableInfo<ThisDevice, ThisDeviceRow> {
     $customConstraints: 'NOT NULL DEFAULT 0',
     defaultValue: const CustomExpression('0'),
   );
+  static const VerificationMeta _clockCorrectedBootMsMeta =
+      const VerificationMeta('clockCorrectedBootMs');
+  late final GeneratedColumn<int> clockCorrectedBootMs = GeneratedColumn<int>(
+    'clock_corrected_boot_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   static const VerificationMeta _signOutAfterMinutesMeta =
       const VerificationMeta('signOutAfterMinutes');
   late final GeneratedColumn<int> signOutAfterMinutes = GeneratedColumn<int>(
@@ -88,6 +98,7 @@ class ThisDevice extends Table with TableInfo<ThisDevice, ThisDeviceRow> {
     series,
     server,
     clockCorrectionMs,
+    clockCorrectedBootMs,
     signOutAfterMinutes,
     removed,
   ];
@@ -129,6 +140,15 @@ class ThisDevice extends Table with TableInfo<ThisDevice, ThisDeviceRow> {
         clockCorrectionMs.isAcceptableOrUnknown(
           data['clock_correction_ms']!,
           _clockCorrectionMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('clock_corrected_boot_ms')) {
+      context.handle(
+        _clockCorrectedBootMsMeta,
+        clockCorrectedBootMs.isAcceptableOrUnknown(
+          data['clock_corrected_boot_ms']!,
+          _clockCorrectedBootMsMeta,
         ),
       );
     }
@@ -178,6 +198,10 @@ class ThisDevice extends Table with TableInfo<ThisDevice, ThisDeviceRow> {
         DriftSqlType.int,
         data['${effectivePrefix}clock_correction_ms'],
       )!,
+      clockCorrectedBootMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}clock_corrected_boot_ms'],
+      ),
       signOutAfterMinutes: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sign_out_after_minutes'],
@@ -212,6 +236,9 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
 
   /// What the person who set the right time added to the device's clock.
   final int clockCorrectionMs;
+
+  /// When this device was turned on, by its own clock at that moment. Null without a correction.
+  final int? clockCorrectedBootMs;
   final int signOutAfterMinutes;
 
   /// The shop removed this device: the screen stays locked while it hands over what it still holds.
@@ -222,6 +249,7 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
     required this.series,
     this.server,
     required this.clockCorrectionMs,
+    this.clockCorrectedBootMs,
     required this.signOutAfterMinutes,
     required this.removed,
   });
@@ -239,6 +267,9 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
       map['server'] = Variable<String>(server);
     }
     map['clock_correction_ms'] = Variable<int>(clockCorrectionMs);
+    if (!nullToAbsent || clockCorrectedBootMs != null) {
+      map['clock_corrected_boot_ms'] = Variable<int>(clockCorrectedBootMs);
+    }
     map['sign_out_after_minutes'] = Variable<int>(signOutAfterMinutes);
     map['removed'] = Variable<int>(removed);
     return map;
@@ -253,6 +284,9 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
           ? const Value.absent()
           : Value(server),
       clockCorrectionMs: Value(clockCorrectionMs),
+      clockCorrectedBootMs: clockCorrectedBootMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clockCorrectedBootMs),
       signOutAfterMinutes: Value(signOutAfterMinutes),
       removed: Value(removed),
     );
@@ -269,6 +303,9 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
       series: serializer.fromJson<String>(json['series']),
       server: serializer.fromJson<String?>(json['server']),
       clockCorrectionMs: serializer.fromJson<int>(json['clock_correction_ms']),
+      clockCorrectedBootMs: serializer.fromJson<int?>(
+        json['clock_corrected_boot_ms'],
+      ),
       signOutAfterMinutes: serializer.fromJson<int>(
         json['sign_out_after_minutes'],
       ),
@@ -284,6 +321,7 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
       'series': serializer.toJson<String>(series),
       'server': serializer.toJson<String?>(server),
       'clock_correction_ms': serializer.toJson<int>(clockCorrectionMs),
+      'clock_corrected_boot_ms': serializer.toJson<int?>(clockCorrectedBootMs),
       'sign_out_after_minutes': serializer.toJson<int>(signOutAfterMinutes),
       'removed': serializer.toJson<int>(removed),
     };
@@ -295,6 +333,7 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
     String? series,
     Value<String?> server = const Value.absent(),
     int? clockCorrectionMs,
+    Value<int?> clockCorrectedBootMs = const Value.absent(),
     int? signOutAfterMinutes,
     int? removed,
   }) => ThisDeviceRow(
@@ -303,6 +342,9 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
     series: series ?? this.series,
     server: server.present ? server.value : this.server,
     clockCorrectionMs: clockCorrectionMs ?? this.clockCorrectionMs,
+    clockCorrectedBootMs: clockCorrectedBootMs.present
+        ? clockCorrectedBootMs.value
+        : this.clockCorrectedBootMs,
     signOutAfterMinutes: signOutAfterMinutes ?? this.signOutAfterMinutes,
     removed: removed ?? this.removed,
   );
@@ -315,6 +357,9 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
       clockCorrectionMs: data.clockCorrectionMs.present
           ? data.clockCorrectionMs.value
           : this.clockCorrectionMs,
+      clockCorrectedBootMs: data.clockCorrectedBootMs.present
+          ? data.clockCorrectedBootMs.value
+          : this.clockCorrectedBootMs,
       signOutAfterMinutes: data.signOutAfterMinutes.present
           ? data.signOutAfterMinutes.value
           : this.signOutAfterMinutes,
@@ -330,6 +375,7 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
           ..write('series: $series, ')
           ..write('server: $server, ')
           ..write('clockCorrectionMs: $clockCorrectionMs, ')
+          ..write('clockCorrectedBootMs: $clockCorrectedBootMs, ')
           ..write('signOutAfterMinutes: $signOutAfterMinutes, ')
           ..write('removed: $removed')
           ..write(')'))
@@ -343,6 +389,7 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
     series,
     server,
     clockCorrectionMs,
+    clockCorrectedBootMs,
     signOutAfterMinutes,
     removed,
   );
@@ -355,6 +402,7 @@ class ThisDeviceRow extends DataClass implements Insertable<ThisDeviceRow> {
           other.series == this.series &&
           other.server == this.server &&
           other.clockCorrectionMs == this.clockCorrectionMs &&
+          other.clockCorrectedBootMs == this.clockCorrectedBootMs &&
           other.signOutAfterMinutes == this.signOutAfterMinutes &&
           other.removed == this.removed);
 }
@@ -365,6 +413,7 @@ class ThisDeviceCompanion extends UpdateCompanion<ThisDeviceRow> {
   final Value<String> series;
   final Value<String?> server;
   final Value<int> clockCorrectionMs;
+  final Value<int?> clockCorrectedBootMs;
   final Value<int> signOutAfterMinutes;
   final Value<int> removed;
   const ThisDeviceCompanion({
@@ -373,6 +422,7 @@ class ThisDeviceCompanion extends UpdateCompanion<ThisDeviceRow> {
     this.series = const Value.absent(),
     this.server = const Value.absent(),
     this.clockCorrectionMs = const Value.absent(),
+    this.clockCorrectedBootMs = const Value.absent(),
     this.signOutAfterMinutes = const Value.absent(),
     this.removed = const Value.absent(),
   });
@@ -382,6 +432,7 @@ class ThisDeviceCompanion extends UpdateCompanion<ThisDeviceRow> {
     required String series,
     this.server = const Value.absent(),
     this.clockCorrectionMs = const Value.absent(),
+    this.clockCorrectedBootMs = const Value.absent(),
     this.signOutAfterMinutes = const Value.absent(),
     this.removed = const Value.absent(),
   }) : device = Value(device),
@@ -392,6 +443,7 @@ class ThisDeviceCompanion extends UpdateCompanion<ThisDeviceRow> {
     Expression<String>? series,
     Expression<String>? server,
     Expression<int>? clockCorrectionMs,
+    Expression<int>? clockCorrectedBootMs,
     Expression<int>? signOutAfterMinutes,
     Expression<int>? removed,
   }) {
@@ -401,6 +453,8 @@ class ThisDeviceCompanion extends UpdateCompanion<ThisDeviceRow> {
       if (series != null) 'series': series,
       if (server != null) 'server': server,
       if (clockCorrectionMs != null) 'clock_correction_ms': clockCorrectionMs,
+      if (clockCorrectedBootMs != null)
+        'clock_corrected_boot_ms': clockCorrectedBootMs,
       if (signOutAfterMinutes != null)
         'sign_out_after_minutes': signOutAfterMinutes,
       if (removed != null) 'removed': removed,
@@ -413,6 +467,7 @@ class ThisDeviceCompanion extends UpdateCompanion<ThisDeviceRow> {
     Value<String>? series,
     Value<String?>? server,
     Value<int>? clockCorrectionMs,
+    Value<int?>? clockCorrectedBootMs,
     Value<int>? signOutAfterMinutes,
     Value<int>? removed,
   }) {
@@ -422,6 +477,7 @@ class ThisDeviceCompanion extends UpdateCompanion<ThisDeviceRow> {
       series: series ?? this.series,
       server: server ?? this.server,
       clockCorrectionMs: clockCorrectionMs ?? this.clockCorrectionMs,
+      clockCorrectedBootMs: clockCorrectedBootMs ?? this.clockCorrectedBootMs,
       signOutAfterMinutes: signOutAfterMinutes ?? this.signOutAfterMinutes,
       removed: removed ?? this.removed,
     );
@@ -447,6 +503,11 @@ class ThisDeviceCompanion extends UpdateCompanion<ThisDeviceRow> {
     if (clockCorrectionMs.present) {
       map['clock_correction_ms'] = Variable<int>(clockCorrectionMs.value);
     }
+    if (clockCorrectedBootMs.present) {
+      map['clock_corrected_boot_ms'] = Variable<int>(
+        clockCorrectedBootMs.value,
+      );
+    }
     if (signOutAfterMinutes.present) {
       map['sign_out_after_minutes'] = Variable<int>(signOutAfterMinutes.value);
     }
@@ -464,6 +525,7 @@ class ThisDeviceCompanion extends UpdateCompanion<ThisDeviceRow> {
           ..write('series: $series, ')
           ..write('server: $server, ')
           ..write('clockCorrectionMs: $clockCorrectionMs, ')
+          ..write('clockCorrectedBootMs: $clockCorrectedBootMs, ')
           ..write('signOutAfterMinutes: $signOutAfterMinutes, ')
           ..write('removed: $removed')
           ..write(')'))
@@ -5163,6 +5225,7 @@ typedef $ThisDeviceCreateCompanionBuilder = ThisDeviceCompanion Function({
   required String series,
   Value<String?> server,
   Value<int> clockCorrectionMs,
+  Value<int?> clockCorrectedBootMs,
   Value<int> signOutAfterMinutes,
   Value<int> removed,
 });
@@ -5172,6 +5235,7 @@ typedef $ThisDeviceUpdateCompanionBuilder = ThisDeviceCompanion Function({
   Value<String> series,
   Value<String?> server,
   Value<int> clockCorrectionMs,
+  Value<int?> clockCorrectedBootMs,
   Value<int> signOutAfterMinutes,
   Value<int> removed,
 });
@@ -5207,6 +5271,11 @@ class $ThisDeviceFilterComposer extends Composer<_$ShopDatabase, ThisDevice> {
 
   ColumnFilters<int> get clockCorrectionMs => $composableBuilder(
     column: $table.clockCorrectionMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get clockCorrectedBootMs => $composableBuilder(
+    column: $table.clockCorrectedBootMs,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5254,6 +5323,11 @@ class $ThisDeviceOrderingComposer extends Composer<_$ShopDatabase, ThisDevice> {
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get clockCorrectedBootMs => $composableBuilder(
+    column: $table.clockCorrectedBootMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get signOutAfterMinutes => $composableBuilder(
     column: $table.signOutAfterMinutes,
     builder: (column) => ColumnOrderings(column),
@@ -5288,6 +5362,11 @@ class $ThisDeviceAnnotationComposer
 
   GeneratedColumn<int> get clockCorrectionMs => $composableBuilder(
     column: $table.clockCorrectionMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get clockCorrectedBootMs => $composableBuilder(
+    column: $table.clockCorrectedBootMs,
     builder: (column) => column,
   );
 
@@ -5336,6 +5415,7 @@ class $ThisDeviceTableManager
                 Value<String> series = const Value.absent(),
                 Value<String?> server = const Value.absent(),
                 Value<int> clockCorrectionMs = const Value.absent(),
+                Value<int?> clockCorrectedBootMs = const Value.absent(),
                 Value<int> signOutAfterMinutes = const Value.absent(),
                 Value<int> removed = const Value.absent(),
               }) => ThisDeviceCompanion(
@@ -5344,6 +5424,7 @@ class $ThisDeviceTableManager
                 series: series,
                 server: server,
                 clockCorrectionMs: clockCorrectionMs,
+                clockCorrectedBootMs: clockCorrectedBootMs,
                 signOutAfterMinutes: signOutAfterMinutes,
                 removed: removed,
               ),
@@ -5354,6 +5435,7 @@ class $ThisDeviceTableManager
                 required String series,
                 Value<String?> server = const Value.absent(),
                 Value<int> clockCorrectionMs = const Value.absent(),
+                Value<int?> clockCorrectedBootMs = const Value.absent(),
                 Value<int> signOutAfterMinutes = const Value.absent(),
                 Value<int> removed = const Value.absent(),
               }) => ThisDeviceCompanion.insert(
@@ -5362,6 +5444,7 @@ class $ThisDeviceTableManager
                 series: series,
                 server: server,
                 clockCorrectionMs: clockCorrectionMs,
+                clockCorrectedBootMs: clockCorrectedBootMs,
                 signOutAfterMinutes: signOutAfterMinutes,
                 removed: removed,
               ),

@@ -282,8 +282,8 @@ final class _JoinShopScreenState extends State<JoinShopScreen> with Working, Ser
       title: strings.joinShop,
       main: AppButton(strings.join, busy: working, busyLabel: strings.joining, onPressed: _join),
       children: [
-        Text(strings.joinShopSteps(strings.menu, strings.addWorkDevice), style: Look.of(context).body),
         if (failure case final String failure) NoticeBand(title: strings.joinFailedTitle, body: failure),
+        Text(strings.joinShopSteps(strings.addWorkDevice, strings.connectShop), style: Look.of(context).body),
         ...serverFields(context, onDone: _join),
       ],
     );

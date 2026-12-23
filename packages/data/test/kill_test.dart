@@ -96,7 +96,8 @@ void main() {
     final secrets = [MemorySecrets(), MemorySecrets()];
     final folders = [temporaryFolder('device'), temporaryFolder('device')];
     Future<Shop> open(int i) async =>
-        ((await DeviceStore(folder: folders[i], secrets: secrets[i], uptime: testUptime, pinCheck: quickPinCheck).open()) as ShopReady).shop;
+        ((await DeviceStore(folder: folders[i], secrets: secrets[i], uptime: testUptime, pinCheck: quickPinCheck).open()) as ShopReady)
+            .shop;
 
     final first = await DeviceStore(
       folder: folders[0],
@@ -149,7 +150,10 @@ void main() {
       expect(await rows(shops[0], sql), await rows(shops[1], sql));
     }
     for (final letter in ['A', 'B']) {
-      final counters = [for (final entry in await shops[0].entries.watch().first) if (entry.number.series == letter) entry.number.counter]..sort();
+      final counters = [
+        for (final entry in await shops[0].entries.watch().first)
+          if (entry.number.series == letter) entry.number.counter,
+      ]..sort();
       expect(counters, isNotEmpty);
       expect(counters, [for (var i = 1; i <= counters.length; i += 1) i]);
     }

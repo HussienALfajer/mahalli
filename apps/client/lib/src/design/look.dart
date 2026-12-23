@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import 'tokens.g.dart';
@@ -153,7 +152,9 @@ ThemeData appTheme(Density density) {
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size.square(density.smallestTarget)),
-        foregroundColor: const WidgetStatePropertyAll(AppColor.textMuted),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled) ? AppColor.line : AppColor.textMuted,
+        ),
       ),
     ),
     inputDecorationTheme: InputDecorationThemeData(
@@ -172,27 +173,31 @@ ThemeData appTheme(Density density) {
       errorBorder: _edge(AppColor.bad, 2),
       focusedErrorBorder: _edge(AppColor.bad, 2),
     ),
-    popupMenuTheme: PopupMenuThemeData(
-      color: AppColor.surface,
-      shape: control,
-      labelTextStyle: WidgetStatePropertyAll(look.body),
-    ),
+    popupMenuTheme: PopupMenuThemeData(color: AppColor.surface, shape: control, labelTextStyle: WidgetStatePropertyAll(look.body)),
     dialogTheme: DialogThemeData(
       backgroundColor: AppColor.surface,
       shape: dialog,
       titleTextStyle: look.sectionTitle,
       contentTextStyle: look.body,
     ),
-    datePickerTheme: DatePickerThemeData(backgroundColor: AppColor.surface, shape: dialog, headerHeadlineStyle: look.screenTitle),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: AppColor.surface,
+      shape: dialog,
+      headerHeadlineStyle: look.screenTitle,
+      subHeaderForegroundColor: AppColor.textMuted,
+    ),
     timePickerTheme: TimePickerThemeData(backgroundColor: AppColor.surface, shape: dialog),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColor.text,
       contentTextStyle: look.body.colored(AppColor.surface),
       behavior: SnackBarBehavior.floating,
       width: look.isDesk ? messageWidth : null,
-      insetPadding: const EdgeInsetsDirectional.fromSTEB(AppSpace.s16, AppSpace.s8, AppSpace.s16, AppSpace.s16)
-          .add(EdgeInsetsDirectional.only(bottom: look.isDesk ? AppSpace.s24 : 0))
-          .resolve(TextDirection.rtl),
+      insetPadding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpace.s16,
+        AppSpace.s8,
+        AppSpace.s16,
+        AppSpace.s16,
+      ).add(EdgeInsetsDirectional.only(bottom: look.isDesk ? AppSpace.s24 : 0)).resolve(TextDirection.rtl),
       elevation: 0,
       shape: control,
     ),

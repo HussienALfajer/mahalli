@@ -20,8 +20,7 @@ final class RecordId implements Comparable<RecordId> {
 
   final String _hex;
 
-  Uint8List get bytes =>
-      Uint8List.fromList([for (var i = 0; i < 32; i += 2) int.parse(_hex.substring(i, i + 2), radix: 16)]);
+  Uint8List get bytes => Uint8List.fromList([for (var i = 0; i < 32; i += 2) int.parse(_hex.substring(i, i + 2), radix: 16)]);
 
   @override
   int compareTo(RecordId other) => _hex.compareTo(other._hex);

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:mahalli_data/mahalli_data.dart';
 import 'package:mahalli_rules/mahalli_rules.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,8 +43,23 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
     super.dispose();
   }
 
-  /// Where the pickers open: near the truth when the server told it.
-  DateTime get _near => _shop.zone.wallClock(_shop.clock.serverTime ?? _shop.clock.now());
+  /// Where the pickers open: as near to the truth as this device knows it. Pressing twice without looking must not store a
+  /// time that is a year old.
+  DateTime get _near {
+    final ShopClock(:serverTime, :lastRecorded) = _shop.clock;
+    final now = _shop.clock.now();
+    final latest = lastRecorded != null && lastRecorded.isAfter(now) ? lastRecorded : now;
+    return _shop.zone.wallClock(serverTime ?? latest);
+  }
+
+  /// A doubt, not a refusal: what was recorded last may be the wrong one of the two.
+  String? _doubt(DateTime chosen) {
+    final strings = Strings.of(context);
+    final ShopClock(:serverTime, :lastRecorded) = _shop.clock;
+    if (serverTime != null && serverTime.difference(chosen).abs() > ShopClock.tolerance) return strings.chosenNotServer;
+    if (lastRecorded != null && lastRecorded.difference(chosen) > ShopClock.tolerance) return strings.chosenBeforeLast;
+    return null;
+  }
 
   Future<void> _chooseDate() async {
     final strings = Strings.of(context);
@@ -73,10 +89,7 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
       initialEntryMode: TimePickerEntryMode.inputOnly,
       confirmText: strings.choose,
       cancelText: strings.back,
-      builder: (context, picker) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: picker!,
-      ),
+      builder: (context, picker) => MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: picker!),
     );
     if (chosen != null && mounted) setState(() => _time = chosen);
   }
@@ -111,27 +124,23 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
     Widget labelled(String label, Widget child) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpace.s4,
-      children: [Text(label, style: look.strong), child],
+      children: [
+        Text(label, style: look.strong),
+        child,
+      ],
     );
     return AppPage(
       title: strings.setClock,
-      main: AppButton(
-        strings.saveClock,
-        busy: working,
-        busyLabel: strings.saving,
-        onPressed: typed == null ? null : () => _set(typed),
-      ),
+      main: AppButton(strings.saveClock, busy: working, busyLabel: strings.saving, onPressed: typed == null ? null : () => _set(typed)),
       children: [
         if (failure case final String failure) NoticeBand(title: strings.clockNotSavedTitle, body: failure),
         labelled(strings.shownNow, Text(moment(now), style: look.body)),
+        if (_shop.clock.problem == ClockProblem.correctionOutdated)
+          AppButton(strings.shownIsRight, kind: ButtonKind.outlined, onPressed: working ? null : () => _set(_shop.clock.now())),
         if (server == null && last != null) labelled(strings.lastRecordedHere, Text(moment(last), style: look.body)),
         if (server != null) ...[
           labelled(strings.serverTime, Text(moment(server), style: look.body)),
-          AppButton(
-            strings.useServerTime,
-            kind: ButtonKind.outlined,
-            onPressed: working ? null : () => _set(_shop.clock.serverTime!),
-          ),
+          AppButton(strings.useServerTime, kind: ButtonKind.outlined, onPressed: working ? null : () => _set(_shop.clock.serverTime!)),
         ],
         labelled(
           strings.rightDate,
@@ -150,13 +159,18 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
           AppButton(
             switch (_time) {
               null => strings.chooseTime,
-              final TimeOfDay time => writer.time(_shop.zone.instantAt(_date ?? _shop.zone.dateOf(now), time.hour, time.minute), _shop.zone),
+              final TimeOfDay time => writer.time(
+                _shop.zone.instantAt(_date ?? _shop.zone.dateOf(now), time.hour, time.minute),
+                _shop.zone,
+              ),
             },
             icon: Icons.schedule_outlined,
             kind: ButtonKind.outlined,
             onPressed: _chooseTime,
           ),
         ),
+        if (typed != null)
+          if (_doubt(typed) case final String doubt) NoticeBand(kind: BandKind.warn, title: strings.chosenDoubtful, body: doubt),
         Text(strings.clockScreenAbout(strings.appName, device), style: look.small.muted),
       ],
     );

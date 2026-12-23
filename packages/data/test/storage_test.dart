@@ -16,12 +16,17 @@ void main() {
     setUp(() async => (_, devices) = await shopOn(1));
 
     test('names every table in exactly one list, and every table is strict', () async {
-      final tables = await devices.single.rows("SELECT name, strict FROM pragma_table_list WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
+      final tables = await devices.single.rows(
+        "SELECT name, strict FROM pragma_table_list WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+      );
       final names = [for (final table in tables) table['name']! as String];
       final lists = [...insertOnlyTables, ...currentValueTables, ...localTables];
       expect(lists.toSet(), hasLength(lists.length));
       expect(names, unorderedEquals(lists));
-      expect([for (final table in tables) if (table['strict'] != 1) table['name']], isEmpty);
+      expect([
+        for (final table in tables)
+          if (table['strict'] != 1) table['name'],
+      ], isEmpty);
     });
 
     test('gives every table the branch, apart from the written exceptions', () async {
@@ -65,7 +70,8 @@ void main() {
 
       final keys = await device.rows("SELECT name FROM pragma_index_list('$table') WHERE \"unique\" = 1");
       final keyColumns = [
-        for (final key in keys) [for (final column in await device.rows("SELECT name FROM pragma_index_info('${key['name']}')")) column['name']! as String],
+        for (final key in keys)
+          [for (final column in await device.rows("SELECT name FROM pragma_index_info('${key['name']}')")) column['name']! as String],
         [for (final column in await device.rows("SELECT name FROM pragma_table_info('$table') WHERE pk > 0")) column['name']! as String],
       ];
       expect(keyColumns, isNotEmpty);

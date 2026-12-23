@@ -57,16 +57,22 @@ final class Recorder {
     return FieldChange(id: ids.next(), table: table, record: record, field: field, value: value, replaces: earlier.firstOrNull?.id);
   }
 
-  NewRow audit({required RecordId branch, required String event, RecordId? employee, RecordId? record, String? oldValue, String? newValue}) =>
-      NewRow('audit_log', {
-        'id': ids.next(),
-        'branch': branch,
-        'employee': employee,
-        'event': event,
-        'record': record,
-        'old_value': oldValue,
-        'new_value': newValue,
-      });
+  NewRow audit({
+    required RecordId branch,
+    required String event,
+    RecordId? employee,
+    RecordId? record,
+    String? oldValue,
+    String? newValue,
+  }) => NewRow('audit_log', {
+    'id': ids.next(),
+    'branch': branch,
+    'employee': employee,
+    'event': event,
+    'record': record,
+    'old_value': oldValue,
+    'new_value': newValue,
+  });
 
   Future<int> highestNumber() async {
     final highest = _db.operations.number.max();

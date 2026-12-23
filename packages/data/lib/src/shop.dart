@@ -108,7 +108,14 @@ final class DeviceStore {
     final db = await _newFile();
     final ids = IdMaker(now: deviceNow);
     final (branch, owner) = (ids.next(), ids.next());
-    final device = ThisDeviceRow(device: ids.next(), series: Series.first, onlyRow: 1, clockCorrectionMs: 0, signOutAfterMinutes: 5, removed: 0);
+    final device = ThisDeviceRow(
+      device: ids.next(),
+      series: Series.first,
+      onlyRow: 1,
+      clockCorrectionMs: 0,
+      signOutAfterMinutes: 5,
+      removed: 0,
+    );
     final shop = await _start(db, device, isNew: true);
     await shop.recorder.save(
       () async => OperationBody(
@@ -223,7 +230,17 @@ final class DeviceStore {
   }
 
   Future<Shop> _start(ShopDatabase db, ThisDeviceRow device, {bool isNew = false}) async {
-    final clock = ShopClock(deviceNow: deviceNow, uptime: uptime, correction: Duration(milliseconds: device.clockCorrectionMs));
+    final clock = ShopClock(
+      deviceNow: deviceNow,
+      uptime: uptime,
+      correction: switch (device.clockCorrectedBootMs) {
+        null => null,
+        final int booted => (
+          added: Duration(milliseconds: device.clockCorrectionMs),
+          bootedAt: DateTime.fromMillisecondsSinceEpoch(booted, isUtc: true),
+        ),
+      },
+    );
     final recorder = Recorder(
       db: db,
       device: device.device,
@@ -305,7 +322,7 @@ final class Shop {
   /// Somebody says what the right time is. The correction is kept and written to the audit log.
   Future<void> setRightTime({required Employee by, required DateTime right}) async {
     final before = clock.now();
-    final correction = right.toUtc().difference(clock.deviceNow().toUtc());
+    final correction = clock.correctionFor(right);
     final earlier = clock.correction;
     clock.correction = correction;
     try {
@@ -323,7 +340,14 @@ final class Shop {
             ),
           ],
         ),
-        andAlso: () => _db.update(_db.thisDevice).write(ThisDeviceCompanion(clockCorrectionMs: Value(correction.inMilliseconds))),
+        andAlso: () => _db
+            .update(_db.thisDevice)
+            .write(
+              ThisDeviceCompanion(
+                clockCorrectionMs: Value(correction?.added.inMilliseconds ?? 0),
+                clockCorrectedBootMs: Value(correction?.bootedAt.millisecondsSinceEpoch),
+              ),
+            ),
       );
     } on Object {
       clock.correction = earlier;

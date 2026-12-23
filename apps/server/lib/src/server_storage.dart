@@ -26,10 +26,8 @@ final class ServerStorage {
   late final VendorFile vendor = VendorFile(_open('vendor', VendorFile.schema, VendorFile.schemaVersion), now: now);
   final _shops = <int, ShopLog>{};
 
-  ShopLog shopOf(DeviceIdentity identity) => _shops.putIfAbsent(
-    identity.shop,
-    () => ShopLog(_open('shop-${identity.shop}', ShopLog.schema, ShopLog.schemaVersion), now: now),
-  );
+  ShopLog shopOf(DeviceIdentity identity) =>
+      _shops.putIfAbsent(identity.shop, () => ShopLog(_open('shop-${identity.shop}', ShopLog.schema, ShopLog.schemaVersion), now: now));
 
   void close() {
     vendor.close();

@@ -10,7 +10,15 @@ enum ButtonKind { main, outlined, text }
 
 /// A button. While [busy] it keeps its width, shows progress and cannot be pressed twice.
 final class AppButton extends StatelessWidget {
-  const AppButton(this.label, {required this.onPressed, this.kind = ButtonKind.main, this.icon, this.busy = false, this.busyLabel, super.key});
+  const AppButton(
+    this.label, {
+    required this.onPressed,
+    this.kind = ButtonKind.main,
+    this.icon,
+    this.busy = false,
+    this.busyLabel,
+    super.key,
+  });
 
   final String label;
   final VoidCallback? onPressed;
@@ -172,7 +180,8 @@ final class DigitPad extends StatelessWidget {
         child: OutlinedButton(onPressed: enabled ? onPressed : null, style: _keyStyle, child: child),
       ),
     );
-    Widget digit(String digit) => key(Text(digit, style: look.screenTitle.colored(enabled ? AppColor.text : AppColor.textMuted)), () => onDigit(digit));
+    Widget digit(String digit) =>
+        key(Text(digit, style: look.screenTitle.colored(enabled ? AppColor.text : AppColor.textMuted)), () => onDigit(digit));
     Widget row(List<Widget> keys) => Row(spacing: AppSpace.s12, children: keys);
     return Directionality(
       textDirection: TextDirection.ltr,

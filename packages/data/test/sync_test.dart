@@ -22,7 +22,8 @@ const _shared = {
 Future<Map<String, String>> contentOf(TestDevice device, {Set<String> without = const {}}) async => {
   for (final MapEntry(key: table, value: order) in _shared.entries)
     if (!without.contains(table)) table: '${await device.rows('SELECT * FROM $table ORDER BY $order')}',
-  'operations': '${await device.rows('SELECT device, number, format, made, made_at, body, fingerprint FROM operations ORDER BY device, number')}',
+  'operations':
+      '${await device.rows('SELECT device, number, format, made, made_at, body, fingerprint FROM operations ORDER BY device, number')}',
 };
 
 Future<DocumentNumber> issue(TestDevice device, int amount, {String description = 'شاحن', Currency currency = Currency.syp}) =>
@@ -30,7 +31,8 @@ Future<DocumentNumber> issue(TestDevice device, int amount, {String description 
 
 Future<List<TrialEntry>> entriesOf(TestDevice device) => device.shop.entries.watch().first;
 
-Future<String> ownerNameOn(TestDevice device) async => (await device.shop.people.watch().first).firstWhere((e) => e.id == device.person.id).name;
+Future<String> ownerNameOn(TestDevice device) async =>
+    (await device.shop.people.watch().first).firstWhere((e) => e.id == device.person.id).name;
 
 /// Exchanges in calm weather until nobody has news left.
 Future<void> settleAll(List<TestDevice> devices) async {
@@ -106,7 +108,10 @@ Future<List<String>> randomShop(int seed, {ExchangeReply Function(ExchangeReply 
     if (entries.length != issued) problems.add('device $i has ${entries.length} entries of $issued');
     if (entries.fold(0, (sum, entry) => sum + entry.amount.minor) != total) problems.add('device $i has another total');
     for (final letter in ['A', 'B', 'C', 'D']) {
-      final counters = [for (final entry in entries) if (entry.number.series == letter) entry.number.counter]..sort();
+      final counters = [
+        for (final entry in entries)
+          if (entry.number.series == letter) entry.number.counter,
+      ]..sort();
       if (counters.indexed.any((at) => at.$2 != at.$1 + 1)) problems.add('series $letter on device $i: $counters');
     }
   }

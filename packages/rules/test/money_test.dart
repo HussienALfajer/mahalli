@@ -54,9 +54,24 @@ void main() {
   });
 
   test('the leftover units of a split go to the largest remainders', () {
-    expect([for (final share in const Money(100, Currency.syp).split([1, 1, 1])) share.minor], [34, 33, 33]);
-    expect([for (final share in const Money(-100, Currency.syp).split([1, 1, 1])) share.minor], [-34, -33, -33]);
-    expect([for (final share in const Money(10, Currency.syp).split([0, 3, 1])) share.minor], [0, 8, 2]);
+    expect(
+      [
+        for (final share in const Money(100, Currency.syp).split([1, 1, 1])) share.minor,
+      ],
+      [34, 33, 33],
+    );
+    expect(
+      [
+        for (final share in const Money(-100, Currency.syp).split([1, 1, 1])) share.minor,
+      ],
+      [-34, -33, -33],
+    );
+    expect(
+      [
+        for (final share in const Money(10, Currency.syp).split([0, 3, 1])) share.minor,
+      ],
+      [0, 8, 2],
+    );
     expect(() => const Money(10, Currency.syp).split([0, 0]), throwsArgumentError);
   });
 

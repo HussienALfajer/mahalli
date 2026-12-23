@@ -37,8 +37,7 @@ final class ShopTimeZone {
 
   static const damascus = ShopTimeZone._('Asia/Damascus', Duration(hours: 3));
 
-  static ShopTimeZone of(String name) =>
-      name == damascus.name ? damascus : throw ArgumentError.value(name, 'name', 'Unknown time zone');
+  static ShopTimeZone of(String name) => name == damascus.name ? damascus : throw ArgumentError.value(name, 'name', 'Unknown time zone');
 
   final String name;
   final Duration offset;

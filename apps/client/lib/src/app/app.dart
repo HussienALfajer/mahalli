@@ -145,7 +145,10 @@ final class _MahalliAppState extends State<MahalliApp> {
     if (_failed) return OpeningFailedScreen(onTryAgain: _open);
     return switch (_opening) {
       null => const Scaffold(body: SafeArea(child: LoadingRows())),
-      NoShop() => StartScreen(store: widget.store, onReady: (shop, person) => _show(ShopReady(shop), person: person)),
+      NoShop() => StartScreen(
+        store: widget.store,
+        onReady: (shop, person) => _show(ShopReady(shop), person: person),
+      ),
       KeyMissing() => KeyMissingScreen(onStartAfresh: _startAfresh),
       RemovedDevice() => RemovedScreen(state: null, onStartAfresh: _startAfresh),
       ShopReady(:final shop) when shop.sync.state.isRemoved => RemovedScreen(state: shop.sync.state, onStartAfresh: _startAfresh),

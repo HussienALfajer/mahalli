@@ -91,7 +91,12 @@ final class _HandlerLink implements ServerLink {
   Future<(int, List<int>)> _send(String method, String path, {String? token, required List<int> body}) async {
     Future<(int, List<int>)> once() async {
       final response = await _server.api(
-        Request(method, TestServer.address.replace(path: '/v1/$path'), headers: {if (token != null) 'authorization': 'Bearer $token'}, body: body),
+        Request(
+          method,
+          TestServer.address.replace(path: '/v1/$path'),
+          headers: {if (token != null) 'authorization': 'Bearer $token'},
+          body: body,
+        ),
       );
       return (response.statusCode, await response.read().expand((chunk) => chunk).toList());
     }
@@ -148,6 +153,9 @@ final class TestDevice {
   final secrets = MemorySecrets();
   final Weather weather;
   DateTime Function() now;
+
+  /// When it was turned on, in true time.
+  DateTime bootedAt = DateTime.utc(2020);
   Shop? _shop;
   late Employee person;
 
@@ -158,7 +166,7 @@ final class TestDevice {
     secrets: secrets,
     deviceNow: () => now(),
     // The server's clock is the true time of a test; a device's own may be wrong.
-    uptime: () => server.now().difference(DateTime.utc(2020)),
+    uptime: () => server.now().difference(bootedAt),
     pinCheck: quickPinCheck,
     linkTo: (_) => server.link(weather),
     inBackground: false,
@@ -188,8 +196,7 @@ final class TestDevice {
     return opening;
   }
 
-  Future<List<Map<String, Object?>>> rows(String sql) async =>
-      [for (final row in await shop.database.customSelect(sql).get()) row.data];
+  Future<List<Map<String, Object?>>> rows(String sql) async => [for (final row in await shop.database.customSelect(sql).get()) row.data];
 
   Future<void> dispose() async {
     await _shop?.close();

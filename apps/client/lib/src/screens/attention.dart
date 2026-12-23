@@ -61,13 +61,16 @@ final class ClockBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
+    final device = thisDevice(strings, isDesk: Look.of(context).isDesk);
+    final (title, body) = switch (problem) {
+      ClockProblem.behindOwnRecords => (strings.clockWrongTitle(device), strings.clockBehindBody),
+      ClockProblem.differsFromServer => (strings.clockWrongTitle(device), strings.clockDiffersBody),
+      ClockProblem.correctionOutdated => (strings.clockChangedTitle, strings.clockChangedBody(device)),
+    };
     return NoticeBand(
       kind: BandKind.warn,
-      title: strings.clockWrongTitle(thisDevice(strings, isDesk: Look.of(context).isDesk)),
-      body: switch (problem) {
-        ClockProblem.behindOwnRecords => strings.clockBehindBody,
-        ClockProblem.differsFromServer => strings.clockDiffersBody,
-      },
+      title: title,
+      body: body,
       action: strings.setClock,
       onAction: () async {
         await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ClockScreen()));

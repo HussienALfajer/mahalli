@@ -13,7 +13,6 @@ import '../design/sync_line.dart';
 import '../design/tokens.g.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
-import 'attention.dart';
 
 /// Choose a name, type the PIN. It works without a connection, always.
 final class SignInScreen extends StatefulWidget {
@@ -315,8 +314,25 @@ final class _Name extends StatelessWidget {
 }
 
 /// A work device that has just joined holds nobody yet: the names arrive with the first exchange.
-final class _Fetching extends StatelessWidget {
+final class _Fetching extends StatefulWidget {
   const _Fetching();
+
+  @override
+  State<_Fetching> createState() => _FetchingState();
+}
+
+final class _FetchingState extends State<_Fetching> {
+  var _trying = false;
+
+  Future<void> _tryAgain() async {
+    final sync = ShopScope.of(context).shop.sync;
+    setState(() => _trying = true);
+    final answered = sync.states.first.then((_) {}, onError: (_) {});
+    sync.retryNow();
+    // An attempt that fails at once would look like a button that does nothing.
+    await Future.wait([answered, Future<void>.delayed(const Duration(seconds: 1))]);
+    if (mounted) setState(() => _trying = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -326,27 +342,28 @@ final class _Fetching extends StatelessWidget {
       stream: sync.states,
       initialData: sync.state,
       builder: (context, state) {
+        final SyncState(:stop, :isReachable) = state.requireData;
+        if (stop == null && isReachable) return WaitingState(title: strings.fetchingShopTitle, body: strings.fetchingShopBody);
         // A sync that stopped does not go on by itself, so it must not look like waiting.
-        if (state.requireData.stop != null) {
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: AppPage.panelWidth),
-              child: const SingleChildScrollView(child: Attention()),
-            ),
-          );
-        }
-        if (state.requireData.isReachable) return WaitingState(title: strings.fetchingShopTitle, body: strings.fetchingShopBody);
+        final (title, body) = switch (stop) {
+          null => (strings.fetchingShopFailedTitle, strings.fetchingShopFailedBody),
+          SyncStop.notADevice => (strings.fetchingShopStoppedTitle, strings.fetchingShopUnknown),
+          SyncStop.needsUpdate => (strings.fetchingShopStoppedTitle, strings.fetchingShopNeedsUpdate),
+          SyncStop.cannotApply || SyncStop.copiedDevice => (strings.fetchingShopStoppedTitle, strings.fetchingShopUnreadable),
+        };
         return Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsetsDirectional.all(AppSpace.s16),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: AppPage.panelWidth),
               child: NoticeBand(
-                kind: BandKind.warn,
-                title: strings.fetchingShopFailedTitle,
-                body: strings.fetchingShopFailedBody,
+                kind: stop == null || stop == SyncStop.needsUpdate ? BandKind.warn : BandKind.bad,
+                title: title,
+                body: body,
                 action: strings.tryAgain,
-                onAction: sync.retryNow,
+                busyLabel: strings.trying,
+                busy: _trying,
+                onAction: _tryAgain,
               ),
             ),
           ),

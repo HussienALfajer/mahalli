@@ -49,18 +49,21 @@ final class _JoiningCodeScreenState extends State<JoiningCodeScreen> with Workin
     super.dispose();
   }
 
-  Future<void> _ask() => work(() async {
-    _code = null;
-    final code = await _shop.newJoiningCode();
-    _server = await _shop.server();
-    _code = code;
-    _since = _shop.clock.uptime();
-    _hadOne = true;
-  }, explain: (error) => switch (error) {
-    // The address was typed long ago and works, so only the connection can be the matter.
-    Unreachable() => Strings.of(context).codeUnreachable,
-    _ => explainServer(context, error, bringsShop: true),
-  });
+  Future<void> _ask() => work(
+    () async {
+      _code = null;
+      final code = await _shop.newJoiningCode();
+      _server = await _shop.server();
+      _code = code;
+      _since = _shop.clock.uptime();
+      _hadOne = true;
+    },
+    explain: (error) => switch (error) {
+      // The address was typed long ago and works, so only the connection can be the matter.
+      Unreachable() => Strings.of(context).codeUnreachable,
+      _ => explainServer(context, error, bringsShop: true),
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +75,12 @@ final class _JoiningCodeScreenState extends State<JoiningCodeScreen> with Workin
       title: strings.addWorkDevice,
       main: isValid
           ? null
-          : AppButton(_hadOne || failure == null ? strings.newCode : strings.tryAgain, busy: working, busyLabel: strings.makingCode, onPressed: _ask),
+          : AppButton(
+              _hadOne || failure == null ? strings.newCode : strings.tryAgain,
+              busy: working,
+              busyLabel: strings.makingCode,
+              onPressed: _ask,
+            ),
       children: [
         if (failure case final String failure) NoticeBand(title: strings.codeFailedTitle, body: failure),
         if (code != null && !isValid) Text(strings.codeExpired, style: look.body),
@@ -113,7 +121,10 @@ final class _Shown extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: look.small.muted),
-                  FittedBox(fit: BoxFit.scaleDown, child: Identifier(value, style: style)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Identifier(value, style: style),
+                  ),
                 ],
               ),
             ),

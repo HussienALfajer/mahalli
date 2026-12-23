@@ -32,3 +32,6 @@ linter:
     - unawaited_futures
     - unnecessary_breaks
     - use_super_parameters
+
+formatter:
+  page_width: 140

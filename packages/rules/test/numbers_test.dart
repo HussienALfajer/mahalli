@@ -13,9 +13,8 @@ const arabic = ValueWriter(words, digits: DigitSet.arabicIndic);
 /// The text a person sees: without the invisible isolates.
 String seen(String text) => text.replaceAll(RegExp('[\u2066-\u2069]'), '').replaceAll('\u00A0', ' ');
 
-String inSet(String text, int zero) => String.fromCharCodes([
-  for (final unit in text.codeUnits) unit >= 0x30 && unit <= 0x39 ? unit - 0x30 + zero : unit,
-]);
+String inSet(String text, int zero) =>
+    String.fromCharCodes([for (final unit in text.codeUnits) unit >= 0x30 && unit <= 0x39 ? unit - 0x30 + zero : unit]);
 
 void main() {
   group('writing', () {
