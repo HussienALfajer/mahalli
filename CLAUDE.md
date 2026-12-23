@@ -15,7 +15,7 @@ Mahalli is an offline-first management system for small and medium mobile phone 
 
 ## Commands
 
-- Repository check, run before saying work is done: `node scripts/verify.mjs`. It runs format, analysis, every test and the builds, in about two minutes; `--quick` leaves those out. After adding or removing tests: `node scripts/test-count.mjs`.
+- Repository check, run before saying work is done: `node scripts/verify.mjs`. It runs format, analysis, every test and the builds, in about a minute; `--quick` leaves those out. After adding or removing tests: `node scripts/test-count.mjs`.
 - Feature counts by module, phase and status: `node scripts/catalogue.mjs stats`
 - Features of one module: `node scripts/catalogue.mjs list REP` (any module code)
 - Self-test of the git guard hook: `node .claude/hooks/guard-git.mjs --self-test`. In a live session a command that contains `mahalli-hook-selftest` must be blocked.

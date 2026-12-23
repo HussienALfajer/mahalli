@@ -5,7 +5,7 @@
 // that wait for a program to do something fail when nothing gets its turn.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { ROOT } from './catalogue.mjs';
@@ -48,6 +48,7 @@ const tests = (folder, counts) => ({
   name: `tests of ${folder}`,
   go: async () => {
     const report = join(OUT, `${folder.replace('/', '-')}.json`);
+    rmSync(report, { force: true });
     const program = folder === 'apps/client' ? flutterProgram() : dartProgram();
     const { code, output } = await run(program, ['test', ...(folder === 'apps/client' ? ['--no-pub'] : []), '--file-reporter', `json:${report}`], folder);
     const problems = [];
