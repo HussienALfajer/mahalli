@@ -36,14 +36,14 @@ const RULES = [
     broken: "NumberFormat('#,##0').format(total)",
   },
   {
-    record: '0013',
+    record: '0014',
     says: 'a colour or a text style comes from lib/src/design/, not from a screen',
     where: /^apps\/client\/lib\/(?!src\/design\/)/,
     finds: /\bColor(?:\.\w+)?\(|\bColors\.|\bfontSize:|\bTextStyle\(|\bFontWeight\./,
-    broken: 'color: Color(0xFF1E4196)',
+    broken: 'color: Color(0xFF171717)',
   },
   {
-    record: '0013',
+    record: '0014',
     says: 'a short message is shown by showMessage of lib/src/design/values.dart, which replaces the one before it',
     where: /^apps\/client\/lib\//,
     except: ['apps/client/lib/src/design/values.dart'],

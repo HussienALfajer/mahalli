@@ -13,6 +13,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { check as checkCatalogue, readCatalogue, ROOT } from './catalogue.mjs';
+import { designPageProblems } from './design-pages.mjs';
 import { checkProduct } from './product-check.mjs';
 import { checkSource } from './source-rules.mjs';
 import { reasonProblems } from './test-count.mjs';
@@ -158,13 +159,17 @@ if (existsSync(settingsFile)) {
   }
 }
 
-// 4b. Design tokens: every pair of colours used together stays readable (decision 0013).
+// 4b. Design tokens: every pair of colours used together stays readable (decision 0014).
 const tokensFile = join(ROOT, 'docs/design/tokens.json');
 try {
-  const { color, contrast } = JSON.parse(readFileSync(tokensFile, 'utf8'));
+  const { color: colours, contrast, type, space, radius, size } = JSON.parse(readFileSync(tokensFile, 'utf8'));
+  const color = Object.fromEntries(Object.entries(colours).map(([name, { value }]) => [name, value]));
   for (const [name, value] of Object.entries(color)) {
-    if (!/^#[0-9A-F]{6}$/.test(value)) problems.push(`docs/design/tokens.json: ${name} is not a colour like #1E4196: ${value}`);
+    if (!/^#[0-9A-F]{6}$/.test(value)) problems.push(`docs/design/tokens.json: ${name} is not a colour like #17693A: ${value}`);
   }
+  const values = [colours, ...[type, radius, size].map((group) => Object.fromEntries(Object.entries(group).filter(([, value]) => typeof value === 'object')))];
+  const jobs = [...values.flatMap((group) => Object.entries(group).map(([name, value]) => [name, value.for])), ...Object.entries(space)];
+  for (const [name, job] of jobs) if (!job) problems.push(`docs/design/tokens.json: ${name} does not say what it is for`);
   // Relative luminance and contrast ratio as WCAG 2 defines them.
   const luminance = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -193,7 +198,14 @@ try {
   problems.push(`scripts/source-rules.mjs stopped: ${error.message}`);
 }
 
-// 4d. No test left without a reason.
+// 4d. Every component of the design system has a page, and the page agrees with the code (decision 0014).
+try {
+  problems.push(...designPageProblems());
+} catch (error) {
+  problems.push(`scripts/design-pages.mjs stopped: ${error.message}`);
+}
+
+// 4e. No test left without a reason.
 problems.push(...reasonProblems());
 
 // 5. Full check only: format, analysis, tests and builds of the product.

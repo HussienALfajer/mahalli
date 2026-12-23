@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'controls.dart';
 import 'look.dart';
 import 'tokens.g.dart';
 
@@ -39,7 +40,11 @@ final class AppPage extends StatelessWidget {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpace.s16,
-      children: [...children, if (look.isDesk) ?main],
+      children: [
+        ...children,
+        if (look.isDesk)
+          if (main case final Widget main) FinishArea(child: main),
+      ],
     );
     if (look.isDesk) {
       return Scaffold(
@@ -95,7 +100,11 @@ final class MainBar extends StatelessWidget {
     padding: EdgeInsetsDirectional.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
     child: SafeArea(
       top: false,
-      child: Bar(atTop: false, padding: const EdgeInsetsDirectional.all(AppSpace.s16), child: child),
+      child: Bar(
+        atTop: false,
+        padding: const EdgeInsetsDirectional.all(AppSpace.s16),
+        child: FinishArea(child: child),
+      ),
     ),
   );
 }

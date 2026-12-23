@@ -1,0 +1,54 @@
+# Dialog
+
+A question before something that cannot be undone.
+
+Code: `QuestionDialog`, `askFirst` in `apps/client/lib/src/design/dialog.dart`. The pickers of date and time are Material's, dressed by the theme: the chosen day is grey with a black edge, and the button that goes on is the black one.
+
+![On a phone](../../../apps/client/test/approved/components/dialog-touch.png)
+
+![On Windows](../../../apps/client/test/approved/components/dialog-desk.png)
+
+## When to use it
+
+- Before a document is cancelled, a draft deleted, a work device removed.
+- Before a step that is right in one case and wrong in another.
+
+## When not to
+
+- For something that can be undone. Do it, and say so in a [short message](short-message.md).
+- For news, or an error: they stand on the screen.
+- After every save. A question that always comes is answered without being read.
+
+## Properties
+
+`QuestionDialog`
+
+| Property | What it does |
+|---|---|
+| `question` | The title, a question |
+| `explanation` | What changes and what stays |
+| `yes` | The answer that goes on, in the words of the action |
+| `isDestructive` | That answer is red |
+
+`askFirst`
+
+| Property | What it does |
+|---|---|
+| `dialog` | The question. It returns true only for the answer that goes on |
+
+## States
+
+| State | Looks and behaves |
+|---|---|
+| Open | The screen behind it is dimmed |
+| Closed by a tap beside it, or Escape | Means no |
+
+## Words
+
+- The buttons are answers: «رجوع», «حذف المسودة». Never «نعم» and «لا» alone.
+- The words of an issued invoice are not «حذف»: it is reversed by «إشعار دائن».
+
+## How it is checked
+
+- Its images above, in both sizes, are compared on every run of `apps/client/test/component_sheet_test.dart`.
+- `key-missing-question`, `clock-date`, `clock-time` among the images of the screens.

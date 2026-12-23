@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mahalli/src/design/tokens.g.dart';
 import 'package:mahalli_data/mahalli_data.dart';
 import 'package:mahalli_rules/mahalli_rules.dart';
 import 'package:mahalli_sync/mahalli_sync.dart';
@@ -25,6 +27,11 @@ void testScreens(Screen screen) {
   testScreen('start, and creating a shop', screen, (app) async {
     await app.start();
     await app.matches('start');
+    if (screen.density == Density.desk) {
+      await app.tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await app.settle();
+      await app.matches('start-keyboard');
+    }
     await app.tapText(strings.createShop);
     await app.matches('create-shop');
     await app.type('ownerPin', '123456');
@@ -132,6 +139,9 @@ void testScreens(Screen screen) {
     await app.matches('clock-time');
     await app.tapText(strings.choose);
     await app.matches('clock-chosen');
+    // What was typed in the form behind is saved as soon as the time is right.
+    await app.tapText(strings.useServerTime);
+    expect(find.textContaining('A-000006'), findsWidgets);
   });
 
   testScreen('a clock behind the shop\'s own records', screen, (app) async {
