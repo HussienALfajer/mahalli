@@ -12,8 +12,8 @@ import 'support.dart';
 ///     worker.dart issue <folder>      issues, cancels and renames without a pause, and syncs when it is connected
 ///     worker.dart wrong-pin <folder>  tries one wrong PIN, and speaks while the PIN is still being checked
 ///
-/// The folder holds `secrets.json`, the stand-in for the key store. It says `pid <n>` first, because `dart run` may
-/// start another process.
+/// The folder holds `secrets.json`, the stand-in for the key store. It says `pid <n>` first, as the server does: the
+/// tests end a program by its number.
 Future<void> main(List<String> arguments) async {
   stdout.writeln('pid $pid');
   final [command, path] = arguments;
