@@ -2,6 +2,17 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Decisions 0009 and 0010 accepted
+
+- Decisions by the owner: both records; the shops' data on the server is encrypted with keys held by the owner of Mahalli; photos travel on any connection and are fetched when opened; release 1 shows a notice and a simple list when one device was sold twice, and the full queue stays in phase 2.
+- Done: records 0009 (D-03) and 0010 (the first part of D-04); the engineering rules they add in `docs/architecture/drivers.md`; requirements passed on to D-07, D-12 and the rest of D-04; one new row under "Tensions inside the approved scope".
+- Tried in throwaway code outside the repository, results in the records: 600 random runs of four devices with a failing network and wrong clocks, half of them with a hub in the shop; the same test with a rule removed, which failed as it should; a real server killed 91 times; a year of sales; photos in a second encrypted database; PostgreSQL on a separate instance, stopped afterwards.
+- Found: one position kept for two peers breaks sync with a hub; "up to date" must mean that the other side's log was read to its end; a PostgreSQL reader that remembers the last number can miss a saved row; the Linux server cannot be built from Windows.
+- Tried and rejected: PostgreSQL with row security (the table's owner sees every shop, and it is a service to look after). Rejected on their documentation, not tried: PowerSync, Serverpod.
+- Not verified: a real mobile connection, a cheap phone, the server on Linux, a request that waits for news, stopping on an operation that does not fit, erasing a passcode, anything from inside Syria.
+- Verified by: `node scripts/verify.mjs`: OK.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Decisions 0006, 0007 and 0008 accepted
 
 - Decisions by the owner: whole-file encryption with a recovery password; cash rounded to the nearest 10 SYP by default; document numbers in the form A-000457. For the rest the owner asked the session to adopt what fits mobile phone shops best, and the three recommendations were recorded as accepted on that basis.
