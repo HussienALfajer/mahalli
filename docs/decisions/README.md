@@ -10,6 +10,8 @@ Write a record with the template `docs/decisions/_template.md`. Number records i
 |---|---|---|---|
 | 0001 | [How the project is documented and delivered](0001-documentation-and-delivery-method.md) | accepted | 2026-12-23 |
 | 0002 | [Repository tooling runs on Node.js](0002-repository-tooling-on-nodejs.md) | accepted | 2026-12-23 |
+| 0003 | [One Flutter codebase for Android and Windows](0003-client-technology.md) | proposed | 2026-12-23 |
+| 0004 | [Four test layers, run by one command and seen by the agent](0004-testing-and-verification.md) | proposed | 2026-12-23 |
 
 ## Decisions to make before product code
 

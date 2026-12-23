@@ -2,6 +2,16 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Decision session D-01 and D-10
+
+- Done: wrote records 0003 (one Flutter codebase, D-01) and 0004 (four test layers, D-10), both `proposed`; the owner has not accepted them. Branch `chore/d-01-d-10-client-and-testing`.
+- Tried in throwaway code outside the repository: one Arabic screen in Flutter 3.41.2. Image tests: 2 of 2 passed. The same end-to-end test passed on the Windows application and on an Android emulator. Release builds measured; figures in 0003.
+- Not finished: the same trial in Compose Multiplatform 1.13.0. One failure from a version mismatch in the trial, then slow downloads. Record 0003 says so.
+- Not verified: anything from inside Syria, a real phone, a real printer or scanner, Flutter 3.50, and Android tests on GitHub's runners.
+- Found on the way: Google extends Android developer verification worldwide from 2027, and Syria is not a listed country for developer registration. It affects F-LIC-002 and D-11; it is under "Waiting on the owner" in STATUS.
+- Verified by: `node scripts/verify.mjs`: OK.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Model and effort rule
 
 - Decision by the owner: every report that names a next step ends with the model and the effort level to run it at.
