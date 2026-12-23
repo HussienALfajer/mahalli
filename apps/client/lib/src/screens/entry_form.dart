@@ -10,6 +10,7 @@ import '../design/controls.dart';
 import '../design/look.dart';
 import '../design/page.dart';
 import '../design/states.dart';
+import '../design/values.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
 import 'attention.dart';
@@ -84,13 +85,20 @@ final class _EntryFormState extends State<EntryForm> with Working {
     }
   }
 
-  Future<void> _save(Money? amount) async {
+  static const _currency = Currency.syp;
+
+  /// The amount as it is typed at this moment. Saving reads it again: the one that the screen was last drawn with may lack
+  /// the last digits when Enter follows them quickly.
+  AmountReading get _typedAmount => readAmount(_amount.text, _currency);
+
+  Future<void> _save() async {
     setState(() {
       _tried = true;
       _clockProblem = null;
     });
     final description = _description.text.trim();
-    if (amount == null || description.isEmpty) return;
+    final typed = _typedAmount;
+    if (typed is! AmountRead || description.isEmpty) return;
     final strings = Strings.of(context);
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -98,10 +106,10 @@ final class _EntryFormState extends State<EntryForm> with Working {
     _draftTimer?.cancel();
     await work(() async {
       try {
-        final number = await _shop.entries.issue(by: _person, description: description, amount: amount);
+        final number = await _shop.entries.issue(by: _person, description: description, amount: typed.money);
         _isDirty = false;
         navigator.pop();
-        messenger.showSnackBar(SnackBar(content: Text(strings.entrySaved(ValueWriter.identifier('$number')))));
+        showMessage(messenger, strings.entrySaved(ValueWriter.identifier('$number')));
       } on WrongClock catch (wrong) {
         _clockProblem = wrong.problem;
       }
@@ -112,17 +120,16 @@ final class _EntryFormState extends State<EntryForm> with Working {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final writer = Writing.of(context);
-    const currency = Currency.syp;
-    final (amount, amountError) = switch (readAmount(_amount.text, currency)) {
-      AmountRead(:final money) => (money, null),
-      AmountRefused(:final problem) => (null, _explain(problem, strings, writer)),
+    final amountError = switch (_typedAmount) {
+      AmountRead() => null,
+      AmountRefused(:final problem) => _explain(problem, strings, writer),
     };
     return AppPage(
       title: strings.newEntry,
-      main: AppButton(strings.saveEntry, busy: working, busyLabel: strings.saving, onPressed: () => _save(amount)),
+      main: AppButton(strings.saveEntry, busy: working, busyLabel: strings.saving, onPressed: _save),
       children: [
         if (failure case final String failure) NoticeBand(title: strings.entryNotSavedTitle, body: failure),
-        if (_clockProblem case final ClockProblem problem) ClockBand(problem: problem, onSet: () => _save(amount)),
+        if (_clockProblem case final ClockProblem problem) ClockBand(problem: problem, onSet: _save),
         AppField(
           key: const ValueKey('entryDescription'),
           label: strings.entryDescription,
@@ -134,12 +141,12 @@ final class _EntryFormState extends State<EntryForm> with Working {
         ),
         AppField(
           key: const ValueKey('entryAmount'),
-          label: strings.entryAmount(writer.symbolOf(currency)),
+          label: strings.entryAmount(writer.symbolOf(_currency)),
           help: strings.entryAmountHelp(_typed(writer, _example)),
           error: _tried ? amountError : null,
           controller: _amount,
           onChanged: _onChanged,
-          onSubmitted: (_) => _save(amount),
+          onSubmitted: (_) => _save(),
           keyboard: const TextInputType.numberWithOptions(decimal: true),
           isIdentifier: true,
           action: TextInputAction.done,

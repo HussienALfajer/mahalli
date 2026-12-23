@@ -10,6 +10,7 @@ import '../design/look.dart';
 import '../design/page.dart';
 import '../design/states.dart';
 import '../design/tokens.g.dart';
+import '../design/values.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
 import 'form_support.dart';
@@ -102,7 +103,7 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
     await work(() async {
       await _shop.setRightTime(by: _person, right: right);
       navigator.pop();
-      messenger.showSnackBar(SnackBar(content: Text(strings.clockSaved)));
+      showMessage(messenger, strings.clockSaved);
     }, explain: (_) => strings.notSaved(device));
   }
 

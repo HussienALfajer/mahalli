@@ -12,6 +12,7 @@ import '../design/look.dart';
 import '../design/page.dart';
 import '../design/states.dart';
 import '../design/tokens.g.dart';
+import '../design/values.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
 import 'form_support.dart';
@@ -309,7 +310,7 @@ final class _ConnectScreenState extends State<ConnectScreen> with Working, Serve
     await work(() async {
       await shop.connect(server: server!, code: readCode!);
       navigator.pop();
-      messenger.showSnackBar(SnackBar(content: Text(connected)));
+      showMessage(messenger, connected);
     }, explain: (error) => explainServer(context, error, bringsShop: true));
   }
 

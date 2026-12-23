@@ -43,6 +43,14 @@ const RULES = [
     broken: 'color: Color(0xFF1E4196)',
   },
   {
+    record: '0013',
+    says: 'a short message is shown by showMessage of lib/src/design/values.dart, which replaces the one before it',
+    where: /^apps\/client\/lib\//,
+    except: ['apps/client/lib/src/design/values.dart'],
+    finds: /\bshowSnackBar\(/,
+    broken: 'messenger.showSnackBar(SnackBar(content: Text(saved)));',
+  },
+  {
     record: '0006, 0010',
     says: 'only openEncryptedDatabase opens a database file',
     where: /^(?:apps|packages)\//,

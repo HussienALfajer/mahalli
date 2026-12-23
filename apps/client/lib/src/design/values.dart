@@ -60,7 +60,11 @@ Future<void> copyIdentifier(BuildContext context, String value) async {
   final messenger = ScaffoldMessenger.of(context);
   final copied = Strings.of(context).copied;
   await Clipboard.setData(ClipboardData(text: value));
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(copied)));
+  showMessage(messenger, copied);
 }
+
+/// A short message about what has just been done. It takes the place of the one before it: messages that wait for each other
+/// would name an earlier entry while the last one is already in the list.
+void showMessage(ScaffoldMessengerState messenger, String text) => messenger
+  ..clearSnackBars()
+  ..showSnackBar(SnackBar(content: Text(text)));
