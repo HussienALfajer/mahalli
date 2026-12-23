@@ -153,15 +153,11 @@ final class _SignInScreenState extends State<SignInScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: switch (_people) {
-        null => const LoadingRows(),
-        [] => const _Fetching(),
-        final List<Employee> people => _signIn(context, people),
-      },
-    ),
-  );
+  Widget build(BuildContext context) => switch (_people) {
+    null => const Scaffold(body: SafeArea(child: LoadingRows())),
+    [] => const _Fetching(),
+    final List<Employee> people => Scaffold(body: SafeArea(child: _signIn(context, people))),
+  };
 
   Widget _signIn(BuildContext context, List<Employee> people) {
     final look = Look.of(context);
@@ -169,14 +165,15 @@ final class _SignInScreenState extends State<SignInScreen> {
     final writer = Writing.of(context);
     final chosen = _chosen;
     final length = chosen?.pinOwner.length ?? 0;
-    final message = switch (chosen) {
-      null => strings.choosePerson,
-      Employee(isStopped: true) => strings.pinStopped,
-      _ when _left > Duration.zero => strings.pinWait(writer.countdown(_left)),
-      _ when _checking => strings.pinChecking,
-      _ => _message,
+    const (IconData?, Color) usual = (null, AppColor.textMuted);
+    const problem = (Icons.error_outline, AppColor.bad);
+    final ((icon, color), message) = switch (chosen) {
+      null => (usual, strings.choosePerson),
+      Employee(isStopped: true) => (problem, strings.pinStopped),
+      _ when _left > Duration.zero => ((Icons.schedule_outlined, AppColor.warn), strings.pinWait(writer.countdown(_left))),
+      _ when _checking => (usual, strings.pinChecking),
+      _ => (problem, _message),
     };
-    final isProblem = chosen != null && !_checking;
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,16 +213,24 @@ final class _SignInScreenState extends State<SignInScreen> {
             children: [for (var i = 0; i < length; i += 1) _Dot(isFilled: i < _pin.length)],
           ),
         ),
-        SizedBox(
-          height: AppSpace.s32 * 2,
+        // Room for two lines, so that the pad does not move under a thumb that is typing.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSpace.s32 * 2),
           child: Center(
             child: Semantics(
               liveRegion: true,
-              child: Text(
-                message ?? '',
-                style: look.body.colored(message == null || !isProblem ? AppColor.textMuted : AppColor.bad),
-                textAlign: TextAlign.center,
-              ),
+              child: message == null
+                  ? null
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: AppSpace.s8,
+                      children: [
+                        if (icon != null) Icon(icon, color: color, size: AppSpace.s16 + AppSpace.s4),
+                        Flexible(
+                          child: Text(message, style: look.body.colored(color), textAlign: TextAlign.center),
+                        ),
+                      ],
+                    ),
             ),
           ),
         ),
@@ -274,39 +279,17 @@ final class _Name extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = Look.of(context);
     final strings = Strings.of(context);
-    return Semantics(
-      selected: isChosen,
-      button: true,
-      child: Material(
-        color: isChosen ? AppColor.selected : AppColor.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.control),
-          side: BorderSide(color: isChosen ? AppColor.primary : AppColor.lineStrong, width: isChosen ? 2 : 1),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: Look.of(context).density.row),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.all(AppSpace.s8),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    person.name,
-                    style: look.strong.colored(isChosen ? AppColor.onSelected : AppColor.text),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    person.isOwner ? strings.roleOwner : strings.roleStaff,
-                    style: look.small.colored(isChosen ? AppColor.onSelected : AppColor.textMuted),
-                  ),
-                ],
-              ),
-            ),
-          ),
+    return ChoiceTile(
+      isChosen: isChosen,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(AppSpace.s8),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(person.name, style: look.strong, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(person.isOwner ? strings.roleOwner : strings.roleStaff, style: look.small.muted),
+          ],
         ),
       ),
     );
@@ -343,30 +326,26 @@ final class _FetchingState extends State<_Fetching> {
       initialData: sync.state,
       builder: (context, state) {
         final SyncState(:stop, :isReachable) = state.requireData;
-        if (stop == null && isReachable) return WaitingState(title: strings.fetchingShopTitle, body: strings.fetchingShopBody);
-        // A sync that stopped does not go on by itself, so it must not look like waiting.
+        if (stop == null && isReachable) {
+          return Scaffold(
+            body: SafeArea(
+              child: WaitingState(title: strings.fetchingShopTitle, body: strings.fetchingShopBody),
+            ),
+          );
+        }
+        // What did not work must not look like waiting.
         final (title, body) = switch (stop) {
           null => (strings.fetchingShopFailedTitle, strings.fetchingShopFailedBody),
           SyncStop.notADevice => (strings.fetchingShopStoppedTitle, strings.fetchingShopUnknown),
           SyncStop.needsUpdate => (strings.fetchingShopStoppedTitle, strings.fetchingShopNeedsUpdate),
           SyncStop.cannotApply || SyncStop.copiedDevice => (strings.fetchingShopStoppedTitle, strings.fetchingShopUnreadable),
         };
-        return Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsetsDirectional.all(AppSpace.s16),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: AppPage.panelWidth),
-              child: NoticeBand(
-                kind: stop == null || stop == SyncStop.needsUpdate ? BandKind.warn : BandKind.bad,
-                title: title,
-                body: body,
-                action: strings.tryAgain,
-                busyLabel: strings.trying,
-                busy: _trying,
-                onAction: _tryAgain,
-              ),
-            ),
-          ),
+        return AppPage(
+          title: strings.appName,
+          main: AppButton(strings.tryAgain, busy: _trying, busyLabel: strings.trying, onPressed: _tryAgain),
+          children: [
+            NoticeBand(kind: stop == null || stop == SyncStop.needsUpdate ? BandKind.warn : BandKind.bad, title: title, body: body),
+          ],
         );
       },
     );

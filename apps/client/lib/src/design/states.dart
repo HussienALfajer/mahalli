@@ -165,7 +165,7 @@ final class _LoadingRowsState extends State<LoadingRows> {
       widthFactor: part,
       child: Container(
         height: height,
-        decoration: BoxDecoration(color: AppColor.sunken, borderRadius: BorderRadius.circular(AppSpace.s4)),
+        decoration: BoxDecoration(color: AppColor.line, borderRadius: BorderRadius.circular(AppSpace.s4)),
       ),
     );
     return Padding(

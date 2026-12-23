@@ -4,15 +4,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
 import 'look.dart';
+import 'tokens.g.dart';
 import 'writing.dart';
 
 /// The only component that shows money. Alone, the currency stands smaller on the left of the number; in a column the
 /// title carries it.
 final class Amount extends StatelessWidget {
-  const Amount(this.money, {super.key}) : inColumn = false, decimals = null;
-  const Amount.inColumn(this.money, {required bool this.decimals, super.key}) : inColumn = true;
+  const Amount(this.money, {super.key}) : isTotal = false, inColumn = false, decimals = null;
+
+  /// The one number a screen is about.
+  const Amount.total(this.money, {super.key}) : isTotal = true, inColumn = false, decimals = null;
+  const Amount.inColumn(this.money, {required bool this.decimals, super.key}) : isTotal = false, inColumn = true;
 
   final Money money;
+  final bool isTotal;
   final bool inColumn;
 
   /// Whether the column shows decimals; one amount that needs them makes all of them show two.
@@ -36,7 +41,7 @@ final class Amount extends StatelessWidget {
         text: digits,
         children: [TextSpan(text: '\u00A0${writer.symbolOf(money.currency)}', style: look.sectionTitle.muted)],
       ),
-      style: look.amount,
+      style: isTotal ? look.total : look.amount,
       maxLines: 1,
     );
   }
@@ -56,6 +61,48 @@ final class Identifier extends StatelessWidget {
   );
 }
 
+/// An identifier somebody carries to another device: its name, the value, and a button that copies it.
+final class ShownValue extends StatelessWidget {
+  const ShownValue({required this.label, required this.value, required this.style, super.key});
+
+  final String label;
+  final String value;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: AppColor.surface,
+      border: Border.all(color: AppColor.line),
+      borderRadius: BorderRadius.circular(AppRadius.control),
+    ),
+    child: Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.s12, AppSpace.s8, AppSpace.s4, AppSpace.s8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: Look.of(context).small.muted),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Identifier(value, style: style),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: () => copyIdentifier(context, value),
+            icon: const Icon(Icons.copy_outlined),
+            tooltip: '${Strings.of(context).copy}: $label',
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 Future<void> copyIdentifier(BuildContext context, String value) async {
   final messenger = ScaffoldMessenger.of(context);
   final copied = Strings.of(context).copied;
@@ -67,4 +114,14 @@ Future<void> copyIdentifier(BuildContext context, String value) async {
 /// would name an earlier entry while the last one is already in the list.
 void showMessage(ScaffoldMessengerState messenger, String text) => messenger
   ..clearSnackBars()
-  ..showSnackBar(SnackBar(content: Text(text)));
+  ..showSnackBar(
+    SnackBar(
+      content: Row(
+        spacing: AppSpace.s12,
+        children: [
+          const Icon(Icons.check, color: AppColor.ok),
+          Expanded(child: Text(text)),
+        ],
+      ),
+    ),
+  );

@@ -9,7 +9,6 @@ import '../design/controls.dart';
 import '../design/look.dart';
 import '../design/page.dart';
 import '../design/states.dart';
-import '../design/tokens.g.dart';
 import '../design/values.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
@@ -83,59 +82,14 @@ final class _JoiningCodeScreenState extends State<JoiningCodeScreen> with Workin
             ),
       children: [
         if (failure case final String failure) NoticeBand(title: strings.codeFailedTitle, body: failure),
-        if (code != null && !isValid) Text(strings.codeExpired, style: look.body),
+        if (code != null && !isValid) NoticeBand(kind: BandKind.warn, title: strings.codeExpiredTitle, body: strings.codeExpiredBody),
         if (isValid) ...[
           Text(strings.addWorkDeviceSteps(strings.appName), style: look.body),
-          _Shown(label: strings.serverAddress, value: '$_server'.replaceFirst('https://', ''), style: look.strong),
-          _Shown(label: strings.joiningCode, value: JoiningCode.show(code), style: look.amount),
+          ShownValue(label: strings.serverAddress, value: '$_server'.replaceFirst('https://', ''), style: look.strong),
+          ShownValue(label: strings.joiningCode, value: JoiningCode.show(code), style: look.amount),
           Text(strings.codeValidFor(Writing.of(context).countdown(_left)), style: look.small.muted),
         ],
       ],
-    );
-  }
-}
-
-final class _Shown extends StatelessWidget {
-  const _Shown({required this.label, required this.value, required this.style});
-
-  final String label;
-  final String value;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final look = Look.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        // Always the other one of the two greys it stands on.
-        color: look.isDesk ? AppColor.page : AppColor.surface,
-        border: Border.all(color: AppColor.line),
-        borderRadius: BorderRadius.circular(AppRadius.control),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.s12, AppSpace.s8, AppSpace.s4, AppSpace.s8),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: look.small.muted),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Identifier(value, style: style),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              onPressed: () => copyIdentifier(context, value),
-              icon: const Icon(Icons.copy_outlined),
-              tooltip: '${Strings.of(context).copy}: $label',
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

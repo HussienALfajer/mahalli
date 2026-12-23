@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahalli/src/design/controls.dart';
+import 'package:mahalli/src/design/dialog.dart';
 import 'package:mahalli/src/design/look.dart';
 import 'package:mahalli/src/design/page.dart';
+import 'package:mahalli/src/design/rows.dart';
 import 'package:mahalli/src/design/states.dart';
+import 'package:mahalli/src/design/status.dart';
 import 'package:mahalli/src/design/tokens.g.dart';
 import 'package:mahalli/src/design/values.dart';
 import 'package:mahalli/src/design/writing.dart';
@@ -12,178 +15,321 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/device.dart';
 
-/// Every component of the design system on one sheet, in both sizes (decision 0013). A change to a token or a component
-/// shows here first, before the images of the screens. The sync line needs a shop and is in the images of the screens.
+/// Every component in every state it has, in both sizes (decision 0014). The images are the pictures of the pages in
+/// docs/design/components/, under the same names. The sync line needs a shop and is in the images of the screens.
 void main() {
   setUpAll(loadFonts);
 
-  for (final (name, density, platform, height) in [
-    ('touch', Density.touch, TargetPlatform.android, 1190.0),
-    ('desk', Density.desk, TargetPlatform.windows, 1040.0),
-  ]) {
-    testWidgets('component sheet ($name)', (tester) async {
-      tester.view
-        ..physicalSize = Size(1240, height)
-        ..devicePixelRatio = 1;
+  for (final MapEntry(key: name, value: sheet) in _sheets.entries) {
+    testWidgets('component: $name', (tester) async {
       addTearDown(tester.view.reset);
       await correctFlutterArabic(strings);
-      await tester.pumpWidget(
-        Writing(
-          writer: writerFrom(strings),
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            theme: appTheme(density).copyWith(platform: platform),
-            locale: const Locale('ar'),
-            supportedLocales: Strings.supportedLocales,
-            localizationsDelegates: const [Strings.delegate, ...GlobalMaterialLocalizations.delegates],
-            home: const Scaffold(body: _Sheet()),
-          ),
-        ),
-      );
-      showMessage(tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger)), 'حُفظ القيد A-000457');
-      // The progress marks never come to rest, so the time is the same in every run instead.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(tester.takeException(), isNull);
-      debugDisableShadows = false;
-      await expectLater(find.byType(MaterialApp), matchesGoldenFile('approved/components-$name.png'));
-      debugDisableShadows = true;
-      await tester.pumpWidget(const SizedBox.shrink());
+      // The images show the keyboard ring on both sizes, whatever was used last.
+      FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
+      for (final (size, density, platform) in [
+        ('touch', Density.touch, TargetPlatform.android),
+        ('desk', Density.desk, TargetPlatform.windows),
+      ]) {
+        final content = GlobalKey();
+        Future<void> show(double height) async {
+          tester.view
+            ..physicalSize = Size(sheet.width, height)
+            ..devicePixelRatio = 1;
+          await tester.pumpWidget(
+            Writing(
+              writer: writerFrom(strings),
+              child: MaterialApp(
+                key: ValueKey(size),
+                debugShowCheckedModeBanner: false,
+                theme: appTheme(density).copyWith(platform: platform),
+                locale: const Locale('ar'),
+                supportedLocales: Strings.supportedLocales,
+                localizationsDelegates: const [Strings.delegate, ...GlobalMaterialLocalizations.delegates],
+                home: Scaffold(
+                  backgroundColor: AppColor.surface,
+                  body: SingleChildScrollView(
+                    child: Padding(key: content, padding: const EdgeInsetsDirectional.all(AppSpace.s24), child: sheet.child),
+                  ),
+                ),
+              ),
+            ),
+          );
+          // The progress marks never come to rest, so the time is the same in every run instead.
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+
+        await show(2000);
+        final height = tester.renderObject<RenderBox>(find.byKey(content)).size.height;
+        await show(height < sheet.least ? sheet.least : height);
+        if (sheet.open case final open?) {
+          await open(tester);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+        expect(tester.takeException(), isNull);
+        debugDisableShadows = false;
+        tester.renderObject(find.byType(MaterialApp)).visitAll((object) => object.markNeedsPaint());
+        await tester.pump();
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('approved/components/$name-$size.png'));
+        debugDisableShadows = true;
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     });
   }
 }
 
-final class _Sheet extends StatelessWidget {
-  const _Sheet();
-
-  @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsetsDirectional.all(AppSpace.s24),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpace.s24,
-      children: [
-        Expanded(child: _Column([_Texts(), _Values(), _Colours()])),
-        Expanded(child: _Column([_Buttons(), _Fields(), _Pad()])),
-        Expanded(child: _Column([_States()])),
-      ],
-    ),
-  );
+extension on RenderObject {
+  void visitAll(void Function(RenderObject) visit) {
+    visit(this);
+    visitChildren((child) => child.visitAll(visit));
+  }
 }
 
-final class _Column extends StatelessWidget {
-  const _Column(this.parts);
-  final List<Widget> parts;
+final class _Sheet {
+  const _Sheet(this.child, {this.width = 720, this.least = 0, this.open});
+
+  final Widget child;
+  final double width;
+
+  /// Room for what opens above the sheet.
+  final double least;
+  final Future<void> Function(WidgetTester tester)? open;
+}
+
+final _sheets = <String, _Sheet>{
+  'button': const _Sheet(_Buttons(), width: 960),
+  'icon-button-and-menu': _Sheet(const _IconButtons(), least: 540, open: (tester) => tester.tap(find.byTooltip('المزيد'))),
+  'choice-tile': const _Sheet(_Choices()),
+  'text-field': const _Sheet(_Fields()),
+  'digit-pad': _Sheet(
+    _States([
+      ('عادية', DigitPad(onDigit: (_) {}, onDelete: () {})),
+      ('لا تقبل الآن', DigitPad(onDigit: (_) {}, onDelete: () {}, enabled: false)),
+    ], width: 320),
+  ),
+  'amount': const _Sheet(_Amounts()),
+  'identifier': const _Sheet(
+    _States([
+      ('رقم مستند', Identifier('A-000457')),
+      ('IMEI', Identifier('356938035643809')),
+      ('هاتف', Identifier('0944 123 456')),
+      ('يُنقل إلى جهاز آخر', _Shown()),
+    ]),
+  ),
+  'status-chip': const _Sheet(
+    _States([
+      ('معتاد، أو لم يبدأ', StatusChip('مستلَم', kind: StatusKind.quiet)),
+      ('قيد العمل', StatusChip('قيد الإصلاح', kind: StatusKind.work)),
+      ('ينتظر', StatusChip('بانتظار قطعة', kind: StatusKind.waiting)),
+      ('انتهى', StatusChip('جاهز للتسليم', kind: StatusKind.done)),
+      ('متأخر أو ناقص', StatusChip('متأخر', kind: StatusKind.bad)),
+      ('بأيقونة خاصة', StatusChip('عند ورشة خارجية', kind: StatusKind.waiting, icon: Icons.local_shipping_outlined)),
+    ]),
+  ),
+  'list-row': const _Sheet(_Rows()),
+  'page-and-panel': _Sheet(SizedBox(height: 420, child: _Page()), width: 560),
+  'notice-band': _Sheet(
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpace.s16,
+      children: [
+        NoticeBand(
+          title: 'لم تُحفظ الحركة',
+          body: 'لا توجد مساحة كافية. احذف ملفات لا تحتاجها، ثم حاول مجددًا.',
+          action: 'حاول مجددًا',
+          onAction: () {},
+        ),
+        NoticeBand(
+          title: 'لم تصل بيانات المحل بعد',
+          body: 'الإنترنت مقطوع أو الخادم لا يردّ.',
+          action: 'حاول مجددًا',
+          busy: true,
+          busyLabel: 'جارٍ المحاولة',
+          onAction: () {},
+        ),
+        const NoticeBand(kind: BandKind.warn, title: 'الوقت غير مضبوط', body: 'اضبط الوقت قبل تسجيل الحركة.'),
+      ],
+    ),
+    width: 560,
+  ),
+  'empty-waiting-loading': const _Sheet(
+    _States([
+      ('فارغة', EmptyState(icon: Icons.receipt_long_outlined, title: 'لا حركات بعد', body: 'سجّل أول حركة، وستظهر هنا.')),
+      ('انتظار', WaitingState(title: 'جارٍ إحضار بيانات المحل', body: 'يحدث هذا مرة واحدة.')),
+      ('تحميل', LoadingRows()),
+    ]),
+  ),
+  'dialog': _Sheet(
+    const SizedBox.shrink(),
+    least: 320,
+    open: (tester) async {
+      const dialog = QuestionDialog(
+        question: 'هل تحذف المسودة؟',
+        explanation: 'فيها 3 أصناف لم تُبَع بعد. لا يمكن استرجاعها.',
+        yes: 'حذف المسودة',
+        isDestructive: true,
+      );
+      askFirst(tester.element(find.byType(Scaffold)), dialog).ignore();
+    },
+  ),
+  'short-message': _Sheet(
+    const SizedBox.shrink(),
+    width: 560,
+    least: 140,
+    open: (tester) async => showMessage(tester.state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger)), 'حُفظت الحركة A-000457'),
+  ),
+};
+
+/// Each state with its name beside it.
+final class _States extends StatelessWidget {
+  const _States(this.states, {this.width});
+
+  final List<(String, Widget)> states;
+  final double? width;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: AppSpace.s16,
+    spacing: AppSpace.s24,
     children: [
-      for (final part in parts)
-        Panel(
-          child: Padding(padding: const EdgeInsetsDirectional.all(AppSpace.s16), child: part),
+      for (final (name, state) in states)
+        Row(
+          children: [
+            SizedBox(width: 160, child: Text(name, style: Look.of(context).small.muted)),
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: width == null ? state : SizedBox(width: width, child: state),
+              ),
+            ),
+          ],
         ),
     ],
   );
 }
 
-final class _Group extends StatelessWidget {
-  const _Group(this.children);
-  final List<Widget> children;
+final class _Shown extends StatelessWidget {
+  const _Shown();
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: AppSpace.s12, children: children);
+  Widget build(BuildContext context) => ShownValue(label: 'رمز الانضمام', value: 'K7QM-4XRD', style: Look.of(context).amount);
 }
 
-final class _Texts extends StatelessWidget {
-  const _Texts();
-
-  @override
-  Widget build(BuildContext context) {
-    final look = Look.of(context);
-    return _Group([
-      Text('عنوان الشاشة', style: look.screenTitle),
-      Text('عنوان القسم', style: look.sectionTitle),
-      Text('نص مؤكد', style: look.strong),
-      Text('نص عادي يشرح ما في الشاشة', style: look.body),
-      Text('نص ثانوي', style: look.body.muted),
-      Text('نص صغير مساعد', style: look.small.muted),
-    ]);
-  }
-}
-
-final class _Values extends StatelessWidget {
-  const _Values();
-
-  @override
-  Widget build(BuildContext context) => const _Group([
-    Amount(Money(2551000, Currency.syp)),
-    Amount(Money(-30026, Currency.syp)),
-    Amount(Money(82550, Currency.usd)),
-    Amount.inColumn(Money(126000, Currency.syp), decimals: false),
-    Identifier('A-000457'),
-    Identifier('356938035643809'),
-  ]);
-}
-
-final class _Colours extends StatelessWidget {
-  const _Colours();
-
-  static const _pairs = [
-    ('الأساسي', AppColor.primary, AppColor.onPrimary),
-    ('الأساسي عند الضغط', AppColor.primaryPressed, AppColor.onPrimary),
-    ('المختار', AppColor.selected, AppColor.onSelected),
-    ('السطح', AppColor.surface, AppColor.text),
-    ('الصفحة', AppColor.page, AppColor.textMuted),
-    ('المعطّل', AppColor.sunken, AppColor.textMuted),
-    ('قيد العمل', AppColor.workSoft, AppColor.work),
-    ('سليم', AppColor.okSoft, AppColor.ok),
-    ('تنبيه', AppColor.warnSoft, AppColor.warn),
-    ('خطأ', AppColor.badSoft, AppColor.bad),
-    ('إلغاء', AppColor.bad, AppColor.onBad),
-  ];
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: AppSpace.s8,
-    runSpacing: AppSpace.s8,
-    children: [
-      for (final (name, back, ink) in _pairs)
-        Container(
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s12, vertical: AppSpace.s8),
-          decoration: BoxDecoration(
-            color: back,
-            border: Border.all(color: AppColor.line),
-            borderRadius: BorderRadius.circular(AppRadius.chip),
-          ),
-          child: Text(name, style: Look.of(context).small.colored(ink)),
-        ),
-    ],
-  );
-}
+/// The states a pointer or a keyboard brings, held still.
+final _held = [
+  ('عادي', <WidgetState>{}),
+  ('تحت المؤشر', {WidgetState.hovered}),
+  ('مضغوط', {WidgetState.pressed}),
+  ('لوحة المفاتيح', {WidgetState.focused}),
+];
 
 final class _Buttons extends StatelessWidget {
   const _Buttons();
 
+  static const _kinds = {
+    ButtonKind.main: ('الأساسي', 'حفظ'),
+    ButtonKind.outlined: ('الثانوي', 'طباعة'),
+    ButtonKind.text: ('كلام فقط', 'التفاصيل'),
+    ButtonKind.danger: ('الإلغاء', 'حذف'),
+    ButtonKind.dangerConfirm: ('تأكيد الإلغاء', 'حذف'),
+  };
+
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: AppSpace.s12,
-    runSpacing: AppSpace.s12,
-    children: [
-      for (final kind in ButtonKind.values) ...[
-        AppButton('حفظ', kind: kind, icon: Icons.check, onPressed: () {}),
-        AppButton('حفظ', kind: kind, onPressed: null),
-        AppButton('حفظ', kind: kind, busy: true, busyLabel: 'جارٍ الحفظ', onPressed: () {}),
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    Widget cell(Widget child) => Padding(
+      padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpace.s8),
+      child: Align(alignment: AlignmentDirectional.centerStart, child: child),
+    );
+    Widget name(String text) => cell(Text(text, style: look.small.muted));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpace.s24,
+      children: [
+        Table(
+          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+          columnWidths: const {5: FlexColumnWidth(1.3)},
+          children: [
+            TableRow(
+              children: [
+                for (final title in ['', for (final (title, _) in _held) title, 'مشغول', 'معطّل']) name(title),
+              ],
+            ),
+            for (final MapEntry(key: kind, value: (title, label)) in _kinds.entries)
+              TableRow(
+                children: [
+                  name(title),
+                  for (final (_, states) in _held)
+                    cell(AppButton(label, kind: kind, states: WidgetStatesController(states), onPressed: () {})),
+                  cell(AppButton(label, kind: kind, busy: true, busyLabel: 'جارٍ', onPressed: () {})),
+                  cell(AppButton(label, kind: kind, onPressed: null)),
+                ],
+              ),
+          ],
+        ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpace.s24,
+          children: [
+            Expanded(
+              child: FinishArea(
+                child: AppButton('إتمام البيع', icon: Icons.check, onPressed: () {}),
+              ),
+            ),
+            const Expanded(
+              child: FinishArea(child: AppButton('إتمام البيع', whyNot: 'أضف صنفًا واحدًا على الأقل.', onPressed: null)),
+            ),
+          ],
+        ),
       ],
-      Row(
-        children: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert)),
-          const IconButton(onPressed: null, icon: Icon(Icons.more_vert)),
+    );
+  }
+}
+
+final class _IconButtons extends StatelessWidget {
+  const _IconButtons();
+
+  @override
+  Widget build(BuildContext context) => _States([
+    for (final (name, states) in _held)
+      (name, IconButton(onPressed: () {}, statesController: WidgetStatesController(states), icon: const Icon(Icons.copy_outlined))),
+    ('معطّل', const IconButton(onPressed: null, icon: Icon(Icons.copy_outlined))),
+    (
+      'قائمة مفتوحة',
+      PopupMenuButton<int>(
+        tooltip: 'المزيد',
+        icon: const Icon(Icons.more_vert),
+        itemBuilder: (_) => const [
+          PopupMenuItem(value: 1, child: Text('إضافة جهاز عمل')),
+          PopupMenuItem(value: 2, child: Text('تراخيص البرمجيات')),
+          PopupMenuItem(value: 3, child: Text('تسجيل الخروج')),
         ],
       ),
-    ],
-  );
+    ),
+  ]);
+}
+
+final class _Choices extends StatelessWidget {
+  const _Choices();
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    Widget face(String name) => Padding(
+      padding: const EdgeInsetsDirectional.all(AppSpace.s8),
+      child: Column(
+        children: [
+          Text(name, style: look.strong),
+          Text('موظف', style: look.small.muted),
+        ],
+      ),
+    );
+    return _States([
+      for (final (name, states) in _held) (name, ChoiceTile(onTap: () {}, states: WidgetStatesController(states), child: face('سامر'))),
+      ('مختار', ChoiceTile(onTap: () {}, isChosen: true, child: face('سامر'))),
+    ], width: 160);
+  }
 }
 
 final class _Fields extends StatefulWidget {
@@ -198,49 +344,126 @@ final class _FieldsState extends State<_Fields> {
   final _filled = TextEditingController(text: 'شاحن سريع 25W');
   final _wrong = TextEditingController(text: '12.5.0');
   final _address = TextEditingController(text: 'sync.example.com');
+  final _secret = TextEditingController(text: '482751');
 
   @override
   void dispose() {
-    for (final controller in [_empty, _filled, _wrong, _address]) {
+    for (final controller in [_empty, _filled, _wrong, _address, _secret]) {
       controller.dispose();
     }
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => _Group([
-    AppField(label: 'اسم الموظف', controller: _empty, help: 'كما يظهر في الفواتير'),
-    AppField(label: 'الوصف', controller: _filled, autofocus: true),
-    AppField(label: 'المبلغ', controller: _wrong, error: 'اكتب المبلغ بفاصلة عشرية واحدة'),
-    AppField(label: 'عنوان الخادم', controller: _address, isIdentifier: true),
+  Widget build(BuildContext context) => _States([
+    ('فارغ مع مساعدة', AppField(label: 'اسم الموظف', controller: _empty, help: 'كما يظهر في الفواتير')),
+    ('يُكتب فيه الآن', AppField(label: 'الوصف', controller: _filled, autofocus: true)),
+    ('خطأ', AppField(label: 'المبلغ (ل.س)', controller: _wrong, error: strings.amountAmbiguous('1500'))),
+    ('عنوان أو رمز', AppField(label: 'عنوان الخادم', controller: _address, isIdentifier: true)),
+    ('مخفي', AppField(label: 'رمز الدخول', controller: _secret, isIdentifier: true, isSecret: true)),
   ]);
 }
 
-final class _Pad extends StatelessWidget {
-  const _Pad();
+final class _Amounts extends StatelessWidget {
+  const _Amounts();
 
   @override
-  Widget build(BuildContext context) => DigitPad(onDigit: (_) {}, onDelete: () {});
+  Widget build(BuildContext context) => const _States([
+    ('المبلغ الأهم', Amount.total(Money(2551000, Currency.syp))),
+    ('وحده في لوحة', Amount(Money(2551000, Currency.syp))),
+    ('فيه قروش', Amount(Money(30026, Currency.syp))),
+    ('سالب', Amount(Money(-30026, Currency.syp))),
+    ('بالدولار', Amount(Money(82550, Currency.usd))),
+    (
+      'في عمود',
+      Column(
+        // Digits run left to right, so their last one is on the right, where an Arabic line starts.
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Amount.inColumn(Money(126000, Currency.syp), decimals: true),
+          Amount.inColumn(Money(2425500, Currency.syp), decimals: true),
+          Amount.inColumn(Money(29926, Currency.syp), decimals: true),
+        ],
+      ),
+    ),
+  ]);
 }
 
-final class _States extends StatelessWidget {
-  const _States();
+final class _Rows extends StatelessWidget {
+  const _Rows();
+
+  static const _items = [
+    ('Samsung Galaxy A15 128GB', '356938035643809', StatusChip('جاهز للتسليم', kind: StatusKind.done), Money(2425500, Currency.syp)),
+    ('iPhone 11 تغيير بطارية', '352099001761481', StatusChip('بانتظار قطعة', kind: StatusKind.waiting), Money(540000, Currency.syp)),
+    ('Redmi 12 شاشة', '490154203237518', StatusChip('مستلَم', kind: StatusKind.quiet), Money(361500, Currency.syp)),
+  ];
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: AppSpace.s12,
-    children: [
-      NoticeBand(
-        title: 'لم يُحفظ القيد',
-        body: 'القرص ممتلئ. احذف ملفات لا تحتاجها ثم أعد المحاولة.',
-        action: 'أعد المحاولة',
-        onAction: () {},
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    Widget line({required Widget what, required Widget number, required Widget status, required Widget amount}) => Row(
+      spacing: AppSpace.s16,
+      children: [
+        if (look.isDesk) ...[
+          Expanded(flex: 3, child: what),
+          Expanded(
+            flex: 2,
+            child: Align(alignment: AlignmentDirectional.centerStart, child: number),
+          ),
+        ] else
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpace.s8),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [what, number]),
+            ),
+          ),
+        SizedBox(
+          width: 130,
+          child: Align(alignment: AlignmentDirectional.centerStart, child: status),
+        ),
+        SizedBox(
+          width: 80,
+          child: Align(alignment: AlignmentDirectional.centerStart, child: amount),
+        ),
+      ],
+    );
+    Text title(String text) => Text(text, style: look.small.muted);
+    return Panel(
+      child: Column(
+        children: [
+          ListHead(
+            child: line(
+              what: title('الجهاز'),
+              number: look.isDesk ? title('IMEI') : const SizedBox.shrink(),
+              status: title('الحالة'),
+              amount: title('المبلغ (ل.س)'),
+            ),
+          ),
+          for (final (index, (what, number, status, amount)) in _items.indexed) ...[
+            if (index > 0) const Divider(),
+            ListRow(
+              isChosen: index == 1,
+              child: line(
+                what: Text(what, style: look.strong),
+                number: Identifier(number, style: look.isDesk ? null : look.small.muted),
+                status: status,
+                amount: Amount.inColumn(amount, decimals: false),
+              ),
+            ),
+          ],
+        ],
       ),
-      const NoticeBand(kind: BandKind.warn, title: 'الساعة غير مضبوطة', body: 'اضبط ساعة الجهاز قبل تسجيل البيع.'),
-      const EmptyState(icon: Icons.receipt_long_outlined, title: 'لا قيود بعد', body: 'اضغط «قيد جديد» لتسجيل أول قيد.'),
-      const WaitingState(title: 'جارٍ فتح بيانات المحل', body: 'قد يستغرق هذا دقيقة.'),
-      const LoadingRows(),
-    ],
+    );
+  }
+}
+
+final class _Page extends StatelessWidget {
+  final _name = TextEditingController(text: 'شاحن سريع 25W');
+
+  @override
+  Widget build(BuildContext context) => AppPage(
+    title: 'حركة جديدة',
+    main: AppButton('حفظ الحركة', onPressed: () {}),
+    children: [AppField(label: 'الوصف', controller: _name, help: 'مثل: شاحن سريع 25W')],
   );
 }

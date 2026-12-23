@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/scope.dart';
 import '../design/controls.dart';
+import '../design/dialog.dart';
 import '../design/look.dart';
 import '../design/page.dart';
 import '../design/states.dart';
@@ -54,19 +55,15 @@ final class KeyMissingScreen extends StatelessWidget {
   /// Starting afresh is right for one of the two cases and wrong for the other, so the question is asked once more.
   Future<void> _ask(BuildContext context) async {
     final strings = Strings.of(context);
-    final device = thisDevice(strings, isDesk: Look.of(context).isDesk);
-    final isElsewhere = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(strings.isShopElsewhere),
-        content: Text(strings.keyMissingOnlyHere(device)),
-        actions: [
-          AppButton(strings.back, kind: ButtonKind.text, onPressed: () => Navigator.of(context).pop(false)),
-          AppButton(strings.yesStartAfresh, kind: ButtonKind.text, onPressed: () => Navigator.of(context).pop(true)),
-        ],
+    final isElsewhere = await askFirst(
+      context,
+      QuestionDialog(
+        question: strings.isShopElsewhere,
+        explanation: strings.keyMissingOnlyHere(thisDevice(strings, isDesk: Look.of(context).isDesk)),
+        yes: strings.yesStartAfresh,
       ),
     );
-    if (isElsewhere ?? false) onStartAfresh();
+    if (isElsewhere) onStartAfresh();
   }
 }
 

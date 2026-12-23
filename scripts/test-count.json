@@ -4,7 +4,7 @@
     "packages/sync": 12,
     "apps/server": 15,
     "packages/data": 40,
-    "apps/client": 70
+    "apps/client": 82
   },
   "fewer": []
 }

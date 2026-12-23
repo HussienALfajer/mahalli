@@ -8,6 +8,7 @@ import '../app/scope.dart';
 import '../design/controls.dart';
 import '../design/look.dart';
 import '../design/page.dart';
+import '../design/rows.dart';
 import '../design/states.dart';
 import '../design/sync_line.dart';
 import '../design/tokens.g.dart';
@@ -209,26 +210,22 @@ final class _EntryList extends StatelessWidget {
                   SizedBox(width: amountWidth, child: title(head)),
                 ],
               );
-        const edges = EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s16);
         return Column(
           children: [
-            Container(height: look.density.head, color: AppColor.sunken, padding: edges, child: header),
+            ListHead(child: header),
             Expanded(
               child: ListView.separated(
                 itemCount: entries.length,
                 separatorBuilder: (_, _) => const Divider(),
                 itemBuilder: (context, index) {
                   final entry = entries[index];
-                  final number = Identifier('${entry.number}', style: isTable ? null : look.small.muted);
+                  final number = Identifier('${entry.number}', style: isTable ? look.body : look.small.muted);
                   final when = '${writer.date(entry.date)}  ${writer.time(entry.madeAt, zone)}';
-                  return Container(
-                    constraints: BoxConstraints(minHeight: look.density.row),
-                    padding: edges,
-                    alignment: AlignmentDirectional.center,
+                  return ListRow(
                     child: isTable
                         ? cells(
                             number: number,
-                            what: one(entry.description),
+                            what: one(entry.description, look.strong),
                             by: one(entry.issuer),
                             date: one(writer.date(entry.date)),
                             time: one(writer.time(entry.madeAt, zone)),

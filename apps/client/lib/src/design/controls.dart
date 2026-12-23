@@ -6,7 +6,19 @@ import '../l10n/generated/strings.dart';
 import 'look.dart';
 import 'tokens.g.dart';
 
-enum ButtonKind { main, outlined, text }
+/// [main] is the next step and stands once on a screen. [danger] cancels or deletes; [dangerConfirm] is its answer inside
+/// the question that follows, and stands nowhere else.
+enum ButtonKind { main, outlined, text, danger, dangerConfirm }
+
+/// Inside it, a button has the size of the one that finishes the work of a screen.
+final class FinishArea extends InheritedWidget {
+  const FinishArea({required super.child, super.key});
+
+  static bool _isAround(BuildContext context) => context.dependOnInheritedWidgetOfExactType<FinishArea>() != null;
+
+  @override
+  bool updateShouldNotify(FinishArea old) => false;
+}
 
 /// A button. While [busy] it keeps its width, shows progress and cannot be pressed twice.
 final class AppButton extends StatelessWidget {
@@ -17,6 +29,8 @@ final class AppButton extends StatelessWidget {
     this.icon,
     this.busy = false,
     this.busyLabel,
+    this.whyNot,
+    this.states,
     super.key,
   });
 
@@ -27,8 +41,15 @@ final class AppButton extends StatelessWidget {
   final bool busy;
   final String? busyLabel;
 
+  /// What is missing before it can be pressed. It stands below the button for as long as [onPressed] is null.
+  final String? whyNot;
+
+  /// Lets the component sheet show a state without a pointer or a keyboard.
+  final WidgetStatesController? states;
+
   @override
   Widget build(BuildContext context) {
+    final look = Look.of(context);
     final child = Stack(
       alignment: AlignmentDirectional.center,
       children: [
@@ -38,11 +59,58 @@ final class AppButton extends StatelessWidget {
     );
     // Busy is not disabled: it keeps its colours, and a press does nothing.
     final press = busy ? () {} : onPressed;
-    return switch (kind) {
-      ButtonKind.main => FilledButton(onPressed: press, child: child),
-      ButtonKind.outlined => OutlinedButton(onPressed: press, child: child),
-      ButtonKind.text => TextButton(onPressed: press, child: child),
+    final size = FinishArea._isAround(context)
+        ? ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(look.density.smallestTarget, look.density.finish)))
+        : const ButtonStyle();
+    final button = switch (kind) {
+      ButtonKind.main => FilledButton(onPressed: press, statesController: states, style: size, child: child),
+      ButtonKind.outlined => OutlinedButton(onPressed: press, statesController: states, style: size, child: child),
+      ButtonKind.text => TextButton(onPressed: press, statesController: states, style: size, child: child),
+      ButtonKind.danger => TextButton(
+        onPressed: press,
+        statesController: states,
+        style: size.merge(
+          ButtonStyle(
+            textStyle: underlined(look, AppColor.bad),
+            shape: buttonShape(ring: AppColor.bad),
+            backgroundColor: byState(Colors.transparent, hovered: AppColor.badSoft),
+            foregroundColor: byState(AppColor.bad, pressed: AppColor.badPressed, disabled: AppColor.textMuted),
+          ),
+        ),
+        child: child,
+      ),
+      ButtonKind.dangerConfirm => FilledButton(
+        onPressed: press,
+        statesController: states,
+        style: size.merge(
+          ButtonStyle(
+            shape: buttonShape(ring: AppColor.bad),
+            backgroundColor: byState(AppColor.bad, hovered: AppColor.badPressed, disabled: AppColor.sunken),
+            foregroundColor: byState(AppColor.onBad, disabled: AppColor.textMuted),
+          ),
+        ),
+        child: child,
+      ),
     };
+    if (whyNot case final String whyNot when press == null) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpace.s8,
+        children: [
+          button,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpace.s8,
+            children: [
+              const Icon(Icons.info_outline, size: AppSpace.s16 + AppSpace.s4),
+              Expanded(child: Text(whyNot, style: look.small)),
+            ],
+          ),
+        ],
+      );
+    }
+    return button;
   }
 
   static Widget _face(bool shown, Widget? mark, String text) => Visibility(
@@ -68,6 +136,36 @@ final class _Turning extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: AppSpace.s16,
     child: CircularProgressIndicator(strokeWidth: 2, color: DefaultTextStyle.of(context).style.color),
+  );
+}
+
+/// Something to choose, larger than a button: a person's name, one of two ways to begin.
+final class ChoiceTile extends StatelessWidget {
+  const ChoiceTile({required this.onTap, required this.child, this.isChosen = false, this.states, super.key});
+
+  final VoidCallback onTap;
+  final bool isChosen;
+  final Widget child;
+
+  /// Lets the component sheet show a state without a pointer or a keyboard.
+  final WidgetStatesController? states;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      selected: isChosen,
+      child: OutlinedButton(
+        onPressed: onTap,
+        statesController: states,
+        style: ButtonStyle(
+          minimumSize: WidgetStatePropertyAll(Size.fromHeight(Look.of(context).density.row)),
+          padding: const WidgetStatePropertyAll(EdgeInsetsDirectional.zero),
+          backgroundColor: isChosen ? const WidgetStatePropertyAll(AppColor.selected) : outlinedFill,
+          side: isChosen ? const WidgetStatePropertyAll(chosenEdge) : null,
+        ),
+        child: child,
+      ),
+    ),
   );
 }
 
@@ -209,8 +307,8 @@ final class DigitPad extends StatelessWidget {
     );
   }
 
-  static const _keyStyle = ButtonStyle(
-    padding: WidgetStatePropertyAll(EdgeInsetsDirectional.zero),
-    backgroundColor: WidgetStateProperty<Color?>.fromMap({WidgetState.disabled: AppColor.sunken, WidgetState.any: AppColor.surface}),
+  static final _keyStyle = ButtonStyle(
+    padding: const WidgetStatePropertyAll(EdgeInsetsDirectional.zero),
+    backgroundColor: byState(AppColor.surface, hovered: AppColor.page, pressed: AppColor.selected, disabled: AppColor.sunken),
   );
 }

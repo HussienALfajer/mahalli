@@ -53,10 +53,15 @@ final class Attention extends StatelessWidget {
 
 /// The clock of this device is not believed. Nothing is issued until a person sets it right (decision 0008).
 final class ClockBand extends StatelessWidget {
-  const ClockBand({required this.problem, this.onSet, super.key});
+  const ClockBand({required this.problem, this.refused, super.key});
 
   final ClockProblem problem;
-  final VoidCallback? onSet;
+
+  /// What was not done because of it. The screen that was refused then offers the clock itself, as its main button.
+  final String? refused;
+
+  static Future<void> setClock(BuildContext context) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ClockScreen()));
 
   @override
   Widget build(BuildContext context) {
@@ -67,15 +72,7 @@ final class ClockBand extends StatelessWidget {
       ClockProblem.differsFromServer => (strings.clockWrongTitle(device), strings.clockDiffersBody),
       ClockProblem.correctionOutdated => (strings.clockChangedTitle, strings.clockChangedBody(device)),
     };
-    return NoticeBand(
-      kind: BandKind.warn,
-      title: title,
-      body: body,
-      action: strings.setClock,
-      onAction: () async {
-        await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ClockScreen()));
-        onSet?.call();
-      },
-    );
+    if (refused case final String refused) return NoticeBand(title: refused, body: '$title. $body');
+    return NoticeBand(kind: BandKind.warn, title: title, body: body, action: strings.setClock, onAction: () => setClock(context));
   }
 }

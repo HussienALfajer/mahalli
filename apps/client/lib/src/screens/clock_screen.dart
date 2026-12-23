@@ -65,8 +65,9 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
   Future<void> _chooseDate() async {
     final strings = Strings.of(context);
     final (first, last) = (DateTime(2026), DateTime(2100));
+    final today = DateTime(_near.year, _near.month, _near.day);
     final open = switch (_date) {
-      null => DateTime(_near.year, _near.month, _near.day),
+      null => today,
       final BusinessDate date => DateTime(date.year, date.month, date.day),
     };
     final chosen = await showDatePicker(
@@ -75,6 +76,8 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
       initialDate: open.isBefore(first) || open.isAfter(last) ? first : open,
       firstDate: first,
       lastDate: last,
+      // Otherwise the picker marks the day of the clock that is in doubt.
+      currentDate: today,
       confirmText: strings.choose,
       cancelText: strings.back,
     );
@@ -90,7 +93,10 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
       initialEntryMode: TimePickerEntryMode.inputOnly,
       confirmText: strings.choose,
       cancelText: strings.back,
-      builder: (context, picker) => MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: picker!),
+      builder: (context, picker) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: _HourFirst(child: picker!),
+      ),
     );
     if (chosen != null && mounted) setState(() => _time = chosen);
   }
@@ -122,6 +128,11 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
       _ => null,
     };
 
+    // The server's time is the answer until somebody begins to give another one.
+    final offersServer = server != null && _date == null && _time == null;
+    final isOutdated = _shop.clock.problem == ClockProblem.correctionOutdated;
+    void useServer() => _set(_shop.clock.serverTime!);
+
     Widget labelled(String label, Widget child) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpace.s4,
@@ -132,16 +143,25 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
     );
     return AppPage(
       title: strings.setClock,
-      main: AppButton(strings.saveClock, busy: working, busyLabel: strings.saving, onPressed: typed == null ? null : () => _set(typed)),
+      main: offersServer
+          ? AppButton(strings.useServerTime, busy: working, busyLabel: strings.saving, onPressed: useServer)
+          : AppButton(
+              strings.saveClock,
+              busy: working,
+              busyLabel: strings.saving,
+              whyNot: isOutdated && _date == null && _time == null ? strings.clockNotConfirmed : strings.clockNotChosen,
+              onPressed: typed == null ? null : () => _set(typed),
+            ),
       children: [
         if (failure case final String failure) NoticeBand(title: strings.clockNotSavedTitle, body: failure),
         labelled(strings.shownNow, Text(moment(now), style: look.body)),
-        if (_shop.clock.problem == ClockProblem.correctionOutdated)
+        // Not the main button: a time nobody looked at would go into every record that follows.
+        if (isOutdated)
           AppButton(strings.shownIsRight, kind: ButtonKind.outlined, onPressed: working ? null : () => _set(_shop.clock.now())),
         if (server == null && last != null) labelled(strings.lastRecordedHere, Text(moment(last), style: look.body)),
         if (server != null) ...[
           labelled(strings.serverTime, Text(moment(server), style: look.body)),
-          AppButton(strings.useServerTime, kind: ButtonKind.outlined, onPressed: working ? null : () => _set(_shop.clock.serverTime!)),
+          if (!offersServer) AppButton(strings.useServerTime, kind: ButtonKind.outlined, onPressed: working ? null : useServer),
         ],
         labelled(
           strings.rightDate,
@@ -176,4 +196,33 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
       ],
     );
   }
+}
+
+/// The picker opens ready to type the hour. By itself it shows two boxes and says nothing about where typing goes.
+final class _HourFirst extends StatefulWidget {
+  const _HourFirst({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_HourFirst> createState() => _HourFirstState();
+}
+
+final class _HourFirstState extends State<_HourFirst> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Built first of all, whatever the direction of the text.
+      final hour = FocusScope.of(context).traversalDescendants.firstOrNull?..requestFocus();
+      // The digits typed take the place of those shown, which are only a guess.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => hour?.context?.findAncestorStateOfType<EditableTextState>()?.selectAll(SelectionChangedCause.keyboard),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

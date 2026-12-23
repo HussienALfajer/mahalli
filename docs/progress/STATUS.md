@@ -2,25 +2,27 @@
 
 The first file a session reads. It is overwritten at the end of every session that changes the position, and stays under 60 lines. History goes in `docs/progress/log.md`.
 
-- Updated: 2026-12-23
+- Updated: 2026-12-24
 - Milestone: M0 Foundations (see `docs/roadmap/roadmap.md`)
-- Product code: the walking skeleton. One trial record, created on either client without a connection, reaches the other through the server; behind a PIN, in encrypted databases, with one SYP amount in the money type. No catalogue feature. Decided: 0003 to 0013 (`docs/decisions/README.md`); the rest of the stack is not chosen.
+- Product code: the walking skeleton. One trial record, created on either client without a connection, reaches the other through the server; behind a PIN, in encrypted databases, with one SYP amount in the money type. No catalogue feature. Decided: 0003 to 0012 and 0014, which replaced 0013 (`docs/decisions/README.md`); the rest of the stack is not chosen.
 - Features: 0 of 179 verified; 0 of 112 in release 1 (`node scripts/catalogue.mjs stats`)
 - Last verified slice: none
 - Repository check: `node scripts/verify.mjs` passes
 
 ## Now
 
+The second design session (D-13) is done: the interface is black and white, colour is for status only (0014), and every screen of the skeleton is drawn in it. The guide is `docs/design/README.md`, with a page for each component.
+
 M0 is finished: every decision the skeleton needed has an accepted record, the skeleton runs on Windows, on an Android emulator and with a real server, and one command checks everything.
 
-- `node scripts/verify.mjs` runs format, analysis, 157 tests (`packages/rules` 20, `packages/sync` 12, `packages/data` 40, `apps/server` 15, `apps/client` 70) and the builds of the server, Windows and Android. A skipped test, fewer tests without a reason, or another Flutter than the pinned one fails it.
+- `node scripts/verify.mjs` runs format, analysis, 169 tests (`packages/rules` 20, `packages/sync` 12, `packages/data` 40, `apps/server` 15, `apps/client` 82) and the builds of the server, Windows and Android. A skipped test, fewer tests without a reason, or another Flutter than the pinned one fails it.
 - The same script runs on GitHub for every pull request: Windows with the approved images and the Windows release, Linux with the server, its tests and the Android release.
 - `node scripts/e2e.mjs` is the journey (layer 3); images of the release builds in use (layer 4) are in `docs/specs/evidence/M0-walking-skeleton/`.
 
 ## Next
 
-1. **A second design session with the owner (D-13), before M1.** The owner looked at the screens of the skeleton and wants the look changed; what exactly is not said yet, so the session starts by asking. Judge the look on drawn screens of a real shop (an invoice, the stock, a repair ticket) on a phone and on Windows, not on the sign-in and trial screens. Start from the component sheet, `apps/client/test/approved/components-touch.png` and `components-desk.png`. The result is a record that supersedes 0013 where it differs, the changed tokens and components, and new approved images. Run it on Opus 5.6 at `high`: every later screen inherits it.
-2. Then two decisions with the owner: the list of feature switches (D-15, first part), then navigation and the home screen (D-16), chosen from drawn samples in the final look. Opus 5.6 at `high`.
+1. **A bug that can lock a shop out of its data for a moment** (first of "Known problems"): a branch `fix/busy-database` with a check that fails first. Opus 5.6 at `high`: a bug in existing code, about the file that holds everything.
+2. **Two decisions with the owner, before M1**: the list of feature switches (D-15, first part), then navigation and the home screen (D-16), chosen from drawn samples in the look of 0014. The samples in `docs/design/samples/` already show a menu, tabs and shortcut keys; they settle nothing. Opus 5.6 at `high`: every later screen hangs on both.
 3. M1 also waits for the gate of 0003 on a real low-end phone.
 
 ## Waiting on the owner
@@ -39,6 +41,8 @@ M0 is finished: every decision the skeleton needed has an accepted record, the s
 
 ## Known problems
 
+- When the database file is busy at the moment the application opens it, `openEncryptedDatabase` (`packages/sync/lib/src/encrypted_database.dart`) takes that for a wrong key, and the application says «بيانات المحل هنا مقفلة». Opening it again works, but the screen offers to start afresh, which erases the key if the file is still busy at that moment. Seen on the Android emulator in two of three runs of `node scripts/e2e.mjs`, which starts the application again right after closing it, so the journey fails until this is corrected. A trial correction, not kept: set `busy_timeout` before the first read, and call only SQLite's "not a database" (26) a wrong key. With it the whole journey passed, in both directions.
+- `node scripts/e2e.mjs` stands still when its Windows window is minimised: the application then draws nothing. Leave the window alone while it runs.
 - The server is built and tested on Linux by GitHub only; it was never hosted, and HTTPS is untested.
 - Not in the skeleton and needed before a real shop: a way back in when the owner forgets the PIN, a screen to add staff or remove a work device (the data layer does both), a notice on the first device when another one has joined, the application's own icon, and a release key (the release APK is signed with the debug key until D-14).
 - Nothing on GitHub forces a pull request to wait for its checks: `main` has no branch protection. A session holds to the rule in `CLAUDE.md`, "Git".

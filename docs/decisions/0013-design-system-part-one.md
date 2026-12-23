@@ -1,6 +1,6 @@
 # 0013 One look, kept as values in the repository and applied to Flutter's own components
 
-- Status: accepted
+- Status: superseded by 0014
 - Date: 2026-12-23
 - Decides: D-13, the first part: colours, type and basic components. The logo and icon (after Q-11), charts and printed paper stay open
 - Accepted by: the owner, on 2026-12-23 (chose ink after seeing the same screens in the three colours)

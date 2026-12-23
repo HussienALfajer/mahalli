@@ -116,6 +116,13 @@ final class _EntryFormState extends State<EntryForm> with Working {
     }, explain: (_) => strings.notSaved(device));
   }
 
+  /// Nothing can be saved before the time is right, so what was typed is saved as soon as it is.
+  Future<void> _setClock() async {
+    // It may have been set right outside the application meanwhile.
+    if (_shop.clock.problem != null) await ClockBand.setClock(context);
+    if (mounted) await _save();
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
@@ -126,10 +133,15 @@ final class _EntryFormState extends State<EntryForm> with Working {
     };
     return AppPage(
       title: strings.newEntry,
-      main: AppButton(strings.saveEntry, busy: working, busyLabel: strings.saving, onPressed: _save),
+      main: AppButton(
+        _clockProblem == null ? strings.saveEntry : strings.setClock,
+        busy: working,
+        busyLabel: strings.saving,
+        onPressed: _clockProblem == null ? _save : _setClock,
+      ),
       children: [
         if (failure case final String failure) NoticeBand(title: strings.entryNotSavedTitle, body: failure),
-        if (_clockProblem case final ClockProblem problem) ClockBand(problem: problem, onSet: _save),
+        if (_clockProblem case final ClockProblem problem) ClockBand(problem: problem, refused: strings.entryNotSavedTitle),
         AppField(
           key: const ValueKey('entryDescription'),
           label: strings.entryDescription,

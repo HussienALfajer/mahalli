@@ -64,32 +64,24 @@ final class _Choice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
-    return Material(
-      color: AppColor.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.panel),
-        side: const BorderSide(color: AppColor.lineStrong),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(AppSpace.s16),
-          child: Row(
-            spacing: AppSpace.s16,
-            children: [
-              Icon(icon, color: AppColor.primary, size: AppSpace.s32),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: look.sectionTitle),
-                    Text(about, style: look.body.muted),
-                  ],
-                ),
+    return ChoiceTile(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(AppSpace.s16),
+        child: Row(
+          spacing: AppSpace.s16,
+          children: [
+            Icon(icon, color: AppColor.text, size: AppSpace.s32),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: look.sectionTitle),
+                  Text(about, style: look.body.muted),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
