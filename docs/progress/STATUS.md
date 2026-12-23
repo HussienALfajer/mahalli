@@ -20,7 +20,6 @@ Project setup is finished: the approved scope, constraints, open questions, road
 
 ## Waiting on the owner
 
-- Whether pull requests are merged by the owner or by Claude Code after checks pass. Until told otherwise, pull requests are left open for the owner. (The owner asked a session to merge the first one, on 2026-12-23; that was one request, not a standing rule.)
 - A read of `docs/product/open-questions.md`: confirm or change the working assumptions, especially Q-02 (SYP circular), Q-03 (top-up business model), Q-11 (product name availability), Q-12 (intended competitor), Q-13 (wording ambiguities) and Q-14 (digits).
 - A ruling on each row of "Tensions inside the approved scope" in the roadmap, when its slice comes up; and a yes or a change to the build order M0 to M7, which now has a first pilot shop after M3.
 - A real low-end Android phone (2 to 3 GB of memory) for the gate in 0003, before M1; a thermal printer and a USB scanner before M2; one friendly shop for the first pilot after M3.

@@ -2,6 +2,14 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Pull requests are merged without asking
+
+- Decision by the owner: a session merges its own pull request at once, without asking. This answers the first item under "Waiting on the owner" in STATUS, which is removed.
+- Done: the rule in `CLAUDE.md` ("Git"), in `/close-slice`, and in two messages of the git guard. What the guard blocks did not change.
+- This session's reading, not the owner's words: a merge still needs a passing `node scripts/verify.mjs` and no failing or running check on the pull request.
+- Verified by: `node scripts/verify.mjs`: OK; `node .claude/hooks/guard-git.mjs --self-test`: all cases pass.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Decisions 0009 and 0010 accepted
 
 - Decisions by the owner: both records; the shops' data on the server is encrypted with keys held by the owner of Mahalli; photos travel on any connection and are fetched when opened; release 1 shows a notice and a simple list when one device was sold twice, and the full queue stays in phase 2.

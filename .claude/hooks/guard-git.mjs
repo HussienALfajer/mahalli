@@ -199,7 +199,7 @@ function checkPush(args, dir, state) {
     return 'Blocked: this would force-push to or delete the default branch. Ask the owner; this is not done from a session.';
   }
   if (protectedTargets.some((ref) => ref.source !== ref.target)) {
-    return 'Blocked: this pushes another branch onto the default branch. Open a pull request instead; the owner merges.';
+    return 'Blocked: this pushes another branch onto the default branch. Open a pull request and merge it there.';
   }
 
   const candidates = everything ? [...PROTECTED] : [...new Set([...protectedTargets.map((ref) => ref.target), ...(implicit ? [branch] : [])])];
@@ -209,7 +209,7 @@ function checkPush(args, dir, state) {
     if (ahead > 0) {
       return (
         `Blocked: local "${name}" has ${ahead} commit(s) that the remote does not have, and this would push them straight to the default branch. ` +
-        'Move them to a branch and open a pull request; the owner merges.'
+        'Move them to a branch and open a pull request, and merge it there.'
       );
     }
   }

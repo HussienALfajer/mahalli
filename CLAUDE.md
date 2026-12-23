@@ -82,8 +82,8 @@ Opus 5.6 is the default. Fable 5.2 costs twice as much per token: name it only f
 
 - Never commit on `main`. Work on a branch named `feat/s-NNN-short-name`, `fix/short-name` or `chore/short-name`. A branch the app creates for a worktree session keeps the name the app gave it. A hook blocks commits on `main` and force pushes.
 - Stage only the files you changed. Never commit a secret, a signing key, a database dump or real customer data.
-- When a task is complete, commit, push the branch and open a pull request. Do not merge it: the owner merges, or asks a session to merge that one pull request. The remote is `origin` on GitHub.
-- Start new work from an up-to-date `main`. If an earlier branch is not merged yet, the newest status and records live on it: tell the owner, and wait for the merge or, if the owner says to continue, branch from that branch.
+- When a task is complete, commit, push the branch, open a pull request and merge it at once, without asking (the owner's standing rule since 2026-12-23): `gh pr merge <number> --merge --delete-branch`, then update the local `main`. Merge only when `node scripts/verify.mjs` passes on that commit and no check on the pull request is failing or still running; otherwise fix the cause first. The remote is `origin` on GitHub.
+- Start new work from an up-to-date `main`. If an earlier branch is not merged yet, the newest status and records live on it: find out why, and merge it by the rule above when its work is complete; when it is not, tell the owner before starting anything else.
 - Git is the undo. Commit at every passing check; checkpoints do not cover changes made by shell commands or subagents.
 
 ## Where things are
