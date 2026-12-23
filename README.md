@@ -12,11 +12,11 @@ The project is built through [Claude Code](https://code.claude.com/docs), mostly
 - [.claude/](.claude/) holds the enforced rules (deny rules and two hooks in `settings.json`), topic rules, three procedures (`/start-session`, `/write-spec`, `/close-slice`) and a reviewer subagent.
 - [docs/](docs/) holds the product definition, the decisions, the roadmap, the slice specs and the delivery state.
 
-Requirements: Git, Node.js 20 or later, and the Flutter version pinned in `.fvmrc` (`fvm install`). Building for Windows needs Visual Studio with C++, building for Android needs the Android SDK.
+Requirements: Git, Node.js 20 or later, and the Flutter version pinned in `.fvmrc` (`fvm install`). Building for Windows needs Visual Studio with C++, building for Android needs the Android SDK. Every pull request runs the same check on GitHub, on Windows and on Linux.
 
 ```sh
 node scripts/setup.mjs             # once after cloning: the stored SQLite libraries and the packages
-node scripts/verify.mjs            # the repository check
+node scripts/verify.mjs            # the repository check: documents, source rules, analysis, tests, builds
 node scripts/e2e.mjs               # the journey on Windows, an Android emulator and a real server
 node scripts/catalogue.mjs stats   # features by module, phase and status
 ```

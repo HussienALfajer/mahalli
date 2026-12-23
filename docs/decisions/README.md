@@ -59,7 +59,7 @@ Approved by the owner on 2026-12-23. A decision taken in two parts gets two reco
 | When | Decisions | Why then |
 |---|---|---|
 | Before the walking skeleton | D-02, D-03, D-05, D-06 and, from D-04, the language, the database and the separation of shops; D-07 sign-in; D-08; from D-13 the colours, type and basic components. All done: 0006 to 0013 | They shape every stored record and every screen. Changing them later means rewriting data that shops already have |
-| Before M1 | From D-15 the list of switches, the core and the dependencies; then D-16 | Every screen built from M1 on asks a switch, and is reached through the navigation. D-16 comes second because the menu shows only what is switched on |
+| Before M1 | A second session on D-13: the owner looked at the screens of the skeleton and wants the look changed (2026-12-23). From D-15 the list of switches, the core and the dependencies; then D-16 | Every screen inherits the look, so it is settled before there are many; the result is a record that supersedes 0013 where it differs. Every screen built from M1 on asks a switch, and is reached through the navigation. D-16 comes last because it is drawn in the final look and the menu shows only what is switched on |
 | Before M2 | D-09, tried on a real printer and scanner | M2 prints the first labels and scans the first IMEI |
 | Before M3 | D-12, D-14; the rest of D-07 | M3 delivers backup and updating, and ends with the first pilot shop |
 | Before the first connected shop | From D-04 where the server is hosted, its backups, the keys and who watches it | Until then the server runs only for testing |

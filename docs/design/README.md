@@ -2,7 +2,7 @@
 
 How every screen of Mahalli looks. Read it before building or reviewing a screen. The values are in `docs/design/tokens.json`; the reasons are in decision 0013, and the rules for Arabic, direction and digits are in decision 0012. Nothing here says what a screen contains: that is the slice spec.
 
-Part one (colours, type, basic components) is decided. Navigation and the home screen are not: they are decision D-16, made before M1, and until then no screen settles them. The rest comes with the screens that need it: charts, printed paper (D-09), the logo and icon (after the name check of Q-11), a dark theme if one is ever asked for.
+Part one (colours, type, basic components) is decided. The owner has seen it on the first screens and wants changes, so a second session on D-13 comes before M1; until then this file holds. Navigation and the home screen are not decided: they are decision D-16, made before M1, and until then no screen settles them. The rest comes with the screens that need it: charts, printed paper (D-09), the logo and icon (after the name check of Q-11), a dark theme if one is ever asked for.
 
 ## Who it is for
 
@@ -44,7 +44,7 @@ The same components in two sizes: `touch` for phones and `desk` for Windows. Win
 
 ## Components of part one
 
-Built from Flutter's Material components through the theme, except those marked "own". Since Flutter 3.47 they come from the Flutter team's own package `material_ui`; `package:flutter/material.dart` is deprecated and not used. The components are in `apps/client/lib/src/design/`, the approved images of the screens in `apps/client/test/approved/`.
+Built from Flutter's Material components through the theme, except those marked "own". Since Flutter 3.47 they come from the Flutter team's own package `material_ui`; `package:flutter/material.dart` is deprecated and not used. The components are in `apps/client/lib/src/design/`, the approved images of the screens in `apps/client/test/approved/`. All components on one sheet, in both densities: `components-touch.png` and `components-desk.png` there, drawn by `apps/client/test/component_sheet_test.dart`.
 
 | Component | Rules |
 |---|---|

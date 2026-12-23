@@ -15,12 +15,12 @@ Mahalli is an offline-first management system for small and medium mobile phone 
 
 ## Commands
 
-- Repository check, run before saying work is done: `node scripts/verify.mjs`
+- Repository check, run before saying work is done: `node scripts/verify.mjs`. It runs format, analysis, every test and the builds, in about two minutes; `--quick` leaves those out. After adding or removing tests: `node scripts/test-count.mjs`.
 - Feature counts by module, phase and status: `node scripts/catalogue.mjs stats`
 - Features of one module: `node scripts/catalogue.mjs list REP` (any module code)
 - Self-test of the git guard hook: `node .claude/hooks/guard-git.mjs --self-test`. In a live session a command that contains `mahalli-hook-selftest` must be blocked.
 - After cloning, and after `flutter clean`: `node scripts/setup.mjs`. It places the stored SQLite libraries and fetches the packages.
-- Tests of one package, from its folder: `dart test -j 6` in `packages/*` and `apps/server`, `flutter test` in `apps/client`; lint: `dart analyze .`. `verify.mjs` does not run them yet (step 3 of M0).
+- Tests of one package, from its folder: `dart test -j 6` in `packages/*` and `apps/server`, `flutter test` in `apps/client`; lint: `dart analyze .`.
 - The journey on Windows, an Android emulator and a real server together: `node scripts/e2e.mjs`. It takes minutes; run it when closing a slice.
 - After a change to `docs/design/tokens.json`: `node scripts/tokens.mjs`.
 - Release builds, from `apps/client`: `flutter build windows --release` and `flutter build apk --release --split-per-abi`. Not with `--no-pub`: after a journey it leaves the test plugin registered and the Android build fails.

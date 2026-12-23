@@ -10,8 +10,8 @@ Slice: $ARGUMENTS (if empty, the slice named under "Now" in `docs/progress/STATU
 
 Closing is where "it looks finished" is replaced by evidence. Each step produces something the owner can read. The order matters, so follow it.
 
-1. **Run every acceptance check** of the spec, and the whole test suite, not just the tests of this slice: new features often break old ones. Record each check in the spec's "Verification record": the command and the relevant lines of its output, or a screenshot of the Arabic screen saved under `docs/specs/evidence/S-NNN/`. A check that cannot be run is recorded as not run, with the reason.
-2. **Check that the acceptance tests were not weakened.** Compare the tests with the commit in which they were first written. A changed assertion needs a reason the owner accepted.
+1. **Run every acceptance check** of the spec, and the whole test suite, not just the tests of this slice: new features often break old ones. Record each check in the spec's "Verification record": the command and the relevant lines of its output, or a screenshot of the Arabic screen saved under `docs/specs/evidence/S-NNN/`. A check that cannot be run is recorded as not run, with the reason. Two results are always part of the record (decision 0004): the output of `node scripts/e2e.mjs`, and an image of the release build in use on Windows and one on Android, opened and judged. **Without all three the slice is not closed.**
+2. **Check that the acceptance tests were not weakened.** Compare the tests with the commit in which they were first written, and read what the slice added to `fewer` in `scripts/test-count.json`. A changed assertion needs a reason the owner accepted.
 3. **Review with fresh eyes.** Start the `spec-reviewer` subagent with the spec path and the list of changed files (`git diff --name-only main...HEAD`). Treat each finding as a claim to check: fix the real ones, and write down why you dropped the others. If the fixes were substantial, run the affected checks again.
 4. **Run `node scripts/verify.mjs`.**
 5. **Update the records.**
