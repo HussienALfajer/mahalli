@@ -23,3 +23,9 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Built by Dart and Flutter
+.dart_tool/
+build/
+.flutter-plugins-dependencies
+ephemeral/

@@ -1,0 +1,14 @@
+name: mahalli_sync
+description: What the clients and the server share. Operations, clocks, the exchange and the one way to open a database.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  crypto: ^3.0.8
+  sqlite3: 3.9.3
+
+dev_dependencies:
+  test: ^1.31.0

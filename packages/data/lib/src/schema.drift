@@ -1,0 +1,163 @@
+import 'converters.dart';
+
+-- The database of one shop on one device. Every table is STRICT, so text or a fraction in a money column is an error.
+-- Each table is named in exactly one of the lists of tables.dart, and a test compares the lists with this file.
+-- Every synced table carries the branch (F-BRN-001); shops and branches are the written exceptions.
+
+-- This work device -----------------------------------------------------------------------------------------------
+
+CREATE TABLE this_device (
+  only_row INTEGER NOT NULL PRIMARY KEY CHECK (only_row = 1),
+  device BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  series TEXT NOT NULL,
+  -- Null in local mode.
+  server TEXT,
+  -- What the person who set the right time added to the device's clock.
+  clock_correction_ms INTEGER NOT NULL DEFAULT 0,
+  sign_out_after_minutes INTEGER NOT NULL DEFAULT 5,
+  -- The shop removed this device: the screen stays locked while it hands over what it still holds.
+  removed INTEGER NOT NULL DEFAULT 0
+) STRICT AS ThisDeviceRow;
+
+-- How far each other side's log was read, and when it was last read to its end.
+CREATE TABLE peers (
+  name TEXT NOT NULL PRIMARY KEY,
+  read_to INTEGER NOT NULL DEFAULT 0,
+  last_complete_at INTEGER
+) STRICT AS PeerRow;
+
+CREATE TABLE sign_in_attempts (
+  employee BLOB NOT NULL PRIMARY KEY MAPPED BY `const RecordIdConverter()`,
+  -- The check value the attempts were made against: a new PIN starts from zero on every device.
+  pin_check TEXT NOT NULL,
+  failures INTEGER NOT NULL,
+  wait_until INTEGER
+) STRICT AS SignInAttemptsRow;
+
+-- Work in progress stays with the person who began it, on this device, until it is issued.
+CREATE TABLE drafts (
+  employee BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  kind TEXT NOT NULL,
+  content TEXT NOT NULL,
+  PRIMARY KEY (employee, kind)
+) STRICT AS DraftRow;
+
+-- The log ---------------------------------------------------------------------------------------------------------
+
+CREATE TABLE operations (
+  arrival INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  device BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  number INTEGER NOT NULL CHECK (number > 0),
+  format INTEGER NOT NULL,
+  made INTEGER NOT NULL,
+  made_at INTEGER NOT NULL,
+  body TEXT NOT NULL,
+  fingerprint TEXT NOT NULL,
+  UNIQUE (device, number)
+) STRICT AS OperationRow;
+
+-- When the server received an operation. A row of its own, because the operation itself never changes.
+CREATE TABLE receipts (
+  device BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  number INTEGER NOT NULL,
+  received INTEGER NOT NULL,
+  after_removal INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (device, number)
+) STRICT AS ReceiptRow;
+
+-- Every change of a field of a record that may change, with the change it replaces.
+CREATE TABLE field_changes (
+  id BLOB NOT NULL PRIMARY KEY MAPPED BY `const RecordIdConverter()`,
+  device BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  number INTEGER NOT NULL,
+  target_table TEXT NOT NULL,
+  record BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  field TEXT NOT NULL,
+  value TEXT,
+  replaces BLOB MAPPED BY `const RecordIdConverter()`
+) STRICT AS FieldChangeRow;
+CREATE INDEX field_changes_by_field ON field_changes (target_table, record, field);
+CREATE INDEX field_changes_by_operation ON field_changes (device, number);
+
+-- A document and an audit entry also keep where they come from: the device, its operation, and both clocks (decision
+-- 0008). These four columns are filled in from the operation and do not travel twice.
+
+-- What the operations hold ------------------------------------------------------------------------------------------
+
+CREATE TABLE shops (
+  id BLOB NOT NULL PRIMARY KEY MAPPED BY `const RecordIdConverter()`,
+  name TEXT NOT NULL,
+  time_zone TEXT NOT NULL
+) STRICT AS ShopRow;
+
+CREATE TABLE branches (
+  id BLOB NOT NULL PRIMARY KEY MAPPED BY `const RecordIdConverter()`,
+  name TEXT NOT NULL
+) STRICT AS BranchRow;
+
+CREATE TABLE employees (
+  id BLOB NOT NULL PRIMARY KEY MAPPED BY `const RecordIdConverter()`,
+  branch BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  name TEXT NOT NULL,
+  is_owner INTEGER NOT NULL,
+  pin_check TEXT NOT NULL,
+  pin_stopped INTEGER NOT NULL DEFAULT 0
+) STRICT AS EmployeeRow;
+
+-- The trivial record of the walking skeleton: a numbered document with one amount. It is no feature of the catalogue
+-- and leaves with the first real document (milestone M3).
+CREATE TABLE trial_entries (
+  id BLOB NOT NULL PRIMARY KEY MAPPED BY `const RecordIdConverter()`,
+  branch BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  device BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  operation INTEGER NOT NULL,
+  made INTEGER NOT NULL,
+  made_at INTEGER NOT NULL,
+  series TEXT NOT NULL,
+  counter INTEGER NOT NULL CHECK (counter > 0),
+  description TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  currency TEXT NOT NULL,
+  business_date TEXT NOT NULL,
+  issued_by BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  reverses BLOB MAPPED BY `const RecordIdConverter()`
+) STRICT AS TrialEntryRow;
+-- Not unique on purpose: no rule of the database may refuse a row that arrives from another device (decision 0009).
+CREATE INDEX trial_entries_by_number ON trial_entries (series, counter);
+
+CREATE TABLE audit_log (
+  id BLOB NOT NULL PRIMARY KEY MAPPED BY `const RecordIdConverter()`,
+  branch BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  device BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  operation INTEGER NOT NULL,
+  made INTEGER NOT NULL,
+  made_at INTEGER NOT NULL,
+  employee BLOB MAPPED BY `const RecordIdConverter()`,
+  event TEXT NOT NULL,
+  record BLOB MAPPED BY `const RecordIdConverter()`,
+  old_value TEXT,
+  new_value TEXT
+) STRICT AS AuditRow;
+
+-- Queries -----------------------------------------------------------------------------------------------------------
+
+-- Newest first, by the moment an operation counts as made, so a clock that runs ahead does not stay on top.
+listEntries: SELECT
+    e.id, e.series, e.counter, e.description, e.amount, e.currency, e.business_date, e.made_at, e.reverses,
+    p.name AS issuer,
+    EXISTS (SELECT 1 FROM trial_entries x WHERE x.reverses = e.id) AS is_reversed
+  FROM trial_entries e
+    LEFT JOIN receipts r ON r.device = e.device AND r.number = e.operation
+    LEFT JOIN employees p ON p.id = e.issued_by
+  ORDER BY min(e.made, coalesce(r.received, e.made)) DESC, e.device DESC, e.operation DESC;
+
+-- The changes of one field, the one that counts first.
+changesOfField: SELECT c.* FROM field_changes c
+    INNER JOIN operations o ON o.device = c.device AND o.number = c.number
+    LEFT JOIN receipts r ON r.device = c.device AND r.number = c.number
+  WHERE c.target_table = :table AND c.record = :record AND c.field = :field
+  ORDER BY min(o.made, coalesce(r.received, o.made)) DESC, c.device DESC, c.number DESC, c.id DESC;
+
+-- The latest moment anything known here counts as made.
+latestStamp: SELECT max(min(o.made, coalesce(r.received, o.made))) AS latest FROM operations o
+    LEFT JOIN receipts r ON r.device = o.device AND r.number = o.number;

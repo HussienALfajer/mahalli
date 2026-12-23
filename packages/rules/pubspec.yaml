@@ -1,0 +1,10 @@
+name: mahalli_rules
+description: Business rules of Mahalli in plain Dart. Depends on no interface toolkit, database or network.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dev_dependencies:
+  test: ^1.31.0

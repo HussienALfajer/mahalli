@@ -56,7 +56,7 @@ if (existsSync(roadmapFile)) {
 }
 
 // 2. Paths named in the instruction and documentation files exist.
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'research_notes', 'reports', 'research', 'worktrees']);
+const SKIP_DIRS = new Set(['.git', '.dart_tool', 'build', 'ephemeral', 'node_modules', 'research_notes', 'reports', 'research', 'worktrees']);
 const NOT_REQUIRED = new Set(['.claude/settings.local.json', 'CLAUDE.local.md', '.claude/worktrees/']);
 const ROOT_FILES = new Set(['CLAUDE.md', 'README.md', 'GLOSSARY.md', '.gitignore', '.gitattributes']);
 const REPO_PATH = /^(?:docs|scripts|\.claude)\/[A-Za-z0-9._/-]*$/;

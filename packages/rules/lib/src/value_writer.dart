@@ -1,0 +1,88 @@
+import 'business_date.dart';
+import 'money.dart';
+
+enum DigitSet { western, arabicIndic }
+
+/// The words the writer needs. They come from the string file, so that no Arabic is written in code (decision 0012).
+final class ValueWords {
+  const ValueWords({required this.currencySymbols, required this.months});
+
+  /// By currency code.
+  final Map<String, String> currencySymbols;
+
+  /// Twelve names in the Syrian form, January first.
+  final List<String> months;
+}
+
+/// Writes every number, amount and date a person sees. No other code formats one (decision 0012).
+///
+/// Each value is wrapped in direction isolates, so the Arabic text around it cannot reorder it. The isolates draw nothing.
+final class ValueWriter {
+  const ValueWriter(this.words, {this.digits = DigitSet.western});
+
+  final ValueWords words;
+  final DigitSet digits;
+
+  static const _ltr = '\u2066';
+  static const _rtl = '\u2067';
+  static const _end = '\u2069';
+  static const _noBreakSpace = '\u00A0';
+
+  /// `25,510 ل.س`: the number, then the currency on its left. Piastres are hidden when there are none.
+  String amount(Money money, {bool? decimals}) =>
+      '$_rtl${amountDigits(money, decimals: decimals)}$_noBreakSpace${symbolOf(money.currency)}$_end';
+
+  /// The digits alone, for a column whose title carries the currency, or for the amount component.
+  String amountDigits(Money money, {bool? decimals}) {
+    final unit = money.currency.unit;
+    final minor = BigInt.from(money.minor).abs();
+    final whole = _grouped((minor ~/ unit).toString());
+    final showDecimals = (decimals ?? money.hasFraction) && money.currency.decimals > 0;
+    final fraction = showDecimals ? '.${minor.remainder(unit).toString().padLeft(money.currency.decimals, '0')}' : '';
+    return _isolated('${money.isNegative ? '-' : ''}$whole$fraction');
+  }
+
+  String symbolOf(Currency currency) => words.currencySymbols[currency.code] ?? currency.code;
+
+  /// When one amount of a column has a part smaller than one, all of them show their decimals.
+  static bool columnNeedsDecimals(Iterable<Money> column) => column.any((money) => money.hasFraction);
+
+  /// A count: `1,250`.
+  String count(int value) => _isolated('${value < 0 ? '-' : ''}${_grouped(BigInt.from(value).abs().toString())}');
+
+  /// `23/12/2026`
+  String date(BusinessDate date) => _isolated('${_two(date.day)}/${_two(date.month)}/${date.year}');
+
+  /// `23 كانون الأول 2026`
+  String longDate(BusinessDate date) =>
+      '$_rtl${_isolated('${date.day}')} ${words.months[date.month - 1]} ${_isolated('${date.year}')}$_end';
+
+  /// `10:42`, in the shop's time zone.
+  String time(DateTime instant, ShopTimeZone zone) {
+    final local = zone.wallClock(instant);
+    return _isolated('${_two(local.hour)}:${_two(local.minute)}');
+  }
+
+  /// `1:30` for a countdown.
+  String countdown(Duration left) => _isolated('${left.inMinutes}:${_two(left.inSeconds.remainder(60))}');
+
+  /// An IMEI, a phone number, a document number, a model name, a code: copied, scanned or dialled, so its digits are
+  /// Western in both settings.
+  static String identifier(String value) => '$_ltr$value$_end';
+
+  String _isolated(String western) => '$_ltr${digits == DigitSet.western ? western : _toArabicIndic(western)}$_end';
+
+  static String _two(int value) => '$value'.padLeft(2, '0');
+
+  static String _grouped(String digits) => digits.replaceAllMapped(RegExp(r'\B(?=(?:\d{3})+$)'), (_) => ',');
+
+  static String _toArabicIndic(String western) => String.fromCharCodes([
+    for (final unit in western.codeUnits)
+      switch (unit) {
+        >= 0x30 && <= 0x39 => unit - 0x30 + 0x0660,
+        0x2C => 0x066C,
+        0x2E => 0x066B,
+        _ => unit,
+      },
+  ]);
+}
