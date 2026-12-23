@@ -23,6 +23,7 @@ Mahalli is an offline-first management system for small and medium mobile phone 
 - Tests of one package, from its folder: `dart test -j 6` in `packages/*` and `apps/server`, `flutter test` in `apps/client`; lint: `dart analyze .`. `verify.mjs` does not run them yet (step 3 of M0).
 - The journey on Windows, an Android emulator and a real server together: `node scripts/e2e.mjs`. It takes minutes; run it when closing a slice.
 - After a change to `docs/design/tokens.json`: `node scripts/tokens.mjs`.
+- Release builds, from `apps/client`: `flutter build windows --release` and `flutter build apk --release --split-per-abi`. Not with `--no-pub`: after a journey it leaves the test plugin registered and the Android build fails.
 - A new look of a screen: `flutter test --update-goldens` in `apps/client`, then open every changed image under `test/approved/` and judge it. Never run it to make a failing test pass.
 - Server: `dart run mahalli_server:server` in `apps/server` prints its usage.
 

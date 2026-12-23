@@ -2,6 +2,19 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Walking skeleton built (M0, step 2)
+
+- Done: the five packages of the workspace (`rules`, `sync`, `data`, `server`, `client`), `scripts/setup.mjs`, `tokens.mjs`, `source-rules.mjs` and `e2e.mjs`, and Flutter 3.50.4 pinned in `.fvmrc`. No catalogue feature, so no slice ID and no spec.
+- Verified by: 155 tests pass; `node scripts/e2e.mjs`: OK in 140 seconds, both directions; a fresh clone sets itself up with `setup.mjs` and passes the client's tests; `node scripts/verify.mjs`: OK. By hand with both release builds: an entry saved on the phone with its network off appeared on Windows after the network returned. Start of the release build on the emulator: 0.8 to 1.3 seconds, which says nothing about a cheap phone.
+- Found by using the release build, not by the tests that existed: the form saved the amount the screen was last drawn with, so Enter right after the last digits stored a shorter amount; messages about saved entries queued up and named an old one; the first exchange after a start waited 25 seconds for news before it said anything. Each has a test that fails without its correction.
+- Found earlier, corrected the same way: the server's time was carried on by the device's clock instead of its uptime; a clock corrected by hand stayed corrected after the phone had found the time itself, and is now asked about again; the message about a saved entry covered the save button of the next form.
+- Reviewed by a separate critic session, two rounds; nine findings in the second, all corrected. What stays open from them: nobody to name for support.
+- Added outside a decision session: `material_ui`, because Flutter 3.47 deprecated the Material library that 0013 builds on. The owner is asked to confirm it.
+- `flutter_secure_storage` erases every key on Android when one cannot be read. That would lose the shop, so it is switched off (`resetOnError: false`) and the application says that the key is missing.
+- Journeys run on emulators only: `flutter test` uninstalls the application afterwards, and on a real phone a shop's data with it. Clicks sent to a window by a script are cancelled by Windows when the mouse is elsewhere; the clicks that seemed lost were that, not the application.
+- Not verified: a real phone, cheap or not; Android 7; a real Arabic keyboard; the server on Linux; HTTPS; access from Syria; a real power cut.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Correction: UI SDK exists, and it is for the web
 
 - Corrects the entry below, which says that no product named "UI SDK" was found. The owner pointed out that there is one. It is at https://ui-sdk.dev, its code is in `vercel-labs/ui`, and its packages are published by shadcn. The earlier session relied on a search summary and did not look at npm.

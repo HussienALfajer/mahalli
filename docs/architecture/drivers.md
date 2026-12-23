@@ -87,7 +87,7 @@ When two attributes conflict, the higher one wins. Speed of building is not on t
 - Scope rule: the interface is Arabic first and right-to-left, in the trade's vocabulary (F-LIC-001). `GLOSSARY.md` fixes each term.
 - Engineering rule: no user-visible string is written in code; all go through the localisation layer, keyed in English.
 - Engineering rule: layout direction comes from the locale. Mixed-direction values inside Arabic text (an IMEI, a phone number, a price with a currency code, a Latin product name) are wrapped in direction isolates so they do not reorder.
-- Engineering rule: number input accepts both Arabic-Indic and Western digits, and refuses an amount that can be read two ways instead of guessing. Western digits are displayed by default and the set is a shop setting; IMEI, phone, document numbers and model names are always Western (decision 0012).
+- Engineering rule: number input accepts both Arabic-Indic and Western digits, and refuses an amount that can be read two ways instead of guessing. Western digits are displayed by default and the set is a shop setting; IMEI, phone, document numbers and model names are always Western (decision 0012). Saving reads the field at that moment, never the value the screen was last drawn with: Enter follows the last digit, or a scanner's line, faster than the screen is drawn.
 - Engineering rule: one library writes every number, amount and date. The toolkit's own Arabic data mixes two digit sets and uses month names that are not Syrian (decision 0012).
 - Engineering rule: receipts, invoices and labels are covered by tests that compare rendered output, because right-to-left faults do not show in logic tests.
 

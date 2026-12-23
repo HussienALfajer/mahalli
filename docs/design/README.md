@@ -57,6 +57,7 @@ Built from Flutter's Material components through the theme, except those marked 
 | List row and table row | The chosen one has the `selected` fill and a bar at its start |
 | Dialog | Title is the question, buttons are the answers («إلغاء الفاتورة»، «رجوع»), never yes and no |
 | Digit pad (own) | 1 2 3 on top, never mirrored |
+| Short message | Says what has just been done and goes by itself. It replaces the one before it (`showMessage`), and never covers the main button |
 | Sync line (own) | On every main screen: the last sync, or that there is no internet and work goes on (F-OFF-002) |
 
 ## States every screen has
