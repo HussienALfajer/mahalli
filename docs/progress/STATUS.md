@@ -11,13 +11,13 @@ The first file a session reads. It is overwritten at the end of every session th
 
 ## Now
 
-Project setup is finished: the approved scope, constraints, open questions, roadmap, engineering invariants and Claude Code configuration are written. The folder is not a git repository yet.
+Project setup is finished: the approved scope, constraints, open questions, roadmap, engineering invariants and Claude Code configuration are written. The folder is a git repository: the first commit is on `main`, and the current work branch is `chore/technology-decisions`. No remote exists yet, so nothing is pushed.
 
 ## Next
 
-1. Turn the folder into a git repository: `git init -b main` (this machine's default branch name is `master`, so the name must be given), a first commit on `main`, then all further work on branches. Create the remote repository when the owner says where.
-2. Decide the technology stack: one decision session per group of related items in `docs/decisions/README.md`, starting with D-01 (client technology) and D-10 (testing and verification), because the others depend on them.
-3. Build the walking skeleton described under M0 in the roadmap.
+1. Decide the technology stack: one decision session per group of related items in `docs/decisions/README.md`, starting with D-01 (client technology) and D-10 (testing and verification), because the others depend on them.
+2. Build the walking skeleton described under M0 in the roadmap.
+3. Create the remote repository when the owner says where, and push `main` first.
 
 ## Waiting on the owner
 

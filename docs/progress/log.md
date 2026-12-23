@@ -2,6 +2,13 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Git repository
+
+- Done: `git init -b main`, first commit on `main` with all 67 files, then the work branch `chore/technology-decisions`, which carries this entry and the STATUS update.
+- Verified by: `node scripts/verify.mjs`: OK, before the first commit and again on the branch. A pattern search for keys, tokens and private keys over all files before staging: no match. The live probe of the git guard was blocked, so the hook is loaded.
+- Not done: no remote exists, so nothing was pushed and no pull request was opened.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Project setup
 
 - Done: adopted the name «محلّي» (Mahalli). Converted the approved Arabic scope report into 18 English module files with 175 features, each with a stable ID, phase, differentiator flag and evidence grade. Wrote the constraints register (C-01 to C-09), open questions (Q-01 to Q-14), competitor summary, product brief, roadmap with a proposed build order for release 1, architecture drivers and invariants, the list of technology decisions to make (D-01 to D-12), the spec template, the glossary, and the Claude Code configuration (instruction file, rules, skills, reviewer subagent, settings with deny rules, an ask rule and two hooks).
