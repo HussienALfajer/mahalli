@@ -11,6 +11,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { check as checkCatalogue, readCatalogue, ROOT } from './catalogue.mjs';
+import { checkSource } from './source-rules.mjs';
 
 const QUICK = process.argv.includes('--quick');
 const problems = [];
@@ -56,10 +57,10 @@ if (existsSync(roadmapFile)) {
 }
 
 // 2. Paths named in the instruction and documentation files exist.
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'research_notes', 'reports', 'research', 'worktrees']);
+const SKIP_DIRS = new Set(['.git', '.dart_tool', 'build', 'ephemeral', 'node_modules', 'research_notes', 'reports', 'research', 'worktrees']);
 const NOT_REQUIRED = new Set(['.claude/settings.local.json', 'CLAUDE.local.md', '.claude/worktrees/']);
 const ROOT_FILES = new Set(['CLAUDE.md', 'README.md', 'GLOSSARY.md', '.gitignore', '.gitattributes']);
-const REPO_PATH = /^(?:docs|scripts|\.claude)\/[A-Za-z0-9._/-]*$/;
+const REPO_PATH = /^(?:docs|scripts|apps|packages|\.claude)\/[A-Za-z0-9._/-]*$/;
 
 function markdownFiles(dir) {
   const found = [];
@@ -179,6 +180,13 @@ try {
   }
 } catch (error) {
   problems.push(`docs/design/tokens.json cannot be read: ${error.message}`);
+}
+
+// 4c. Rules of the decision records that a search through the source can hold.
+try {
+  problems.push(...checkSource());
+} catch (error) {
+  problems.push(`scripts/source-rules.mjs stopped: ${error.message}`);
 }
 
 // 5. Full check only: the product's build, lint and tests join here when the stack is chosen (milestone M0).

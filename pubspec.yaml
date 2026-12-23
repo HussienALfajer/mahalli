@@ -1,0 +1,25 @@
+name: mahalli_workspace
+description: Workspace root. The product's packages are listed under "workspace".
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/rules
+  - packages/sync
+  - packages/data
+  - apps/server
+  - apps/client
+
+dev_dependencies:
+  lints: ^6.0.0
+
+# Every build of every package takes the encrypting SQLite from third_party/sqlite3mc and never from the network
+# (decision 0006). scripts/setup.mjs puts the stored files where the package looks first; the address below answers
+# nothing on purpose, so a missing file stops the build instead of fetching one.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
+      url_pattern: "http://127.0.0.1:9/run-node-scripts-setup.mjs-first/$RELEASE_TAG/$FILENAME"

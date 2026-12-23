@@ -44,7 +44,7 @@ The same components in two sizes: `touch` for phones and `desk` for Windows. Win
 
 ## Components of part one
 
-Built from Flutter's Material components through the theme, except those marked "own".
+Built from Flutter's Material components through the theme, except those marked "own". Since Flutter 3.47 they come from the Flutter team's own package `material_ui`; `package:flutter/material.dart` is deprecated and not used. The components are in `apps/client/lib/src/design/`, the approved images of the screens in `apps/client/test/approved/`.
 
 | Component | Rules |
 |---|---|
@@ -57,6 +57,7 @@ Built from Flutter's Material components through the theme, except those marked 
 | List row and table row | The chosen one has the `selected` fill and a bar at its start |
 | Dialog | Title is the question, buttons are the answers («إلغاء الفاتورة»، «رجوع»), never yes and no |
 | Digit pad (own) | 1 2 3 on top, never mirrored |
+| Short message | Says what has just been done and goes by itself. It replaces the one before it (`showMessage`), and never covers the main button |
 | Sync line (own) | On every main screen: the last sync, or that there is no internet and work goes on (F-OFF-002) |
 
 ## States every screen has
