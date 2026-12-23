@@ -2,7 +2,7 @@
 
 A management system for small and medium mobile phone shops in Syria: device stock by IMEI, used devices and trade-in, repair, top-up, sales, debts, cash boxes in two currencies, staff control and reports. It works offline, speaks the trade's Arabic, and runs on Android and Windows with a sync server the shop's data does not depend on.
 
-**State:** project definition complete; no product code yet; the technology stack is not chosen. The current position is in [docs/progress/STATUS.md](docs/progress/STATUS.md).
+**State:** project definition complete; no product code yet; the client technology is chosen (Flutter), the rest of the stack is not. The current position is in [docs/progress/STATUS.md](docs/progress/STATUS.md).
 
 ## How this repository is worked on
 

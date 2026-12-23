@@ -55,7 +55,7 @@ Each principle is a rule for every feature. Where one follows from a Syria const
 - A sync server that can be self-hosted, in a Gulf region or in the national data centre.
 - iOS is low priority.
 
-The technology for these is not chosen yet. The decisions to make are listed in `docs/decisions/README.md`.
+Both clients are built from one Flutter codebase (decision 0003). A shop uses them in local or in connected mode (decision 0005). The rest of the technology is not chosen yet; the decisions to make are listed in `docs/decisions/README.md`.
 
 ## Releases
 

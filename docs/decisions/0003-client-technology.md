@@ -1,9 +1,9 @@
 # 0003 One Flutter codebase for Android and Windows
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-23
 - Decides: D-01
-- Accepted by:
+- Accepted by: the owner, on 2026-12-23
 
 ## Context
 
@@ -19,6 +19,7 @@ What shops run is an assumption (Q-10). The only figures found are web-traffic s
 - **B. Kotlin with Compose Multiplatform, one codebase.** Android's own language and toolkit; on Windows it runs on a bundled Java runtime.
 - **C. Two native clients: Kotlin on Android, C# on Windows.** The best fit to each system and the most mature Windows desktop toolkit. Every screen and every business rule is written, tested and kept identical twice.
 - **D. Web interface in a shell (Tauri).** The largest supply of interface libraries, and Claude's strongest tooling is for browsers. On a cheap or old phone the interface runs in whatever system web component the phone has, so behaviour varies by phone. The [test documentation](https://v2.tauri.app/develop/tests/webdriver/) covers desktop only.
+- **E. A web application opened in the browser.** Nothing to install, and an update reaches everyone at once. But the only copy of a local shop's data would live inside the browser: it is ["best-effort" by default and can be evicted under storage pressure](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria), and the user can delete it from the browser's settings. Direct access to printers and scanners goes through [WebUSB](https://developer.mozilla.org/en-US/docs/Web/API/WebUSB_API) and [Web Bluetooth](https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API), both marked experimental and missing from some widely used browsers. It is unfit as the main client of an offline system that holds money. It fits a later, read-only view for the owner.
 
 React Native was left out early: its Windows version is [a separate project](https://microsoft.github.io/react-native-windows/docs/getting-started) (0.85) with its own tooling and release schedule.
 
@@ -27,22 +28,28 @@ React Native was left out early: its Windows version is [a separate project](htt
 | Written once | yes | yes | no | yes |
 | Oldest Android supported | [7.0 (API 24)](https://docs.flutter.dev/reference/supported-platforms) | [5.0 (API 21)](https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html) | our choice | [7.0 (API 24)](https://v2.tauri.app/distribute/google-play/) |
 | Oldest Windows supported | [10, 64-bit](https://docs.flutter.dev/reference/supported-platforms) | [10, 64-bit](https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html) | 7 is possible with an old toolkit | needs [WebView2](https://v2.tauri.app/start/prerequisites/) |
-| Arabic | correct in the trial | [open caret faults with mixed direction and Arabic digits](https://kotlinlang.org/docs/multiplatform/compose-rtl.html) | native on each | native in the web component |
-| Whole-journey test on both platforms from one file | yes, seen in the trial | by running the suite on each target; the shared test API is [marked experimental](https://kotlinlang.org/docs/multiplatform/compose-test.html) | no, two suites | desktop only |
+| Arabic | displayed correctly in the trial; typing on a real keyboard not tried | displayed correctly in the trial; [open caret faults with mixed direction and Arabic digits](https://kotlinlang.org/docs/multiplatform/compose-rtl.html) | native on each | native in the web component |
+| Whole-journey test on both platforms from one file | yes, seen in the trial | desktop test seen in the trial; both platforms by running the suite on each target; the shared test API is [marked experimental](https://kotlinlang.org/docs/multiplatform/compose-test.html) | no, two suites | desktop only |
 | Installed on this machine already | yes | Java, Gradle and Android tools yes | Android yes, a current .NET no | Rust yes |
 
 ### Trial in throwaway code
 
 The same screen (title, IMEI field with the Luhn check, error text, save button, list with a Latin model name, an IMEI and an SYP price inside Arabic text) was written in A and in B outside this repository. No code from it is kept.
 
-**A. Flutter 3.41.2 (the version installed here), seen working:**
+Both were seen working, and both displayed the Arabic, the IMEI, the model name and the price in the right order.
 
-- One end-to-end test file passed unchanged on the Windows application (35 s with the build) and on an Android emulator (38 s with the build).
-- Two image tests, at 360 x 640 and 1024 x 640, passed with no window open. The phone image was opened: Arabic shaping, mirroring, and the order of the IMEI, the model name and the price are correct. The image drew an empty box in place of an icon until its font is loaded in the test.
-- Release size: 13.0 MB (32-bit ARM) and 15.4 MB (64-bit ARM) per APK; 28 MB for the Windows folder before an installer.
-- Opening the release build on the emulator: 1.1 to 1.2 s, and 1.7 s the first time, with 75 MB of memory. On Windows the window appeared in under 0.5 s with 112 MB. This machine is fast, so these figures compare options; they do not predict a cheap phone.
+| Release build of one screen | A. Flutter 3.41.2 (installed here) | B. Compose Multiplatform 1.13.0 | Better |
+|---|---|---|---|
+| Android: opening, six alternating runs on one emulator | 1.1 to 1.8 s | 0.4 to 0.55 s | B |
+| Android: memory | 67 MB | 20 MB | B |
+| Android: APK | 13 MB (32-bit), 15 MB (64-bit) | 1.2 MB | B |
+| Windows: until a window exists, four runs | 0.2 to 0.5 s | 1.8 to 3.4 s, and 8.4 s the first time | A |
+| Windows: memory | 112 MB | 230 MB | A |
+| Windows: application folder | 28 MB | 115 MB | A |
 
-**B. Compose Multiplatform 1.13.0, not finished:** the first attempt failed because the Android plugin needs a newer Gradle than the one installed, which is a version mismatch in the trial and not a fault of Compose. The second was still downloading its compiler and libraries over a link of about 200 KB/s when this was written. B was therefore judged on its documentation, not on a run.
+- Flutter: two image tests passed with no window open, and one end-to-end test file passed unchanged on the Windows application and on the Android emulator (35 s and 38 s with the build). An icon was drawn as an empty box until its font is loaded in the test.
+- Compose: one interface test passed on the desktop target. The same test was not run on Android. The first attempt failed on a version mismatch in the trial, not a fault of Compose; the build then took about 28 minutes, nearly all of it downloading over a link of about 200 KB/s. Flutter's parts were mostly on the machine already, so build times are not comparable.
+- The computer is fast and the emulator has no real graphics chip, which weighs on Flutter because it draws everything itself. These figures compare the options; they do not predict a cheap phone. "A window exists" is not "the first screen is drawn".
 
 ### Available from Syria
 
@@ -50,7 +57,9 @@ All options need the Android tools from `dl.google.com`. The only tracker found,
 
 ## Decision
 
-We will build both clients from one Flutter codebase. It is written once, it was seen working and testable on both platforms on this machine, and it rests on the package registry with the best reported access from Syria. B is the close second: it is written once too, and loses on its open Arabic caret faults, an experimental shared test API and a heavier Java runtime on Windows.
+We will build both clients from one Flutter codebase, and measure it on a real low-end phone before the first milestone of features is built on it.
+
+Flutter is the best fit for this project, not the best at everything. Compose is clearly lighter on Android. Flutter wins on what costs more here: one end-to-end test file was seen running on both platforms, which is how an owner who does not read the code knows that it works; it is lighter on the older Windows computers shops have; Compose documents open caret faults with Arabic digits, in a product where people type numbers all day (Flutter was not tried with a real Arabic keyboard, so the gate covers it); and its package registry has the best reported access from Syria.
 
 - **Minimum Android: 7.0 (API 24)**, with a build for older 32-bit processors as well as 64-bit.
 - **Minimum Windows: 10, 64-bit.** Windows 7 and 8, and 32-bit Windows, are not supported.
@@ -59,6 +68,7 @@ We will build both clients from one Flutter codebase. It is written once, it was
 ## Consequences
 
 - One rule, one screen and one test serve both clients, and a fix reaches both at once.
+- The Android client starts slower and uses more memory than a Compose one would. If a cheap phone cannot carry it, this decision is reopened early (see "Confirmation").
 - Flutter draws its own controls: Windows conventions (keyboard shortcuts, dense tables, focus order, right-click) do not come free and must be designed and tested. The cashier screen is where this will cost most.
 - Packages for Windows hardware are fewer and less proven than for Android. Thermal printing and USB scanning on Windows are the largest unknown; D-09 must try them on real devices before the design depends on them.
 - Low-level Android or Windows features need small pieces of Kotlin or C++.
@@ -69,6 +79,7 @@ We will build both clients from one Flutter codebase. It is written once, it was
 
 ## Confirmation
 
+- **Gate before M1:** the release build of the walking skeleton opens in three seconds or less on a real low-end phone with 2 to 3 GB of memory, typing Arabic and numbers in one field behaves correctly there, and a list of 1,000 rows scrolls smoothly. The owner provides the phone.
 - The walking skeleton of M0 builds, runs and passes the same journey on Windows and on the Android emulator from this codebase.
 - A check in `scripts/verify.mjs` fails when the business-rule package imports the interface toolkit, and when the installed Flutter version differs from the pinned one. Added in step 3 of M0 (Harness).
 - The minimum versions are written once in the build files and checked by the same script.
@@ -77,4 +88,4 @@ We will build both clients from one Flutter codebase. It is written once, it was
 
 - D-09 finds that a common thermal printer cannot be driven from Flutter on Windows, even with a small native piece.
 - Shop visits (Q-10) show that more than a few shops depend on Windows 7, 32-bit Windows or an Android older than 7.0.
-- The real application takes longer than about three seconds to open, or scrolls badly, on the reference low-end phone.
+- The gate before M1 fails, or the real application later falls below it on the reference low-end phone. Compose Multiplatform is the first alternative to try.

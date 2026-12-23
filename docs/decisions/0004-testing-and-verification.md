@@ -1,15 +1,15 @@
 # 0004 Four test layers, run by one command and seen by the agent
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-23
 - Decides: D-10
-- Accepted by:
+- Accepted by: the owner, on 2026-12-23
 
 ## Context
 
 One owner builds the product through Claude Code, so nobody reads every line. What protects money, stock and debts is a check that fails when they are wrong. `docs/architecture/drivers.md` asks for a failing test per invariant and for rendered-output tests of receipts, because right-to-left faults do not show in logic tests. `docs/specs/README.md` accepts a feature only with evidence per acceptance check, on both clients.
 
-The practices report (`docs/research/claude-code-practices-report.ar.md`) found no published case of a large phone or Windows desktop application built this way, and names "how will Claude test each platform as a user would" as the criterion that decides the technology. This record therefore depends on 0003 (client technology) and uses the tools that come with it. If 0003 is rejected, this record is rewritten with the tools of the technology that replaces it; the four layers stay.
+The practices report (`docs/research/claude-code-practices-report.ar.md`) found no published case of a large phone or Windows desktop application built this way, and names "how will Claude test each platform as a user would" as the criterion that decides the technology. This record therefore depends on 0003 (client technology) and uses the tools that come with it. If 0003 is superseded, the tools change and the four layers stay.
 
 ## Options considered
 

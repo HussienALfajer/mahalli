@@ -9,7 +9,7 @@ Mahalli is an offline-first management system for small and medium mobile phone 
 
 ## Current state
 
-- No product code exists yet. The technology stack is not chosen: do not scaffold code, pick a framework or add a dependency outside a decision session. The decisions to make are listed in `docs/decisions/README.md`.
+- No product code exists yet. Decided: one Flutter codebase for both clients (0003), four test layers (0004), one application with a local and a connected mode and per-shop feature switches (0005). The rest of the stack is not chosen: do not scaffold code, pick a framework or add a dependency outside a decision session. The decisions to make are listed in `docs/decisions/README.md`.
 - The current position and next step are in `docs/progress/STATUS.md`.
 
 ## Commands

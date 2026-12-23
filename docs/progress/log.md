@@ -2,6 +2,17 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Decisions 0003, 0004 and 0005 accepted
+
+- Decisions by the owner: 0003 (Flutter), 0004 (four test layers) and 0005 (one application, local and connected mode, features switched per shop).
+- Done: finished the Compose trial that the entry below calls unfinished and measured both applications the same way. Compose is lighter on Android, Flutter on Windows; the table is in 0003. The recommendation stood, with a new gate: a real low-end phone before M1.
+- The owner asked whether a browser would be better: added to 0003 as option E and rejected as the main client, because of where the data would live and how printers are reached.
+- Tried and rejected: turning a local shop into a connected one just to update it or add a feature (0005, option D).
+- Added: D-14 (updates), D-15 (feature switches in detail), a proposed timing for every decision, and Q-15 with four new feature rows for the owner to approve. No feature row was changed.
+- Not verified: anything from inside Syria, a real phone, a real printer or scanner, Flutter 3.50, typing with a real Arabic keyboard, the Compose test on Android, Android tests on GitHub's runners.
+- Verified by: `node scripts/verify.mjs`: OK.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Decision session D-01 and D-10
 
 - Done: wrote records 0003 (one Flutter codebase, D-01) and 0004 (four test layers, D-10), both `proposed`; the owner has not accepted them. Branch `chore/d-01-d-10-client-and-testing`.
