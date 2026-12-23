@@ -2,6 +2,17 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Decisions 0006, 0007 and 0008 accepted
+
+- Decisions by the owner: whole-file encryption with a recovery password; cash rounded to the nearest 10 SYP by default; document numbers in the form A-000457. For the rest the owner asked the session to adopt what fits mobile phone shops best, and the three recommendations were recorded as accepted on that basis.
+- Done: records 0006 (D-02), 0007 (D-05) and 0008 (D-06); the engineering rules they refine in `docs/architecture/drivers.md`; requirements passed on to D-03 and D-12.
+- Tried in throwaway code outside the repository, results in the records: the encrypted database inside the Windows application and the Android emulator, 12 kills during saves, a migration of a filled insert-only table, money rules on random amounts, and the order of invoice numbers inside Arabic text.
+- Found: `INSERT OR REPLACE` rewrites an insert-only table without an error unless recursive triggers are on; a number such as `1-000457` appears reversed after an Arabic word; the build downloads the database library from a GitHub address reported as unreachable from Syria, and a stored copy works instead.
+- Tried and rejected: unit costs in cents (a lot of 1,000 cheap pieces doubled in value), and version 4 identifiers (four times slower to store).
+- Not verified: a real power cut (only killing the program), a cheap phone, anything from inside Syria, building Android from the stored copy (tried on Windows only), and any Syrian rule on numbering.
+- Verified by: `node scripts/verify.mjs`: OK.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 New scope approved, build order improved
 
 - Decisions by the owner: approved the four feature rows of Q-15 (now F-LIC-009 to F-LIC-012, all phase 1), and the timing of the remaining decisions; allowed the session to change any decision it judged unfit.
