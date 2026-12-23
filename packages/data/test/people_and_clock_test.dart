@@ -163,6 +163,23 @@ void main() {
       await device.shop.entries.issue(by: device.person, description: 'شاحن', amount: const Money(1, Currency.syp));
     });
 
+    test('that is changed while the server is away does not move the server\'s time', () async {
+      var time = DateTime.utc(2026, 12, 23, 8);
+      final (_, [_, device]) = await shopOn(2, now: () => time);
+      Future<void> issue() => device.shop.entries.issue(by: device.person, description: 'شاحن', amount: const Money(1, Currency.syp));
+      await issue();
+      device.weather.isDown = true;
+      for (final change in const [Duration(days: -30), Duration(days: 30)]) {
+        device.now = () => time.add(change);
+        time = time.add(const Duration(hours: 1));
+        expect(device.shop.clock.serverTime, time);
+        await expectLater(issue(), throwsA(isA<WrongClock>()));
+      }
+      await device.shop.setRightTime(by: device.person, right: device.shop.clock.serverTime!);
+      expect(device.shop.clock.now(), time);
+      await issue();
+    });
+
     test('of a device in another time zone still gives the shop\'s date', () async {
       // 22:30 in UTC is already the next day in Damascus.
       for (final now in [DateTime.utc(2026, 12, 23, 22, 30), DateTime.utc(2026, 12, 23, 22, 30).toLocal()]) {

@@ -46,6 +46,10 @@ final class ShopTimeZone {
   /// The instant as the shop's clock shows it. Only its fields are meaningful.
   DateTime wallClock(DateTime instant) => instant.toUtc().add(offset);
 
+  /// The instant at which the shop's clock shows this day and time.
+  DateTime instantAt(BusinessDate date, int hour, int minute) =>
+      DateTime.utc(date.year, date.month, date.day, hour, minute).subtract(offset);
+
   BusinessDate dateOf(DateTime instant) {
     final local = wallClock(instant);
     return BusinessDate(local.year, local.month, local.day);

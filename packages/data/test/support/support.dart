@@ -18,6 +18,11 @@ Directory temporaryFolder(String name) {
   return Directory.systemTemp.createTempSync('mahalli-$name-');
 }
 
+final _running = Stopwatch()..start();
+
+/// Stands in for the time a device has been on, in tests that use the real time.
+Duration testUptime() => _running.elapsed;
+
 /// The real algorithm with small numbers, so that the tests do not spend their time on it.
 const quickPinCheck = PinCheck(memory: 64, passes: 1);
 
@@ -152,6 +157,8 @@ final class TestDevice {
     folder: folder,
     secrets: secrets,
     deviceNow: () => now(),
+    // The server's clock is the true time of a test; a device's own may be wrong.
+    uptime: () => server.now().difference(DateTime.utc(2020)),
     pinCheck: quickPinCheck,
     linkTo: (_) => server.link(weather),
     inBackground: false,

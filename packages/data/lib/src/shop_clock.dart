@@ -18,9 +18,12 @@ final class WrongClock implements Exception {
 
 /// The shop's time on this device: the device's clock plus the correction a person made.
 final class ShopClock {
-  ShopClock({required this.deviceNow, this.correction = Duration.zero, this.lastRecorded});
+  ShopClock({required this.deviceNow, required this.uptime, this.correction = Duration.zero, this.lastRecorded});
 
   final DateTime Function() deviceNow;
+
+  /// How long the device has been on. Nobody can set it, so it carries the server's time on after the last contact.
+  final Duration Function() uptime;
 
   /// Set by a person when the clock was wrong. Never set silently.
   Duration correction;
@@ -28,17 +31,17 @@ final class ShopClock {
   /// The latest time this device has recorded since somebody last set its clock right.
   DateTime? lastRecorded;
 
-  /// How far the server's clock is ahead of the device's own, as last seen while connected.
-  Duration? serverAhead;
+  /// The server's time as last seen, and the uptime at that moment.
+  ({DateTime time, Duration at})? _server;
 
   static const tolerance = Duration(minutes: 5);
 
   DateTime now() => deviceNow().toUtc().add(correction);
 
-  /// The time the server would show now, when it is known.
-  DateTime? get serverTime => switch (serverAhead) {
+  /// The time the server would show now, when it is known. A device clock that was changed since does not move it.
+  DateTime? get serverTime => switch (_server) {
     null => null,
-    final Duration ahead => deviceNow().toUtc().add(ahead),
+    (:final time, :final at) => time.add(uptime() - at),
   };
 
   ClockProblem? get problem {
@@ -59,5 +62,5 @@ final class ShopClock {
     if (last == null || madeAt.isAfter(last)) lastRecorded = madeAt;
   }
 
-  void noteServerTime(DateTime server) => serverAhead = server.toUtc().difference(deviceNow().toUtc());
+  void noteServerTime(DateTime server) => _server = (time: server.toUtc(), at: uptime());
 }

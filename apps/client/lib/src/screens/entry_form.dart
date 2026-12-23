@@ -1,0 +1,166 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:mahalli_data/mahalli_data.dart';
+import 'package:mahalli_rules/mahalli_rules.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../app/scope.dart';
+import '../design/controls.dart';
+import '../design/look.dart';
+import '../design/page.dart';
+import '../design/states.dart';
+import '../design/writing.dart';
+import '../l10n/generated/strings.dart';
+import 'attention.dart';
+import 'form_support.dart';
+
+/// A new trial entry. What is typed is kept as a draft of this person until it is saved.
+final class EntryForm extends StatefulWidget {
+  const EntryForm({super.key});
+
+  @override
+  State<EntryForm> createState() => _EntryFormState();
+}
+
+final class _EntryFormState extends State<EntryForm> with Working {
+  late final _shop = ShopScope.of(context).shop;
+  late final Employee _person = ShopScope.of(context).person;
+  final _description = TextEditingController();
+  final _amount = TextEditingController();
+
+  var _tried = false;
+  ClockProblem? _clockProblem;
+
+  Timer? _draftTimer;
+
+  /// Whether something typed is not yet in the draft.
+  var _isDirty = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_readDraft());
+  }
+
+  @override
+  void dispose() {
+    _draftTimer?.cancel();
+    // The screen also closes when the person is signed out after a while; what was typed stays theirs.
+    unawaited(_keepDraft());
+    _description.dispose();
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _readDraft() async {
+    final draft = await _shop.entries.draft(_person);
+    if (draft == null || !mounted || _isDirty) return;
+    if (jsonDecode(draft) case {'description': final String description, 'amount': final String amount}) {
+      setState(() {
+        _description.text = description;
+        _amount.text = amount;
+      });
+    }
+  }
+
+  void _onChanged(String _) {
+    _isDirty = true;
+    _draftTimer?.cancel();
+    _draftTimer = Timer(const Duration(milliseconds: 500), () => unawaited(_keepDraft()));
+    setState(() {});
+  }
+
+  Future<void> _keepDraft() async {
+    if (!_isDirty) return;
+    _isDirty = false;
+    final isEmpty = _description.text.isEmpty && _amount.text.isEmpty;
+    final content = isEmpty ? null : jsonEncode({'description': _description.text, 'amount': _amount.text});
+    try {
+      await _shop.entries.saveDraft(_person, content);
+    } on Object {
+      // Only the draft is at stake. Saving the entry itself reports what is wrong with the storage.
+      _isDirty = true;
+    }
+  }
+
+  Future<void> _save(Money? amount) async {
+    setState(() {
+      _tried = true;
+      _clockProblem = null;
+    });
+    final description = _description.text.trim();
+    if (amount == null || description.isEmpty) return;
+    final strings = Strings.of(context);
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final device = thisDevice(strings, isDesk: Look.of(context).isDesk);
+    _draftTimer?.cancel();
+    await work(() async {
+      try {
+        final number = await _shop.entries.issue(by: _person, description: description, amount: amount);
+        _isDirty = false;
+        navigator.pop();
+        messenger.showSnackBar(SnackBar(content: Text(strings.entrySaved(ValueWriter.identifier('$number')))));
+      } on WrongClock catch (wrong) {
+        _clockProblem = wrong.problem;
+      }
+    }, explain: (_) => strings.notSaved(device));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final writer = Writing.of(context);
+    const currency = Currency.syp;
+    final (amount, amountError) = switch (readAmount(_amount.text, currency)) {
+      AmountRead(:final money) => (money, null),
+      AmountRefused(:final problem) => (null, _explain(problem, strings, writer)),
+    };
+    return AppPage(
+      title: strings.newEntry,
+      main: AppButton(strings.saveEntry, busy: working, busyLabel: strings.saving, onPressed: () => _save(amount)),
+      children: [
+        if (failure case final String failure) NoticeBand(title: strings.entryNotSavedTitle, body: failure),
+        if (_clockProblem case final ClockProblem problem) ClockBand(problem: problem, onSet: () => _save(amount)),
+        AppField(
+          key: const ValueKey('entryDescription'),
+          label: strings.entryDescription,
+          help: strings.entryDescriptionHelp,
+          error: _tried && _description.text.trim().isEmpty ? strings.entryDescriptionMissing : null,
+          controller: _description,
+          onChanged: _onChanged,
+          autofocus: true,
+        ),
+        AppField(
+          key: const ValueKey('entryAmount'),
+          label: strings.entryAmount(writer.symbolOf(currency)),
+          help: strings.entryAmountHelp(_typed(writer, _example)),
+          error: _tried ? amountError : null,
+          controller: _amount,
+          onChanged: _onChanged,
+          onSubmitted: (_) => _save(amount),
+          keyboard: const TextInputType.numberWithOptions(decimal: true),
+          isIdentifier: true,
+          action: TextInputAction.done,
+        ),
+      ],
+    );
+  }
+
+  static const _example = Money(2551000, Currency.syp);
+
+  /// An amount as a person types it. Without a thousands mark it can be read in one way only.
+  static String _typed(ValueWriter writer, Money money) => writer.amountDigits(money, grouped: false);
+
+  static String _explain(AmountProblem problem, Strings strings, ValueWriter writer) {
+    final plain = _typed(writer, const Money(150000, Currency.syp));
+    return switch (problem) {
+      AmountProblem.empty => strings.amountMissing,
+      AmountProblem.notANumber => strings.amountNotANumber(plain),
+      AmountProblem.ambiguous => strings.amountAmbiguous(plain),
+      AmountProblem.tooManyDecimals => strings.amountTooManyDecimals(_typed(writer, const Money(150050, Currency.syp))),
+      AmountProblem.tooLarge => strings.amountTooLarge,
+    };
+  }
+}

@@ -19,7 +19,7 @@ Future<void> main(List<String> arguments) async {
   final [command, path] = arguments;
   final secrets = MemorySecrets();
   secrets.values.addAll((jsonDecode(File('$path/secrets.json').readAsStringSync()) as Map).cast<String, String>());
-  final opening = await DeviceStore(folder: Directory(path), secrets: secrets).open();
+  final opening = await DeviceStore(folder: Directory(path), secrets: secrets, uptime: testUptime).open();
   final shop = (opening as ShopReady).shop;
   final person = (await shop.people.watch().first).firstWhere((employee) => employee.isOwner);
 

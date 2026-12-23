@@ -3,7 +3,7 @@ library;
 
 export 'src/people.dart';
 export 'src/pin_check.dart';
-export 'src/server_link.dart' hide NotADevice;
+export 'src/server_link.dart';
 export 'src/shop.dart';
 export 'src/shop_clock.dart';
 export 'src/shop_sync.dart';

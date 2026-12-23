@@ -9,7 +9,8 @@ Mahalli is an offline-first management system for small and medium mobile phone 
 
 ## Current state
 
-- No product code exists yet. Decided: one Flutter codebase for both clients (0003), four test layers (0004), one application with a local and a connected mode and per-shop feature switches (0005), an encrypted SQLite database through Drift (0006), whole numbers for money (0007), device-made identifiers and one numbering series per device (0008), sync by exchanging a log of operations (0009), a Dart server with one encrypted SQLite file per shop (0010), sign-in by PIN and devices that join by code (0011), Arabic strings, font and digits (0012), the first part of the design system (0013). The rest of the stack is not chosen: do not scaffold code, pick a framework or add a dependency outside a decision session. The decisions to make are listed in `docs/decisions/README.md`.
+- The walking skeleton exists: the thinnest path through every layer, with one trial record and no catalogue feature. Decided: one Flutter codebase for both clients (0003), four test layers (0004), one application with a local and a connected mode and per-shop feature switches (0005), an encrypted SQLite database through Drift (0006), whole numbers for money (0007), device-made identifiers and one numbering series per device (0008), sync by exchanging a log of operations (0009), a Dart server with one encrypted SQLite file per shop (0010), sign-in by PIN and devices that join by code (0011), Arabic strings, font and digits (0012), the first part of the design system (0013). The rest of the stack is not chosen: do not pick a framework or add a dependency outside a decision session. The decisions to make are listed in `docs/decisions/README.md`.
+- The code: `packages/rules` (money, dates, reading and writing values; no toolkit, no files), `packages/sync` (operations, clocks, the encrypted file, the exchange format), `packages/data` (a device's database, sign-in, sync), `apps/server`, `apps/client` (`lib/src/design/` holds the components, `lib/src/screens/` the screens, `lib/src/l10n/app_ar.arb` every Arabic string).
 - The current position and next step are in `docs/progress/STATUS.md`.
 
 ## Commands
@@ -18,9 +19,14 @@ Mahalli is an offline-first management system for small and medium mobile phone 
 - Feature counts by module, phase and status: `node scripts/catalogue.mjs stats`
 - Features of one module: `node scripts/catalogue.mjs list REP` (any module code)
 - Self-test of the git guard hook: `node .claude/hooks/guard-git.mjs --self-test`. In a live session a command that contains `mahalli-hook-selftest` must be blocked.
-- Build, test, lint and run commands do not exist yet. When the stack is chosen they are added here and inside `scripts/verify.mjs`, so that one command stays the whole check.
+- After cloning, and after `flutter clean`: `node scripts/setup.mjs`. It places the stored SQLite libraries and fetches the packages.
+- Tests of one package, from its folder: `dart test -j 6` in `packages/*` and `apps/server`, `flutter test` in `apps/client`; lint: `dart analyze .`. `verify.mjs` does not run them yet (step 3 of M0).
+- The journey on Windows, an Android emulator and a real server together: `node scripts/e2e.mjs`. It takes minutes; run it when closing a slice.
+- After a change to `docs/design/tokens.json`: `node scripts/tokens.mjs`.
+- A new look of a screen: `flutter test --update-goldens` in `apps/client`, then open every changed image under `test/approved/` and judge it. Never run it to make a failing test pass.
+- Server: `dart run mahalli_server:server` in `apps/server` prints its usage.
 
-The scripts need Node.js 20 or later and nothing else.
+Use the Flutter pinned in `.fvmrc`, which is not the one on this machine's PATH: `~/fvm/versions/<version>/bin`. The scripts find it by themselves. They need Node.js 20 or later.
 
 ## Language
 

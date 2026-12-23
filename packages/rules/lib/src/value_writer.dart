@@ -32,11 +32,13 @@ final class ValueWriter {
   String amount(Money money, {bool? decimals}) =>
       '$_rtl${amountDigits(money, decimals: decimals)}$_noBreakSpace${symbolOf(money.currency)}$_end';
 
-  /// The digits alone, for a column whose title carries the currency, or for the amount component.
-  String amountDigits(Money money, {bool? decimals}) {
+  /// The digits alone, for a column whose title carries the currency, or for the amount component. Not [grouped] is the
+  /// way a person types them.
+  String amountDigits(Money money, {bool? decimals, bool grouped = true}) {
     final unit = money.currency.unit;
     final minor = BigInt.from(money.minor).abs();
-    final whole = _grouped((minor ~/ unit).toString());
+    final digits = (minor ~/ unit).toString();
+    final whole = grouped ? _grouped(digits) : digits;
     final showDecimals = (decimals ?? money.hasFraction) && money.currency.decimals > 0;
     final fraction = showDecimals ? '.${minor.remainder(unit).toString().padLeft(money.currency.decimals, '0')}' : '';
     return _isolated('${money.isNegative ? '-' : ''}$whole$fraction');

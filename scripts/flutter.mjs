@@ -32,6 +32,12 @@ export function flutterRoot() {
   );
 }
 
+/** The command line of `flutter`, for a script that goes on while it runs. */
+export const flutterProgram = () => join(flutterRoot(), 'bin', exe('flutter'));
+
+/** The Dart program itself, not the batch file around it. */
+export const dartProgram = () => join(flutterRoot(), 'bin/cache/dart-sdk/bin', process.platform === 'win32' ? 'dart.exe' : 'dart');
+
 /** Runs `flutter` or `dart` of the pinned version. Batch files need a shell on Windows, so arguments are quoted here. */
 export function runTool(tool, args, options = {}) {
   const program = join(flutterRoot(), 'bin', exe(tool));

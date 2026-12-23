@@ -7,7 +7,7 @@ How it works:
 - The English term is the link between documents, code identifiers and translation keys. Use the same word everywhere; do not introduce a synonym.
 - The Arabic column is the wording of the approved scope report (a few terms are in the form the module files use, for example the singular «سند صرف»), in the trade's own vocabulary. Interface strings start from it. A spec quotes the final string exactly, and a string that differs from this column is a change to this file in the same commit.
 - A new entity, status value or document type gets a row here in the same commit that introduces it.
-- Code identifiers are added to each row when the entity is first built; none exist yet.
+- Code identifiers are added to each row when the entity is first built, as "In code". A term without one is not built yet.
 - Arabic is written in Arabic script, never transliterated. In documents, terms that are not in this file are described in English and the Arabic is decided with the owner in the slice spec.
 
 Contents: Product and people · Devices and stock · Used devices · Repair · Software services and parts · Top-up · Sales and documents · Money and cash boxes · Debts and installments · Staff and control · Sync and data · Words to keep apart
@@ -17,8 +17,8 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 | English term | Arabic | Meaning |
 |---|---|---|
 | Mahalli | محلّي | The product. The name is one configuration value (Q-11). |
-| Shop | محل | The business that uses the system; also a warranty type (the shop's own warranty, as opposed to the agent's). |
-| Owner | المالك | The person who owns the shop and holds every permission. |
+| Shop | محل | The business that uses the system; also a warranty type (the shop's own warranty, as opposed to the agent's). In code: `Shop`. |
+| Owner | المالك | The person who owns the shop and holds every permission. In code: `Employee.isOwner`, `PinOwner.owner`. |
 | Agent | وكيل | Three uses, always qualified: brand agent (agent warranty), reseller agent (sells activation codes), agent line (خط وكيل, an operator SIM for selling balance). |
 | Trader | تاجر | A customer type that buys at the trader price. |
 | Supplier | المورد | Whoever the shop buys stock from. |
@@ -123,7 +123,7 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 | Receipt voucher | سند قبض | Money received from a customer. |
 | Payment voucher | سند صرف | Money paid to a supplier or as an expense. |
 | Credit note | إشعار دائن | The document that reverses an invoice or records a supplier's credit. |
-| Reversal entry | قيد عكسي | The ledger entry that cancels another; the only way to "delete". |
+| Reversal entry | قيد عكسي | The ledger entry that cancels another; the only way to "delete". In code: the `reverses` column. |
 | Deleted, modified, refunded report | محذوف، معدَّل، مسترجَع | The daily report of cancelled, changed and returned transactions. |
 | Credit sale | آجل | A sale paid later; the amount goes on the customer's account. |
 | Transfer | تحويل | Payment method. The report lists it next to e-wallets and remittance without defining it. |
@@ -135,7 +135,7 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 
 | English term | Arabic | Meaning |
 |---|---|---|
-| SYP | ليرة | The Syrian pound. The new pound equals 100 old pounds (C-01). |
+| SYP | ليرة | The Syrian pound. The new pound equals 100 old pounds (C-01). In code: `Currency.syp`. |
 | SYP only mode | ليرة فقط | The default display policy: customers see SYP only (C-03). |
 | Show the equivalent in old pounds | أظهر المعادل بالقديمة | The switch for the transition period. The report also writes it «أظهر المعادل بالليرة القديمة»; the slice spec settles the final string. |
 | Exchange rate | سعر الصرف | The rate from the owner's dated table; official or market (F-CSH-002). |
@@ -163,8 +163,9 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 
 | English term | Arabic | Meaning |
 |---|---|---|
-| PIN | رمز الدخول | The number an employee signs in with (F-EMP-003). Never only «رمز». |
-| Audit log | سجل العمليات | The append-only record of sensitive actions (F-EMP-004). |
+| Employee | موظف | Somebody who signs in, the owner included; the interface calls the owner «المالك». In code: `Employee`. |
+| PIN | رمز الدخول | The number an employee signs in with (F-EMP-003). Never only «رمز». In code: `pin`. |
+| Audit log | سجل العمليات | The append-only record of sensitive actions (F-EMP-004). In code: the table `audit_log`. |
 | Price override | تجاوزات السعر | Selling at a price other than the listed one. |
 | Today's exceptions | استثناءات اليوم | The owner's daily summary of unusual actions. |
 | Return rate | نسبة الرجوع | Share of repairs that come back, per technician or parts supplier. |
@@ -173,8 +174,11 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 
 | English term | Arabic | Meaning |
 |---|---|---|
-| Work device | جهاز عمل، والجمع أجهزة العمل | A phone or computer that runs Mahalli for the shop. Never only «جهاز», which means a phone the shop sells or repairs (decision 0011). |
-| Last sync | آخر مزامنة | The indicator that is always visible (F-OFF-002). |
+| Work device | جهاز عمل، والجمع أجهزة العمل | A phone or computer that runs Mahalli for the shop. Never only «جهاز», which means a phone the shop sells or repairs (decision 0011). In code: `device`. |
+| Last sync | آخر مزامنة | The indicator that is always visible (F-OFF-002). In code: `SyncState.lastComplete`, `SyncLine`. |
+| Server address | عنوان الخادم | Where the shop's sync server is reached. Typed by hand, shown for copying. In code: `server`. |
+| Joining code | رمز الانضمام | Eight letters and digits that let one work device join a shop, once, within 15 minutes (decision 0011). Never only «رمز». In code: `JoiningCode`. |
+| Trial entry | حركة تجريبية، والجمع الحركات التجريبية | The one record of the walking skeleton: a number, a description and an amount. Not a product term; it leaves with the first real document. In code: `TrialEntry`, `EntryBook`. |
 | Paper ledger | الدفتر | What the shop uses today; the quick-start import begins from it. |
 | Commercial register | السجل التجاري | Shop identity field for statutory invoices. |
 | Tax number | الرقم الضريبي | Shop identity field for statutory invoices. |
@@ -182,7 +186,7 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 
 ## Words to keep apart
 
-- **PIN (رمز الدخول)** is the employee's; the **passcode (رمز القفل)** belongs to the customer's phone; the **price code (رمز سعر)** is printed on a label.
+- **PIN (رمز الدخول)** is the employee's; the **joining code (رمز الانضمام)** lets a work device into the shop; the **passcode (رمز القفل)** belongs to the customer's phone; the **price code (رمز سعر)** is printed on a label.
 - **Work device (جهاز عمل)** runs the application; a **device unit (قطعة)** is merchandise.
 - **Credit sale (آجل)** puts the amount on the customer's account with no schedule; an **installment sale (تقسيط)** has a contract and a schedule.
 - **Deposit (عربون)** is money taken in advance on a repair ticket; a **down payment** is the first payment of an installment contract.

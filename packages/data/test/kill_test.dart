@@ -96,11 +96,12 @@ void main() {
     final secrets = [MemorySecrets(), MemorySecrets()];
     final folders = [temporaryFolder('device'), temporaryFolder('device')];
     Future<Shop> open(int i) async =>
-        ((await DeviceStore(folder: folders[i], secrets: secrets[i], pinCheck: quickPinCheck).open()) as ShopReady).shop;
+        ((await DeviceStore(folder: folders[i], secrets: secrets[i], uptime: testUptime, pinCheck: quickPinCheck).open()) as ShopReady).shop;
 
     final first = await DeviceStore(
       folder: folders[0],
       secrets: secrets[0],
+      uptime: testUptime,
       pinCheck: quickPinCheck,
     ).createShop(shopName: 'محل النور', ownerName: 'أحمد', ownerPin: ownerPin);
     await first.connect(server: address, code: code);
@@ -108,6 +109,7 @@ void main() {
     final second = await DeviceStore(
       folder: folders[1],
       secrets: secrets[1],
+      uptime: testUptime,
       pinCheck: quickPinCheck,
     ).joinShop(server: address, code: await first.newJoiningCode());
     await second.sync.run();
@@ -165,7 +167,13 @@ void main() {
     // A PIN set with the product's own settings, so that checking it takes long enough to be killed.
     final secrets = device.secrets;
     await device.shop.close();
-    final slow = DeviceStore(folder: device.folder, secrets: secrets, pinCheck: const PinCheck(memory: 65536, passes: 4), inBackground: false);
+    final slow = DeviceStore(
+      folder: device.folder,
+      secrets: secrets,
+      uptime: testUptime,
+      pinCheck: const PinCheck(memory: 65536, passes: 4),
+      inBackground: false,
+    );
     final shop = ((await slow.open()) as ShopReady).shop;
     await shop.people.setPin(by: device.person, employee: device.person.id, pin: ownerPin);
     await shop.close();

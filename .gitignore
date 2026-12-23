@@ -29,3 +29,4 @@ desktop.ini
 build/
 .flutter-plugins-dependencies
 ephemeral/
+apps/client/lib/src/l10n/generated/

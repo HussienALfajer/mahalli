@@ -27,6 +27,7 @@ void main() {
       expect(seen(western.amount(const Money(-5, Currency.syp))), '-0.05 ل.س');
       expect(seen(western.amount(const Money(100, Currency.syp), decimals: true)), '1.00 ل.س');
       expect(seen(arabic.amount(const Money(2425526, Currency.syp))), '٢٤٬٢٥٥٫٢٦ ل.س');
+      expect(seen(western.amountDigits(const Money(2425526, Currency.syp), grouped: false)), '24255.26');
     });
 
     test('a column shows decimals for all its amounts or for none', () {

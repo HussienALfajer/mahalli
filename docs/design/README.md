@@ -44,7 +44,7 @@ The same components in two sizes: `touch` for phones and `desk` for Windows. Win
 
 ## Components of part one
 
-Built from Flutter's Material components through the theme, except those marked "own".
+Built from Flutter's Material components through the theme, except those marked "own". Since Flutter 3.47 they come from the Flutter team's own package `material_ui`; `package:flutter/material.dart` is deprecated and not used. The components are in `apps/client/lib/src/design/`, the approved images of the screens in `apps/client/test/approved/`.
 
 | Component | Rules |
 |---|---|

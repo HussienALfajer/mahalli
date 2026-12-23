@@ -52,6 +52,7 @@ final class DeviceStore {
   DeviceStore({
     required this.folder,
     required this.secrets,
+    required this.uptime,
     this.deviceNow = DateTime.now,
     this.pinCheck = const PinCheck(),
     this.linkTo = HttpServerLink.new,
@@ -61,6 +62,9 @@ final class DeviceStore {
   final Directory folder;
   final SecretStore secrets;
   final DateTime Function() deviceNow;
+
+  /// How long the device has been on, time asleep included.
+  final Duration Function() uptime;
   final PinCheck pinCheck;
   final ServerLink Function(Uri address) linkTo;
 
@@ -219,7 +223,7 @@ final class DeviceStore {
   }
 
   Future<Shop> _start(ShopDatabase db, ThisDeviceRow device, {bool isNew = false}) async {
-    final clock = ShopClock(deviceNow: deviceNow, correction: Duration(milliseconds: device.clockCorrectionMs));
+    final clock = ShopClock(deviceNow: deviceNow, uptime: uptime, correction: Duration(milliseconds: device.clockCorrectionMs));
     final recorder = Recorder(
       db: db,
       device: device.device,
@@ -262,6 +266,12 @@ final class Shop {
   /// The shop's name, null until the first exchange of a device that has just joined.
   Stream<String?> watchName() => _db.select(_db.shops).watch().map((rows) => rows.firstOrNull?.name);
 
+  /// The address of the server this shop is connected to; null in local mode.
+  Future<Uri?> server() async => switch ((await _db.select(_db.thisDevice).getSingle()).server) {
+    null => null,
+    final String address => Uri.parse(address),
+  };
+
   Future<Duration> signOutAfter() async => Duration(minutes: (await _db.select(_db.thisDevice).getSingle()).signOutAfterMinutes);
 
   /// Moves a local shop to connected mode. Nothing is typed again: the exchange starts from operation 1.
@@ -281,10 +291,10 @@ final class Shop {
 
   /// The code for one more work device, on the server this shop is connected to.
   Future<String> newJoiningCode() async {
-    final server = (await _db.select(_db.thisDevice).getSingle()).server;
+    final address = await server();
     final token = await _store.secrets.read(DeviceStore._tokenName);
-    if (server == null || token == null) throw StateError('A shop in local mode has no joining codes');
-    final link = _store.linkTo(Uri.parse(server));
+    if (address == null || token == null) throw StateError('A shop in local mode has no joining codes');
+    final link = _store.linkTo(address);
     try {
       return await link.newJoiningCode(token);
     } finally {
