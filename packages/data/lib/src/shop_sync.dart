@@ -155,7 +155,9 @@ final class ShopSync {
     while (await exchange()) {}
   }
 
-  /// Keeps exchanging in the background: right after a save, and otherwise with a request that waits for news.
+  /// Keeps exchanging in the background: right after a save, and otherwise with a request that waits for news. The first
+  /// request, and the first one after a failure, does not wait: until it is answered the device does not know whether the
+  /// server is there, how much it has missed and what time it is.
   void start() {
     if (_running) return;
     _running = true;
@@ -167,10 +169,12 @@ final class ShopSync {
     const shortest = Duration(seconds: 2);
     const longest = Duration(minutes: 1);
     var pause = shortest;
+    var isInTouch = false;
     while (_running) {
       _wake = Completer<void>();
       try {
-        final more = await exchange(wait: const Duration(seconds: 25));
+        final more = await exchange(wait: isInTouch ? const Duration(seconds: 25) : Duration.zero);
+        isInTouch = true;
         pause = shortest;
         if (!more && (_link == null || _state.stop != null || _state.isHandedOver)) await _rest(longest);
       } on GaveUpWaiting {
@@ -178,6 +182,7 @@ final class ShopSync {
       } on Exception catch (error) {
         // No connection, or a server that answers nonsense. Nothing is lost, and work goes on.
         if (!_running) break;
+        isInTouch = false;
         if (error is! Unreachable) _tell(_state._with(isReachable: false));
         await _rest(pause);
         pause = pause * 2 > longest ? longest : pause * 2;

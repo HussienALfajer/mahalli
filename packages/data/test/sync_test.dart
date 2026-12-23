@@ -278,6 +278,29 @@ void main() {
     expect((await arrival.timeout(const Duration(seconds: 10))).single.amount.minor, 100);
   });
 
+  test('a start, and the return of the connection, say at once how things stand instead of waiting for news', () async {
+    final (_, [device, other]) = await shopOn(2);
+    await settleAll([device, other]);
+    await device.restart();
+    Future<SyncState> next(bool Function(SyncState state) isIt) =>
+        device.shop.sync.states.firstWhere(isIt).timeout(const Duration(seconds: 12));
+
+    final gone = next((state) => !state.isReachable);
+    device.weather.isDown = true;
+    device.shop.sync.start();
+    await gone;
+
+    final back = next((state) => state.isReachable);
+    device.weather.isDown = false;
+    device.shop.sync.retryNow();
+    await back;
+    await device.restart();
+
+    final started = next((state) => state.isReachable);
+    device.shop.sync.start();
+    await started;
+  });
+
   test('neither a PIN nor a secret gets into an operation, the server\'s files or its log', () async {
     final (server, [first, second]) = await shopOn(2);
     const pins = [ownerPin, '4826', '7315'];
