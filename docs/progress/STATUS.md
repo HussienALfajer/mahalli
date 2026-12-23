@@ -15,7 +15,7 @@ Project setup is finished: the approved scope, constraints, open questions, road
 
 ## Next
 
-1. Decide the technology stack: one decision session per group of related items in `docs/decisions/README.md`, starting with D-01 (client technology) and D-10 (testing and verification), because the others depend on them.
+1. Decide the technology stack: one decision session per group of related items in `docs/decisions/README.md`, starting with D-01 (client technology) and D-10 (testing and verification), because the others depend on them. Run it on Opus 5.6 at `high`: a decision that is hard to reverse.
 2. Build the walking skeleton described under M0 in the roadmap.
 
 ## Waiting on the owner
