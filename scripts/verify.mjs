@@ -14,6 +14,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { check as checkCatalogue, readCatalogue, ROOT } from './catalogue.mjs';
 import { designPageProblems } from './design-pages.mjs';
+import { switchProblems } from './feature-switches.mjs';
 import { checkProduct } from './product-check.mjs';
 import { checkSource } from './source-rules.mjs';
 import { reasonProblems } from './test-count.mjs';
@@ -25,6 +26,9 @@ const catalogue = readCatalogue().features;
 
 // 1. Feature catalogue, scope lock and status file agree.
 problems.push(...checkCatalogue());
+
+// 1a. Every feature is in the core, in one switch, or waits for release 3.
+problems.push(...switchProblems(ROOT, catalogue));
 
 // 1b. The release 1 build order names every phase 1 feature exactly once, and nothing else.
 const roadmapFile = join(ROOT, 'docs/roadmap/roadmap.md');

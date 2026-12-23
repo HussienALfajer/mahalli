@@ -152,7 +152,7 @@ There are no shadows on the page: surfaces are told apart by a line. Only a menu
 - The ring is red around a button that cancels.
 - The ring shows while the keyboard is used, not after a tap.
 - Everything that is tapped is at least `smallestTarget` high and wide.
-- Shortcut keys are not decided (D-16).
+- Shortcut keys on Windows are `F2`, `F3`, `F6`, `F9` and `Esc`. What each does, and back on Android, is in decision 0016, points 10 and 11. The key is written on the button it presses.
 
 ## 8. Status
 
@@ -221,7 +221,7 @@ Only what Material brings to say where something came from: a page, a menu, a di
 
 ## 14. Samples
 
-Drawn on 2026-12-23 to choose the look. They show the system on screens a shop will need, not those screens as decided: the names and numbers are invented, and the menu, tabs and shortcut keys in them settle nothing (D-16).
+Drawn on 2026-12-23 to choose the look. They show the system on screens a shop will need, not those screens as decided: the names and numbers are invented, and the menu, tabs and shortcut keys in them settle nothing.
 
 - `docs/design/samples/phone-screens.png`
 - `docs/design/samples/windows-invoice.png`
@@ -231,6 +231,12 @@ Drawn on 2026-12-23 to choose the look. They show the system on screens a shop w
 - `docs/design/samples/components.png`
 - `docs/design/samples/black-white-or-ink.png`: the same invoice in the two colours the owner chose between
 - `docs/design/samples/0013-ink/`: the samples of the look before this one
+
+Drawn on 2026-12-24 to choose the navigation. The places, their order, the home of each role and the keys are as decided (0016); what stands inside each place is settled by its slice.
+
+- `docs/design/samples/navigation-phone.png`: the home of technician, seller, owner and accountant; «المزيد» of the owner and the seller; an invoice; the home with an unfinished invoice
+- `docs/design/samples/navigation-windows.png`: the owner's home, repairs, an invoice, and a shop without repair and top-up
+- `docs/design/samples/navigation-not-chosen.png`: the two alternatives that were not chosen
 
 ## 15. Changing it
 
@@ -242,7 +248,7 @@ Drawn on 2026-12-23 to choose the look. They show the system on screens a shop w
 
 ## 16. What is not here yet
 
-- Navigation and the home screen: D-16, before M1.
+- The menu, the bar and the home of decision 0016 are drawn, not built. They get their component pages in M1.
 - Charts; printed paper (D-09); the logo and the icon (after Q-11).
 - A dark theme: not planned, and nobody asked for one.
 - Tried by nobody yet: a cheap phone, an old monitor, sunlight, a colour-blind reader, a seller at work.
