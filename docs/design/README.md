@@ -2,7 +2,7 @@
 
 How every screen of Mahalli looks. Read it before building or reviewing a screen. The values are in `docs/design/tokens.json`; the reasons are in decision 0013, and the rules for Arabic, direction and digits are in decision 0012. Nothing here says what a screen contains: that is the slice spec.
 
-Part one (colours, type, basic components) is decided. Part two comes with the screens that need it: charts, printed paper (D-09), the logo and icon (after the name check of Q-11), a dark theme if one is ever asked for.
+Part one (colours, type, basic components) is decided. Navigation and the home screen are not: they are decision D-16, made before M1, and until then no screen settles them. The rest comes with the screens that need it: charts, printed paper (D-09), the logo and icon (after the name check of Q-11), a dark theme if one is ever asked for.
 
 ## Who it is for
 

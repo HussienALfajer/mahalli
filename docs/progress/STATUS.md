@@ -19,6 +19,7 @@ Project setup is finished: the approved scope, constraints, open questions, road
 
 1. Build the walking skeleton described under step 2 of M0 in the roadmap, together with the "Confirmation" parts of 0003 to 0013 that name it. First install the current stable Flutter (3.50 when 0003 was written) in its own folder, apart from the 3.41.2 that the owner's other projects use, and pin it in the repository. Run it on Opus 5.6 at `high`: it is the first code for money, the encrypted database, sign-in and sync.
 2. Step 3 of M0: build, lint, tests and continuous integration inside `scripts/verify.mjs`.
+3. Before M1, two decisions with the owner: the list of feature switches (D-15, first part), then navigation and the home screen (D-16), chosen from drawn samples. Run them on Opus 5.6 at `high`.
 
 ## Waiting on the owner
 

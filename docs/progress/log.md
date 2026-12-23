@@ -2,6 +2,16 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-23 Navigation added to the plan; Vercel's interface kits checked
+
+- Decision by the owner: navigation and the home screen get their own decision session before M1. The design guide had not said that they were missing.
+- Done: D-16 in `docs/decisions/README.md`, placed after the first part of D-15; M1 in the roadmap now waits for both; the gap is named in `docs/design/README.md`.
+- Asked by the owner: can Vercel's "UI SDK" be used with Flutter? No product of that name was found; the question was read as the AI SDK and its part "AI SDK UI". Its documentation lists React, Vue, Svelte, Angular and SolidJS, not Flutter, and it builds chat with a language model, not general screens. json-render has no Flutter renderer either. AI Elements is React only, and is being replaced by a version inside shadcn/ui.
+- Its stream format is documented, so a Flutter client can read it. The Dart packages found that do so are by third parties and little used (28 to 148 downloads in 30 days, on pub.dev, for the five looked at). The Flutter team's `genui` is discontinued in favour of `a2ui_flutter` (0.8.0).
+- Result: nothing adopted, no dependency added. AI helpers are ideas for release 3 without a feature row; look again if the owner approves one.
+- Verified by: `node scripts/verify.mjs`: OK. The packages were read about, not run.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-23 Decisions 0011, 0012 and 0013 accepted
 
 - Decisions by the owner: the three records; 4 digits for a staff PIN and 6 for the owner's; Western digits by default (Q-14 is answered); dark blue ("ink") as the main colour; a lost device hands over its unsent sales when it reconnects and then erases its data.
