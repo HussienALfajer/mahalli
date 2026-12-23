@@ -34,9 +34,9 @@ When two attributes conflict, the higher one wins. Speed of building is not on t
 ### Money
 
 - Scope rule: SYP amounts have two decimal places and a configurable cash rounding rule (C-01). Cost and base price are stored in USD (C-02).
-- Engineering rule: one money value type holds an exact amount and its currency. No binary floating-point type appears anywhere on a money path: parsing, storage, arithmetic or serialization. Use integer minor units or an exact decimal type; the decision record for money fixes which.
+- Engineering rule: one money value type holds an exact amount and its currency. No binary floating-point type appears anywhere on a money path: parsing, storage, arithmetic or serialization. Amounts are whole numbers of the currency's smallest unit; unit costs, USD base prices and rates are whole numbers of millionths (decision 0007).
 - Engineering rule: the number of decimal places comes from a per-currency table, never a hard-coded 2.
-- Engineering rule: every rounding names its mode and the point where it happens. Splitting an amount (for example across installments or payment methods) uses an allocation routine whose parts sum exactly to the whole.
+- Engineering rule: every rounding names its mode and the point where it happens. Splitting an amount (for example across installments or payment methods) uses an allocation routine whose parts sum exactly to the whole. The mode is half away from zero, and decision 0007 lists the points.
 - Engineering rule: amounts in different currencies are never added; conversion is an explicit operation that records the rate it used.
 
 ### Exchange rates
@@ -44,13 +44,13 @@ When two attributes conflict, the higher one wins. Speed of building is not on t
 - Scope rule: the rate comes from a dated table the owner sets, with two rate types (official and market), and is never fetched automatically (C-02, F-CSH-002).
 - Scope rule: the rate used is frozen on every invoice line; a purchase invoice freezes its own currency and rate so the unit cost stays fixed in its original currency (F-CSH-001, F-PUR-002).
 - Scope rule: financial reports convert at the transaction's historical rate, not today's rate, and show exchange-rate gain or loss on a separate line (F-RPT-005, F-CSH-009).
-- Engineering rule: a transaction line stores the original amount and currency, the rate and its type, and the converted amount. A later rate change never rewrites a stored line. Rates are exact decimals with a defined precision.
+- Engineering rule: a transaction line stores the original amount and currency, the rate and its type, and the converted amount. A later rate change never rewrites a stored line. Rates have six decimals and say how many units of a currency equal 1 USD. The original amount is always kept, because converting back does not return it (decision 0007).
 
 ### Ledger and audit log
 
 - Scope rule: no silent deletion. Cancelling an invoice is a reversal entry; an issued invoice is never edited, only reversed by a credit note; invoice numbers are sequential without gaps (F-POS-008, F-POS-009, C-07).
 - Scope rule: the audit log is append-only and records who, when and what, with the value before and after (F-EMP-004).
-- Engineering rule: records of money, stock movement and audit are insert-only at the storage level where the engine allows it, not just by convention in code. A correction is a new entry linked to the one it corrects.
+- Engineering rule: records of money, stock movement and audit are insert-only at the storage level where the engine allows it, not just by convention in code. A correction is a new entry linked to the one it corrects. How SQLite is made to refuse a change, including `INSERT OR REPLACE`, is in decision 0006.
 - Engineering rule: balances (cash box, customer account, supplier account, balance wallet, stock quantity) are derived from entries. A cached balance must be reconstructible from its entries, and a test proves the two agree.
 - Engineering rule: a sale or payment is applied atomically: either every entry it creates is stored, or none.
 
@@ -71,8 +71,8 @@ When two attributes conflict, the higher one wins. Speed of building is not on t
 
 ### Time
 
-- Engineering rule: store the device time, the server receipt time and a logical or hybrid counter. Do not order financial events or resolve conflicts by device wall clock alone; shop devices can have wrong clocks.
-- Engineering rule: store instants in UTC and apply the business time zone at display. The daily close and report boundaries are defined in the business time zone. Tests include skewed and backward-moving clocks.
+- Engineering rule: store the device time, the server receipt time and a logical or hybrid counter. Do not order financial events or resolve conflicts by device wall clock alone; shop devices can have wrong clocks. Order inside one device comes from its operation number, and a clock that went wrong is never accepted silently (decision 0008).
+- Engineering rule: store instants in UTC and apply the business time zone at display. The daily close and report boundaries are defined in the business time zone, and a document stores its business date when it is issued. Tests include skewed and backward-moving clocks.
 
 ### Schema changes
 

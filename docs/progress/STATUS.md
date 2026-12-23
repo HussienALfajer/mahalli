@@ -4,7 +4,7 @@ The first file a session reads. It is overwritten at the end of every session th
 
 - Updated: 2026-12-23
 - Milestone: M0 Foundations (see `docs/roadmap/roadmap.md`)
-- Product code: none yet. Decided: Flutter for both clients (0003), four test layers (0004), two modes and per-shop feature switches (0005). The rest of the stack is not chosen.
+- Product code: none yet. Decided: Flutter for both clients (0003), four test layers (0004), two modes and per-shop feature switches (0005), an encrypted SQLite database through Drift (0006), whole numbers for money (0007), device-made identifiers with one numbering series per device (0008). The rest of the stack is not chosen.
 - Features: 0 of 179 verified; 0 of 112 in release 1 (`node scripts/catalogue.mjs stats`)
 - Last verified slice: none
 - Repository check: `node scripts/verify.mjs` passes
@@ -15,8 +15,9 @@ Project setup is finished: the approved scope, constraints, open questions, road
 
 ## Next
 
-1. Decision session for D-02 (local database), D-05 (money types) and D-06 (identifiers and time); then D-03 with D-04 (sync and server). Run it on Opus 5.6 at `high`: decisions that are hard to reverse.
-2. Build the walking skeleton described under M0 in the roadmap.
+1. Decision session for D-03 (sync) with the part of D-04 needed now (server language, its database, keeping shops apart). Records 0006 to 0008 passed requirements to it; they are in its row in `docs/decisions/README.md`. Run it on Opus 5.6 at `high`: decisions that are hard to reverse.
+2. Decision session for D-07 (sign-in), D-08 (Arabic and digits) and the first part of D-13 (colours, type, basic components).
+3. Build the walking skeleton described under M0 in the roadmap.
 
 ## Waiting on the owner
 
@@ -25,6 +26,7 @@ Project setup is finished: the approved scope, constraints, open questions, road
 - A ruling on each row of "Tensions inside the approved scope" in the roadmap, when its slice comes up; and a yes or a change to the build order M0 to M7, which now has a first pilot shop after M3.
 - A real low-end Android phone (2 to 3 GB of memory) for the gate in 0003, before M1; a thermal printer and a USB scanner before M2; one friendly shop for the first pilot after M3.
 - How the APK is distributed once Google extends developer verification worldwide from 2027 (see "Consequences" in 0003): in whose name, and from which country, the developer account is verified. It affects F-LIC-002 and D-11; it does not block M0.
+- Whether a Syrian tax rule accepts several numbering series in one shop (0008). Ask it together with Q-09; until then each device has its own series.
 - Decision records 0001 and 0002: read them and confirm, or say what to change (a change is a new record that supersedes the old one).
 - Field interviews with shop owners (Q-05); they do not block M0.
 
