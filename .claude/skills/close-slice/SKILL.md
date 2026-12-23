@@ -19,7 +19,7 @@ Closing is where "it looks finished" is replaced by evidence. Each step produces
    - The spec: status `verified` only if every check passed, and "As-built notes" filled in with what differs from the spec and why.
    - Durable rules the slice settled go to their home: "Domain details" in the module file, `GLOSSARY.md`, or a decision record.
    - `docs/progress/STATUS.md` rewritten for the new position, and a new entry at the top of `docs/progress/log.md`: what was done, how it was verified, what was tried and rejected, what comes next.
-6. **Commit on the slice's branch, push, and open a pull request** whose description lists the features delivered, summarises the result of each acceptance check with a pointer to the "Verification record", and names anything not verified. Do not merge. If there is no remote repository yet, stop after the commit and say so; the evidence is already in the spec file.
+6. **Commit on the slice's branch, push, and open a pull request** whose description lists the features delivered, summarises the result of each acceptance check with a pointer to the "Verification record", and names anything not verified. Then merge it by the rule in CLAUDE.md, "Git", without asking. If there is no remote repository yet, stop after the commit and say so; the evidence is already in the spec file.
 
 Report to the owner in Arabic: what now works and how it was seen working; each check that failed or was not run; the reviewer's findings and what was done with each; what is still weak; and the next step, with the model and effort to run it at (CLAUDE.md, "Model and effort").
 
