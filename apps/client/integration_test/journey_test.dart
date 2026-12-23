@@ -27,8 +27,11 @@ void main() {
     testWidgets('a shop that starts on $first and is joined by the other', (tester) async {
       final journey = _Journey(tester, name: 'e2e-$pid-$first');
       await journey.start();
-      await (first == _me ? journey.asFirst(first) : journey.asSecond(first));
-      await journey.end();
+      try {
+        await (first == _me ? journey.asFirst(first) : journey.asSecond(first));
+      } finally {
+        await journey.end();
+      }
     }, timeout: const Timeout(Duration(minutes: 10)));
   }
 }
@@ -89,8 +92,9 @@ final class _Journey {
     await _say('up');
     await _sees(_strings.syncNow);
     await _tapMenu(_strings.addWorkDevice);
-    final shown = _shownTexts().map(JoiningCode.read).nonNulls.first;
-    await _say('tell', {'name': '$round code', 'value': shown});
+    final shown = find.byWidgetPredicate((widget) => widget is RichText && JoiningCode.read(_plain(widget)) != null);
+    await _sees('a joining code', by: shown);
+    await _say('tell', {'name': '$round code', 'value': _plain(tester.widget<RichText>(shown.first))});
     await _back();
 
     await _seesEntry('B-000001', 'كفر سيليكون', '750.50');

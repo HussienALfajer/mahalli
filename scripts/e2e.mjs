@@ -149,11 +149,9 @@ const clients = [];
 function client(who, device) {
   const log = join(LOGS, `${who}.log`);
   const output = createWriteStream(log);
-  const program = spawn(
-    `"${flutterProgram()}"`,
-    ['test', JOURNEY, '-d', device, '-r', 'expanded', '--no-pub', `--dart-define=CONTROL=http://127.0.0.1:${controlPort}`],
-    { cwd: CLIENT, shell: true },
-  );
+  // One line, because a batch file needs a shell on Windows and Node does not quote arguments for a shell.
+  const command = `"${flutterProgram()}" test ${JOURNEY} -d ${device} -r expanded --no-pub --dart-define=CONTROL=http://127.0.0.1:${controlPort}`;
+  const program = spawn(command, { cwd: CLIENT, shell: true });
   clients.push(program);
   let text = '';
   for (const stream of [program.stdout, program.stderr]) {
@@ -163,10 +161,15 @@ function client(who, device) {
     });
   }
   return new Promise((done, failed) => {
+    const fail = (how) => failed(new Error(`${who} failed (${how}); the whole output is in ${log}\n${text.split('\n').slice(-60).join('\n')}`));
     program.on('exit', (code) => {
       output.end();
       if (code === 0 && /All tests passed!/.test(text)) return done();
-      failed(new Error(`${who} failed (exit code ${code}); the whole output is in ${log}\n${text.split('\n').slice(-60).join('\n')}`));
+      fail(`exit code ${code}`);
+    });
+    // One failed round is enough: the other client would wait for this one until its time is up.
+    program.stdout.on('data', () => {
+      if (/ \[E\]\s/.test(text)) setTimeout(fail, 1000, 'a round failed');
     });
   });
 }
