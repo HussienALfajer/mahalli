@@ -39,7 +39,7 @@ export function placeLibraries() {
 
 if (process.argv[1]?.endsWith('setup.mjs')) {
   if (!process.argv.includes('--libraries')) {
-    const { status } = runTool('flutter', ['pub', 'get']);
+    const { status } = runTool('flutter', ['pub', 'get', '--enforce-lockfile']);
     if (status !== 0) process.exit(status ?? 1);
   }
   console.log(`setup: ${placeLibraries()} SQLite libraries in place`);

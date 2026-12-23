@@ -1,17 +1,21 @@
 #!/usr/bin/env node
 // Repository check for Mahalli: the one command a session runs before it says the work is done.
-// Prints one line when everything passes, or one ERROR line per problem and exits 1.
-// When the technology stack is chosen, the build, lint and test commands are added to this file under
-// "Full check only", so `node scripts/verify.mjs` stays the single check.
+// Prints one line when everything passes, or one ERROR per problem and exits 1.
 //
-//   node scripts/verify.mjs            the whole check
-//   node scripts/verify.mjs --quick    the document and scope checks only; the Stop hook runs this after every
+//   node scripts/verify.mjs            the whole check: documents, source rules, format, analysis, tests, builds
+//   node scripts/verify.mjs --quick    the document and source checks only; the Stop hook runs this after every
 //                                      reply, so it must stay fast (seconds, not minutes)
+//
+// For the machines of continuous integration, which share the work (`.github/workflows/check.yml`):
+//   --release              release builds instead of debug builds
+//   --without=<platform>   leaves out the build of `android` or `windows`
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { check as checkCatalogue, readCatalogue, ROOT } from './catalogue.mjs';
+import { checkProduct } from './product-check.mjs';
 import { checkSource } from './source-rules.mjs';
+import { reasonProblems } from './test-count.mjs';
 
 const QUICK = process.argv.includes('--quick');
 const problems = [];
@@ -189,9 +193,16 @@ try {
   problems.push(`scripts/source-rules.mjs stopped: ${error.message}`);
 }
 
-// 5. Full check only: the product's build, lint and tests join here when the stack is chosen (milestone M0).
+// 4d. No test left without a reason.
+problems.push(...reasonProblems());
+
+// 5. Full check only: format, analysis, tests and builds of the product.
+let product = '';
 if (!QUICK) {
-  // Nothing yet: there is no product code.
+  const without = process.argv.filter((arg) => arg.startsWith('--without=')).map((arg) => arg.slice('--without='.length));
+  const { problems: found, tests, builds } = await checkProduct({ release: process.argv.includes('--release'), without, say: console.log });
+  problems.push(...found);
+  product = `, ${tests} tests, ${builds} builds`;
 }
 
 if (problems.length > 0) {
@@ -199,4 +210,4 @@ if (problems.length > 0) {
   console.error(`verify: FAILED with ${problems.length} problem(s)`);
   process.exit(1);
 }
-console.log(`verify${QUICK ? ' (quick)' : ''}: OK (${catalogue.length} features match the approved scope, ${checkedPaths} documented paths exist, CLAUDE.md ${claudeLines} lines)`);
+console.log(`verify${QUICK ? ' (quick)' : ''}: OK (${catalogue.length} features match the approved scope, ${checkedPaths} documented paths exist, CLAUDE.md ${claudeLines} lines${product})`);

@@ -1,0 +1,10 @@
+{
+  "tests": {
+    "packages/rules": 20,
+    "packages/sync": 12,
+    "apps/server": 15,
+    "packages/data": 40,
+    "apps/client": 68
+  },
+  "fewer": []
+}
