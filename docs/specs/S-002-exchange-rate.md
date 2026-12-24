@@ -1,7 +1,7 @@
 # S-002 The exchange rate and the currency engine
 
-- Status: draft
-- Approved: (the date, filled in when the owner approves the spec)
+- Status: ready
+- Approved: 2026-12-24
 - Milestone: M1
 - Delivers: F-CSH-002, F-CSH-003, F-CSH-004; and the calculation of F-CSH-001, which is completed by the first invoice in M3 (see "What becomes of F-CSH-001")
 - Depends on: S-001; decision records 0006, 0007, 0008, 0009, 0012, 0014, 0015, 0016; constraints C-01, C-02, C-03
@@ -288,7 +288,7 @@ Decided by the owner on 2026-12-24, in the session that wrote this spec:
 7. Only the owner changes the settings of the currency (BR-8).
 8. The worked numbers above.
 
-Chosen by the session, for the owner to approve together with this spec:
+Chosen by the session, and approved by the owner together with this spec on 2026-12-24:
 
 9. A rate counts at once, is never dated back or changed, and only a new one corrects it (BR-2).
 10. The question at the first rate and above 10% (BR-7).

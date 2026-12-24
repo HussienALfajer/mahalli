@@ -2,6 +2,12 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-24 Spec S-002 approved
+
+- Decision by the owner: the spec S-002 is approved as written, with points 9 to 15 that the session had chosen. Its status is `ready` and its acceptance checks are frozen.
+- Verified by: `node scripts/verify.mjs --quick`: OK. Only documents changed since the full check passed on the commit before.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-24 Spec S-002 written: the exchange rate and the currency engine
 
 - Done: `docs/specs/S-002-exchange-rate.md`, status `draft`, 25 acceptance checks, no open marker. Branch `feat/s-002-exchange-rate`. F-CSH-001 to F-CSH-004 are `specified`. No product code.

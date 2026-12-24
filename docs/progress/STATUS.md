@@ -4,7 +4,7 @@ The first file a session reads. It is overwritten at the end of every session th
 
 - Updated: 2026-12-24
 - Milestone: M1 Platform base, one slice of it verified (see `docs/roadmap/roadmap.md`)
-- Slice: S-002 (the exchange rate and the currency engine), spec `docs/specs/S-002-exchange-rate.md`, status `draft`, branch `feat/s-002-exchange-rate`. Nothing of it is built
+- Slice: S-002 (the exchange rate and the currency engine), spec `docs/specs/S-002-exchange-rate.md`, status `ready`, branch `feat/s-002-exchange-rate`. Nothing of it is built
 - Product code: five roles with twelve permissions for each employee, the temporary PIN, automatic sign-out, the feature switches in the database, the side menu on Windows and the bar on a phone, الرئيسية and الإعدادات; and the trial record of the walking skeleton, now under الإعدادات. Decided: 0003 to 0012 and 0014 to 0017 (`docs/decisions/README.md`); the rest of the stack is not chosen.
 - Features: 3 of 179 verified; 3 of 112 in release 1 (`node scripts/catalogue.mjs stats`)
 - Last verified slice: S-001, 2026-12-24
@@ -12,7 +12,7 @@ The first file a session reads. It is overwritten at the end of every session th
 
 ## Now
 
-S-002 is specified and waits for the owner's approval. It delivers F-CSH-002 to F-CSH-004 and the calculation of F-CSH-001; that feature is completed with the first invoice in M3, by the owner's decision of 2026-12-24.
+S-002 is specified, approved by the owner on 2026-12-24 and ready to build. It delivers F-CSH-002 to F-CSH-004 and the calculation of F-CSH-001; that feature is completed with the first invoice in M3, by the owner's decision of 2026-12-24.
 
 S-001 is finished. An owner adds employees without a connection, gives each a role and permissions, and each signs in with a PIN that only they know. Nothing of a sale, a cash box or a repair exists, so most permissions have nothing to forbid yet; the slice that builds an action checks its permission (BR-10 of S-001).
 
@@ -22,11 +22,10 @@ S-001 is finished. An owner adds employees without a connection, gives each a ro
 
 ## Next
 
-1. **Build S-002** from `docs/specs/S-002-exchange-rate.md` on its branch, in a new session, once the owner has approved it. Opus 5.6 at `high`: money in two currencies, a migration and sync.
+1. **Build S-002** from `docs/specs/S-002-exchange-rate.md` on its branch, in a new session. Opus 5.6 at `high`: money in two currencies, a migration and sync.
 
 ## Waiting on the owner
 
-- **The approval of the spec S-002.** Points 9 to 15 under its "Assumptions and clarifications" are the session's choices, not the owner's.
 - A read of `docs/product/open-questions.md`: confirm or change the working assumptions, especially Q-02 (SYP circular), Q-03 (top-up business model), Q-11 (product name availability), Q-12 (intended competitor) and Q-13 (wording ambiguities).
 - A ruling on each row of "Tensions inside the approved scope" in the roadmap, when its slice comes up; and a yes or a change to the build order M0 to M7, which now has a first pilot shop after M3.
 - **A real low-end Android phone (2 to 3 GB of memory)** for the gate of 0003, before M2 (0017); a thermal printer and a USB scanner before M2; one friendly shop for the first pilot after M3.
