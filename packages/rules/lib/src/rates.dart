@@ -3,8 +3,16 @@ import 'money.dart';
 /// Unit costs, base prices and rates are whole numbers of millionths (decision 0007).
 final millionth = BigInt.from(1000000);
 
-/// The two rates the owner's table keeps (C-02).
-enum RateKind { official, market }
+/// The two rates the owner's table keeps (C-02). The name is what is stored.
+enum RateKind {
+  official,
+  market;
+
+  static RateKind of(String key) =>
+      values.firstWhere((kind) => kind.name == key, orElse: () => throw ArgumentError.value(key, 'key', 'Unknown kind of rate'));
+
+  RateKind get other => this == market ? official : market;
+}
 
 /// How many units of [currency] equal 1 USD. Every currency is quoted against USD, so two rates never contradict a third.
 final class ExchangeRate {
@@ -16,6 +24,16 @@ final class ExchangeRate {
   final Currency currency;
   final int millionths;
   final RateKind kind;
+
+  /// What 1 USD is worth, as a person sees the rate.
+  Money get ofOneDollar => convert(Money(fit(Currency.usd.unit), Currency.usd), this).amount;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ExchangeRate && other.currency == currency && other.millionths == millionths && other.kind == kind;
+
+  @override
+  int get hashCode => Object.hash(currency, millionths, kind);
 
   @override
   String toString() => 'ExchangeRate($millionths millionths of $currency for 1 USD, ${kind.name})';
@@ -74,4 +92,29 @@ final class UnitCost {
 
   @override
   String toString() => 'UnitCost($millionths millionths of $currency)';
+}
+
+/// A USD base price turned into pounds, as a line keeps it for good: with the price it came from and the rate that made it.
+final class PricedLine {
+  const PricedLine._(this.base, this.rate, this.unitPrice, this.quantity, this.total);
+
+  /// The base price of one piece, in USD.
+  final UnitCost base;
+  final ExchangeRate rate;
+
+  /// Rounded once, before it was multiplied: a customer can check it with a calculator.
+  final Money unitPrice;
+  final int quantity;
+  final Money total;
+
+  /// Copies the amounts with the opposite sign and calculates nothing again.
+  PricedLine get reversal => PricedLine._(base, rate, unitPrice, -quantity, -total);
+}
+
+/// The price of [quantity] pieces at the rate in use. Without that rate there is no price: never 0, and never another
+/// rate instead.
+PricedLine? priceLine(UnitCost base, {required ExchangeRate? inUse, int quantity = 1}) {
+  if (inUse == null) return null;
+  final unitPrice = base.priceAt(inUse);
+  return PricedLine._(base, inUse, unitPrice, quantity, unitPrice * quantity);
 }

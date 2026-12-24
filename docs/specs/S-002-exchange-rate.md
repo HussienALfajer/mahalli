@@ -1,6 +1,6 @@
 # S-002 The exchange rate and the currency engine
 
-- Status: ready
+- Status: in_progress
 - Approved: 2026-12-24
 - Milestone: M1
 - Delivers: F-CSH-002, F-CSH-003, F-CSH-004; and the calculation of F-CSH-001, which is completed by the first invoice in M3 (see "What becomes of F-CSH-001")

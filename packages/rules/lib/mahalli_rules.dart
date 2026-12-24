@@ -4,11 +4,14 @@
 library;
 
 export 'src/business_date.dart';
+export 'src/cash_rounding.dart';
+export 'src/customer_price.dart';
 export 'src/feature_switches.dart';
 export 'src/money.dart';
 export 'src/number_reader.dart';
 export 'src/pin.dart';
 export 'src/places.dart';
+export 'src/rate_entry.dart';
 export 'src/rates.dart';
 export 'src/staff.dart';
 export 'src/value_writer.dart';
