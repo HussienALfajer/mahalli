@@ -1,6 +1,6 @@
 # S-001 Staff, sign-in, permissions, and the frame of the application
 
-- Status: ready
+- Status: in_progress
 - Approved: 2026-12-24
 - Milestone: M1
 - Delivers: F-EMP-001, F-EMP-002, F-EMP-003

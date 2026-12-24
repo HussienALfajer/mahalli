@@ -118,13 +118,17 @@ final class AppButton extends StatelessWidget {
     maintainSize: true,
     maintainAnimation: true,
     maintainState: true,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: AppSpace.s8,
-      children: [
-        ?mark,
-        Flexible(child: Text(text, textAlign: TextAlign.center)),
-      ],
+    // The hidden face keeps its size and stands still: a turning mark that nobody sees would redraw the screen for ever.
+    child: TickerMode(
+      enabled: shown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpace.s8,
+        children: [
+          ?mark,
+          Flexible(child: Text(text, textAlign: TextAlign.center)),
+        ],
+      ),
     ),
   );
 }

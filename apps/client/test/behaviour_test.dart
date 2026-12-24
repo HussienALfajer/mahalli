@@ -36,6 +36,13 @@ void main() {
     expect(find.text('1260'), findsOneWidget);
   });
 
+  testScreen('a form that nobody touches draws nothing, so that it does not empty the battery of the phone', Screen.phone, (app) async {
+    await app.startWithShop();
+    await app.signIn();
+    await app.tapText(strings.newEntry);
+    expect(app.tester.binding.transientCallbackCount, 0);
+  });
+
   testScreen('the main button is never covered: not by the keyboard, and not by the message about the last entry', Screen.phone, (
     app,
   ) async {

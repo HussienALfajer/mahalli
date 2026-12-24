@@ -466,15 +466,15 @@
       "slice": null
     },
     "F-EMP-001": {
-      "status": "specified",
+      "status": "in_progress",
       "slice": "S-001"
     },
     "F-EMP-002": {
-      "status": "specified",
+      "status": "in_progress",
       "slice": "S-001"
     },
     "F-EMP-003": {
-      "status": "specified",
+      "status": "in_progress",
       "slice": "S-001"
     },
     "F-EMP-004": {
