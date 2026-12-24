@@ -31,6 +31,31 @@ Commission design must settle one question: whether the cost of parts is deducte
 | F-EMP-011 | Inviting an employee by link or QR | 3 | no | sourced | |
 
 ## Domain details
+Settled with S-001 (approved by the owner on 2026-12-24):
+
+- An employee has exactly one role. A shop has exactly one owner, the person who created it, who holds every permission and cannot be suspended or given another role.
+- Choosing a role sets all twelve permissions to its usual values; after that each can be switched for this employee alone. Changing the role sets all twelve again. A later version that changes this table changes no existing employee. In code: `usualPermissions` in `packages/rules/lib/src/staff.dart`.
+
+  | Permission | مدير فرع | بائع | فني | محاسب |
+  |---|---|---|---|---|
+  | رؤية الكلفة والربح | yes | no | no | yes |
+  | البيع تحت السعر | yes | no | no | no |
+  | الخصم فوق الحد | yes | no | no | no |
+  | حذف فاتورة أو تعديلها | yes | no | no | no |
+  | الاسترجاع | yes | no | no | no |
+  | تعديل الكمية | yes | no | no | no |
+  | فتح الصندوق وتسجيل مصروف | yes | no | no | yes |
+  | رؤية مبيعات الآخرين | yes | no | no | yes |
+  | رؤية الديون | yes | yes | no | yes |
+  | تغيير سعر الصرف | yes | no | no | no |
+  | رؤية رموز القفل | no | no | yes | no |
+  | تصدير البيانات | no | no | no | no |
+
+- The owner may add, change, suspend and bring back everybody else, and change their own name. A branch manager may do the same with sellers, technicians and accountants only: not with the owner, another branch manager or themselves; not give the role مدير فرع; and not switch a permission they do not hold, on or off. When a manager adds somebody or changes a role, such a permission is off, even if it is usual for the role. The others manage nobody. The limits hold when the change is saved, not only on the screen.
+- Every action of the table is refused on the device when it is made without its permission; the slice that builds the action checks it.
+- An employee is never deleted. A suspended one is absent from the sign-in screen and cannot sign in; what they recorded keeps their name. Bringing them back gives a new temporary PIN; the old one never works again.
+- When two people change the same role, permission or suspension without seeing each other's change, the later one counts and the owner is told until they have looked.
+
 - Ambiguous term in F-EMP-004: the report lists «تغيير السعر» separately from price overrides («تجاوزات السعر»). It can mean a change of an item's price or of the exchange rate («سعر الصرف»). The report does not say which, but the permissions row (F-EMP-002) uses the full term «تغيير سعر الصرف» for the exchange rate, which makes "a change of an item's price" the more likely reading here.
 - Commission question to settle (F-EMP-008): whether the cost of parts is deducted before the commission is calculated.
 

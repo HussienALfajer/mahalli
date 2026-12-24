@@ -99,16 +99,26 @@ final class NameRefused implements Exception {
   String toString() => 'NameRefused: ${problem.name}';
 }
 
+/// The new PIN is the temporary one that somebody else knows. Nothing was saved.
+final class StillTemporary implements Exception {
+  const StillTemporary();
+}
+
 /// Two people changed the same thing about one employee without seeing each other, and not to the same value.
 final class StaffDifference {
   const StaffDifference({
+    required this.id,
     required this.employee,
     required this.what,
     required this.earlier,
     required this.earlierBy,
     required this.later,
     required this.laterBy,
+    required this.counting,
   });
+
+  /// The change that lost. The owner settles it by looking.
+  final RecordId id;
 
   final RecordId employee;
   final StaffField what;
@@ -117,9 +127,11 @@ final class StaffDifference {
   final String earlier;
   final RecordId earlierBy;
 
-  /// The one that counts.
   final String later;
   final RecordId laterBy;
+
+  /// What counts now: [later], unless somebody has changed it again since.
+  final String counting;
 }
 
 /// What two people can differ about.
@@ -183,13 +195,13 @@ final class _NothingToSave implements Exception {
   const _NothingToSave();
 }
 
-/// A change that no other replaces.
-final class _OpenChange {
-  _OpenChange.of(OpenStaffChangesResult row)
+final class _StaffChange {
+  _StaffChange.of(StaffChangesResult row)
     : id = row.id,
       record = row.record,
       field = row.field,
       value = row.value!,
+      replaces = row.replaces,
       by = RecordId.parse(row.madeBy),
       isSettled = row.isSettled;
 
@@ -197,6 +209,7 @@ final class _OpenChange {
   final RecordId record;
   final String field;
   final String value;
+  final RecordId? replaces;
   final RecordId by;
   final bool isSettled;
 }
@@ -222,6 +235,11 @@ final class People {
     final row = await _row(employee);
     if (row.isSuspended == 1) return const Suspended();
     if (row.pinStopped == 1) return const PinStopped();
+    if (await _attempts(row) case SignInAttemptsRow(:final failures) when isStopped(failures, Employee.of(row).pinOwner)) {
+      // The application was closed before it could write the stop down.
+      await _noteStop(row, failures);
+      return const PinStopped();
+    }
     final (left, failures) = await _db.transaction(() async {
       final attempts = await _attempts(row);
       final failures = (attempts?.failures ?? 0) + 1;
@@ -245,7 +263,9 @@ final class People {
 
     if (await _pinCheck.matches(westernDigits(pin), row.pinCheck)) {
       await (_db.delete(_db.signInAttempts)..where((a) => a.employee.equalsValue(employee))).go();
-      return SignedIn(Employee.of(row));
+      // Checking takes a moment, and what somebody changed meanwhile counts.
+      final now = await _row(employee);
+      return now.isSuspended == 1 ? const Suspended() : SignedIn(Employee.of(now));
     }
     if (wait > Duration.zero) await _noteStop(row, failures);
     return isStopped(failures, Employee.of(row).pinOwner) ? const PinStopped() : WrongPin(failures: failures, wait: wait);
@@ -401,11 +421,14 @@ final class People {
   }
 
   /// A new own PIN, after the present one was typed. A wrong one counts like a wrong one at the sign-in. Anything but
-  /// [SignedIn] means that nothing changed.
+  /// [SignedIn] means that nothing changed. A temporary PIN has to be replaced by another: whoever gave it knows it.
   Future<SignInResult> changeOwnPin({required Employee by, required String present, required String pin}) async {
     _requireGood(pin, by.pinOwner);
     final result = await _try(by.id, present);
-    if (result is SignedIn) await _setOwnPin(by, pin);
+    if (result case SignedIn(:final employee)) {
+      if (employee.pinIsTemporary && await isPresentPin(by.id, pin)) throw const StillTemporary();
+      await _setOwnPin(by, pin);
+    }
     return result;
   }
 
@@ -424,23 +447,23 @@ final class People {
   }
 
   /// What two people changed without seeing each other and the owner has not looked at yet.
-  Stream<List<StaffDifference>> watchDifferences() => _db.openStaffChanges(fields: staffFields.toList()).watch().map(_differences);
+  Stream<List<StaffDifference>> watchDifferences() => _db.staffChanges(fields: staffFields.toList()).watch().map(_differences);
 
-  /// The owner has looked at the differences of one employee. They are gone on every device after sync.
-  Future<void> lookedAt({required Employee by, required RecordId employee}) => _recorder.save(() async {
-    if ((await present(by)).role != Role.owner) throw const NotAllowed('looking at differences');
-    final row = await _row(employee);
-    final open = await _openChanges(employee);
-    return OperationBody(
-      kind: 'employee.differences_seen',
-      by: by.id,
-      rows: [
-        for (final change in open)
-          if (!change.isSettled && open.any((other) => other.field == change.field && other.id != change.id))
-            _settled(row.branch, by, change.id),
-      ],
-    );
-  });
+  /// The owner has looked at these differences of one employee. They are gone on every device after sync.
+  Future<void> lookedAt({required Employee by, required RecordId employee, required Iterable<StaffDifference> seen}) =>
+      _recorder.save(() async {
+        if ((await present(by)).role != Role.owner) throw const NotAllowed('looking at differences');
+        final row = await _row(employee);
+        final changes = await _changesOf(employee);
+        return OperationBody(
+          kind: 'employee.differences_seen',
+          by: by.id,
+          rows: [
+            for (final change in changes)
+              if (!change.isSettled && seen.any((difference) => difference.id == change.id)) _settled(row.branch, by, change.id),
+          ],
+        );
+      });
 
   /// What [somebody] may do at this moment, by the database and not by what their screen was drawn with.
   Future<StaffManager> present(Employee somebody) async {
@@ -530,12 +553,13 @@ final class People {
     required StaffManager manager,
     required EmployeeRow row,
   }) async {
-    final open = [
-      for (final change in await _openChanges(row.id))
-        if (values.containsKey(change.field) && !change.isSettled) change,
+    final changes = [
+      for (final change in await _changesOf(row.id))
+        if (values.containsKey(change.field)) change,
     ];
-    final differences = _differing(open).map((pair) => pair.$1.id).toSet();
-    final counting = {for (final field in values.keys) open.where((change) => change.field == field).firstOrNull?.id};
+    final open = _open(changes).where((change) => !change.isSettled).toList();
+    final differences = _differing(changes).map((found) => found.loser.id).toSet();
+    final counting = {for (final field in values.keys) _open(changes).where((change) => change.field == field).firstOrNull?.id};
     return (
       [for (final MapEntry(key: field, :value) in values.entries) await _recorder.change('employees', row.id, field, value)],
       [
@@ -546,29 +570,68 @@ final class People {
     );
   }
 
-  Future<List<_OpenChange>> _openChanges(RecordId employee) async => [
-    for (final change in (await _db.openStaffChanges(fields: staffFields.toList()).get()).map(_OpenChange.of))
+  Future<List<_StaffChange>> _changesOf(RecordId employee) async => [
+    for (final change in (await _db.staffChanges(fields: staffFields.toList()).get()).map(_StaffChange.of))
       if (change.record == employee) change,
   ];
 
-  static List<StaffDifference> _differences(List<OpenStaffChangesResult> rows) => [
-    for (final (loser, winner) in _differing(rows.map(_OpenChange.of)))
-      StaffDifference(
-        employee: loser.record,
-        what: StaffField.of(loser.field),
-        earlier: loser.value,
-        earlierBy: loser.by,
-        later: winner.value,
-        laterBy: winner.by,
-      ),
-  ];
+  /// Those that no other change replaces, the one that counts first.
+  static List<_StaffChange> _open(List<_StaffChange> changes) {
+    final replaced = {for (final change in changes) change.replaces};
+    return [
+      for (final change in changes)
+        if (!replaced.contains(change.id)) change,
+    ];
+  }
 
-  /// Each open change that lost against another person's with another value, with the one that counts.
-  static Iterable<(_OpenChange, _OpenChange)> _differing(Iterable<_OpenChange> changes) sync* {
-    final counting = <(RecordId, String), _OpenChange>{};
-    for (final change in changes) {
+  static List<StaffDifference> _differences(List<StaffChangesResult> rows) {
+    final changes = [for (final row in rows) _StaffChange.of(row)];
+    return [
+      for (final (:loser, :against, :winner) in _differing(changes))
+        if (changes.indexOf(against) < changes.indexOf(loser))
+          _difference(earlier: loser, later: against, loser: loser, winner: winner)
+        else
+          _difference(earlier: against, later: loser, loser: loser, winner: winner),
+    ];
+  }
+
+  static StaffDifference _difference({
+    required _StaffChange earlier,
+    required _StaffChange later,
+    required _StaffChange loser,
+    required _StaffChange winner,
+  }) => StaffDifference(
+    id: loser.id,
+    employee: loser.record,
+    what: StaffField.of(loser.field),
+    earlier: earlier.value,
+    earlierBy: earlier.by,
+    later: later.value,
+    laterBy: later.by,
+    counting: winner.value,
+  );
+
+  /// Each open change that lost, with another person's other value that it did not see, and the change that counts.
+  ///
+  /// The other value may have been changed again since, even to the value that lost: the owner is told all the same,
+  /// because otherwise whoever won could take the notice away from them.
+  static Iterable<({_StaffChange loser, _StaffChange against, _StaffChange winner})> _differing(List<_StaffChange> changes) sync* {
+    final byId = {for (final change in changes) change.id: change};
+    Iterable<_StaffChange> back(_StaffChange change) sync* {
+      for (_StaffChange? at = change; at != null; at = byId[at.replaces]) {
+        yield at;
+      }
+    }
+
+    final counting = <(RecordId, String), _StaffChange>{};
+    for (final change in _open(changes)) {
       final winner = counting.putIfAbsent((change.record, change.field), () => change);
-      if (!change.isSettled && change.value != winner.value && change.by != winner.by) yield (change, winner);
+      if (change.isSettled || winner == change) continue;
+      final known = back(change).toSet();
+      final against = back(winner)
+          .where((other) => !known.contains(other) && other.value != change.value && other.by != change.by)
+          .firstOrNull;
+      if (against != null) yield (loser: change, against: against, winner: winner);
     }
   }
 

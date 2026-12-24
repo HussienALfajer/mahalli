@@ -9,6 +9,7 @@ import 'package:mahalli_sync/mahalli_sync.dart';
 import '../app/scope.dart';
 import '../design/controls.dart';
 import '../design/look.dart';
+import '../design/states.dart';
 import '../l10n/generated/strings.dart';
 
 /// One thing at a time: a form that is working takes no second press.
@@ -36,6 +37,30 @@ mixin Working<T extends StatefulWidget> on State<T> {
       failure = problem;
     });
   }
+}
+
+/// Says at the top of a form that it was not saved. Whoever pressed the button may stand far below, so the form scrolls up.
+final class FailureBand extends StatefulWidget {
+  const FailureBand({required this.title, required this.body, super.key});
+
+  final String title;
+  final String body;
+
+  @override
+  State<FailureBand> createState() => _FailureBandState();
+}
+
+final class _FailureBandState extends State<FailureBand> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Scrollable.maybeOf(context)?.position.jumpTo(0);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => NoticeBand(title: widget.title, body: widget.body);
 }
 
 /// Why the server, or the way to it, said no, and what to do now.
@@ -76,11 +101,13 @@ AppField pinField({
   required PinOwner owner,
   required VoidCallback onChanged,
   VoidCallback? onDone,
+  String? help,
   String? error,
   bool autofocus = false,
 }) => AppField(
   key: ValueKey(key),
   label: label,
+  help: help,
   controller: controller,
   error: error,
   onChanged: (_) => onChanged(),

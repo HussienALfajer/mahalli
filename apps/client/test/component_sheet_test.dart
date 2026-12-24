@@ -100,7 +100,7 @@ final class _Sheet {
 
 final _sheets = <String, _Sheet>{
   'button': const _Sheet(_Buttons(), width: 960),
-  'icon-button-and-menu': _Sheet(const _IconButtons(), least: 540, open: (tester) => tester.tap(find.byTooltip('المزيد'))),
+  'icon-button': const _Sheet(_IconButtons()),
   'choice-tile': const _Sheet(_Choices()),
   'text-field': const _Sheet(_Fields()),
   'side-menu': const _Sheet(_Menu()),
@@ -304,18 +304,6 @@ final class _IconButtons extends StatelessWidget {
     for (final (name, states) in _held)
       (name, IconButton(onPressed: () {}, statesController: WidgetStatesController(states), icon: const Icon(Icons.copy_outlined))),
     ('معطّل', const IconButton(onPressed: null, icon: Icon(Icons.copy_outlined))),
-    (
-      'قائمة مفتوحة',
-      PopupMenuButton<int>(
-        tooltip: 'المزيد',
-        icon: const Icon(Icons.more_vert),
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: 1, child: Text('إضافة جهاز عمل')),
-          PopupMenuItem(value: 2, child: Text('تراخيص البرمجيات')),
-          PopupMenuItem(value: 3, child: Text('تسجيل الخروج')),
-        ],
-      ),
-    ),
   ]);
 }
 
@@ -558,6 +546,12 @@ final class _Links extends StatelessWidget {
       'اسم فقط',
       Panel(
         child: LinkRow(title: 'تراخيص البرمجيات', icon: Icons.description_outlined, onTap: () {}),
+      ),
+    ),
+    (
+      'يفعل شيئًا فورًا',
+      Panel(
+        child: LinkRow(title: 'تسجيل الخروج', icon: signOutIcon, isAction: true, onTap: () {}),
       ),
     ),
     (

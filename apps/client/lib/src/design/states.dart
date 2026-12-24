@@ -56,7 +56,12 @@ final class NoticeBand extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: look.strong.colored(ink)),
-                    Text(body, style: look.body),
+                    // Several things that happened stand apart.
+                    for (final line in body.split('\n'))
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(top: AppSpace.s4),
+                        child: Text(line, style: look.body),
+                      ),
                     if (action case final String action)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(top: AppSpace.s8),

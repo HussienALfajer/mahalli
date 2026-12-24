@@ -146,6 +146,8 @@ void testStaffScreens(Screen screen) {
     await app.openSettings(strings.staff);
     await app.tapText(strings.addEmployee);
     await app.matches('new-employee');
+    await app.type('employeeName', 'ا' * 41);
+    await app.matches('new-employee-long-name');
     await app.type('employeeName', 'سامر');
     await app.tapText(strings.roleSeller);
     await app.matches('new-employee-taken');
@@ -266,21 +268,21 @@ void testStaffScreens(Screen screen) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     });
     final facts = (await app.tester.runAsync(() async => ShopFacts(again.shop)))!;
-    Future<void> show(String image, Widget page) async {
+    Future<void> show(String image, {Future<void> Function()? then}) async {
       final navigator = app.tester.state<NavigatorState>(find.byType(Navigator).first);
       final route = MaterialPageRoute<void>(
-        builder: (_) => ShopScope(shop: shop.shop, session: shop.session, facts: facts, child: page),
+        builder: (_) => ShopScope(shop: shop.shop, session: shop.session, facts: facts, child: const Frame()),
       );
       unawaited(navigator.push(route));
       await app.settle();
+      await then?.call();
       await app.matches(image);
       navigator.pop();
       await app.settle();
     }
 
-    final home = HomeScreen(person: shop.session.person!, facts: facts, onStaff: () {});
-    await show('home-loading', home);
-    await show('staff-loading', const StaffScreen());
+    await show('home-loading');
+    await show('staff-loading', then: () => app.openSettings(strings.staff));
     await app.tester.runAsync(() async {
       release.complete();
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -298,5 +300,82 @@ void testStaffScreens(Screen screen) {
     await app.matches('home-failed');
     await app.openSettings(strings.staff);
     await app.matches('staff-failed');
+  });
+
+  testScreen('nothing can be saved', screen, (app) async {
+    await app.startWithShop(fill: (shop, owner) => shop.addStaff(owner, 'سامر'));
+    await app.signInAs('أحمد', ownerPin);
+    await app.fill();
+    await app.openSettings(strings.staff);
+    await app.tapText('سامر');
+    await app.tapText(strings.permissionRefund);
+    await app.tapText(strings.saveChanges);
+    expect(find.text(strings.notSavedYet), findsOneWidget);
+    await app.matches('employee-failed');
+    await app.tap(find.byTooltip(strings.back));
+    await app.tapText(strings.leaveUnsaved);
+    await app.tapText(strings.addEmployee);
+    await app.type('employeeName', 'ليث');
+    await app.tapText(strings.roleTechnician);
+    await app.tester.ensureVisible(find.text(strings.permissionExportData));
+    await app.tapText(strings.addTheEmployee);
+    expect(find.text(strings.employeeNotAdded).hitTestable(), findsOneWidget, reason: 'the form was at its end');
+    await app.matches('new-employee-failed');
+    await app.tap(find.byTooltip(strings.back));
+    await app.tapText(strings.leaveUnsaved);
+    if (isPhone) {
+      await app.openPlace(strings.more);
+      await app.tapText(strings.account);
+    } else {
+      // Under the places of the side menu; the list of the staff has the same name.
+      await app.tap(find.descendant(of: app.places, matching: find.text('أحمد')));
+    }
+    await app.tapText(strings.changePin);
+    await app.type('presentPin', ownerPin);
+    await app.type('newPin', '739152');
+    await app.type('newPinAgain', '739152');
+    await app.tapText(strings.savePin);
+    expect(find.text(strings.notSavedYet), findsOneWidget);
+    await app.matches('change-pin-failed');
+  });
+
+  testScreen('a temporary PIN that cannot be replaced, and a PIN that was changed', screen, (app) async {
+    late String temporary;
+    await app.startWithShop(
+      fill: (shop, owner) async => temporary = await shop.people.add(by: owner, name: 'سامر', role: Role.seller),
+    );
+    await app.signInAs('أحمد', ownerPin);
+    if (isPhone) {
+      await app.openPlace(strings.more);
+      await app.tapText(strings.account);
+    } else {
+      // Under the places of the side menu; the list of the staff has the same name.
+      await app.tap(find.descendant(of: app.places, matching: find.text('أحمد')));
+    }
+    await app.tapText(strings.changePin);
+    await app.type('presentPin', ownerPin);
+    await app.type('newPin', '739152');
+    await app.type('newPinAgain', '739152');
+    await app.tapText(strings.savePin);
+    expect(find.text(strings.pinChanged), findsOneWidget);
+    await app.matches('account-pin-changed');
+    await app.forgetMessages();
+    await signOut(app);
+    await app.signInAs('سامر', temporary);
+    await app.fill();
+    for (final field in ['newPin', 'newPinAgain']) {
+      await app.type(field, '7315');
+    }
+    await app.tapText(strings.savePinAndEnter);
+    expect(find.text(strings.notSavedYet), findsOneWidget);
+    await app.matches('choose-pin-failed');
+  });
+
+  testScreen('the settings of a shop that is connected', screen, (app) async {
+    await app.startWithShop();
+    await app.signIn();
+    await app.connect();
+    await app.openPlace(strings.placeSettings);
+    await app.matches('settings-connected');
   });
 }

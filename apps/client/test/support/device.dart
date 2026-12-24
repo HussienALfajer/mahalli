@@ -231,6 +231,11 @@ final class TestApp {
     return result as T;
   }
 
+  /// From now on nothing can be saved, as on a device that is full.
+  Future<void> fill() => tester.runAsync(
+    () => shop.database.customStatement("CREATE TEMP TRIGGER full BEFORE INSERT ON main.operations BEGIN SELECT RAISE(ABORT, 'full'); END"),
+  );
+
   Finder get places => screen.density == Density.desk ? find.byType(SideMenu) : find.byType(PlaceBar);
 
   /// On a phone only the first page of a place has the bar, so this goes back to it.

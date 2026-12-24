@@ -124,6 +124,7 @@ final class LinkRow extends StatelessWidget {
     this.about,
     this.chips = const [],
     this.count,
+    this.isAction = false,
     this.states,
     super.key,
   });
@@ -139,6 +140,9 @@ final class LinkRow extends StatelessWidget {
 
   /// How many there are, already written.
   final String? count;
+
+  /// It does something at once instead of opening a page, so it has no arrow.
+  final bool isAction;
 
   /// Lets the component sheet show a state without a pointer or a keyboard.
   final WidgetStatesController? states;
@@ -176,7 +180,7 @@ final class LinkRow extends StatelessWidget {
               if (marks != null && look.isDesk) marks,
               if (count case final String count) Text(count, style: look.strong),
               // The arrow turns by itself in a right-to-left screen.
-              const Icon(Icons.chevron_right),
+              if (!isAction) const Icon(Icons.chevron_right),
             ],
           ),
         ),

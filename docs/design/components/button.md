@@ -34,6 +34,7 @@ Code: `AppButton`, `ButtonKind`, `FinishArea` in `apps/client/lib/src/design/con
 | `icon` | Before the words. For the actions a person looks for by shape: new, scan, print |
 | `busy`, `busyLabel` | While the work runs: progress and other words, the same width |
 | `whyNot` | What is missing, below the button while it cannot be pressed |
+| `shortcut` | The key that does the same, such as F3, after the words. On Windows only |
 | `states` | Shows a state in the component sheet without a pointer. No screen sets it |
 
 `FinishArea`

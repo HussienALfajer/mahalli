@@ -167,6 +167,20 @@ void main() {
     await expectAllowed(false, 'a manager and themselves', () => people.change(by: manager, employee: manager.id, name: 'أنا'));
     await expectAllowed(false, 'a manager and themselves', () => people.suspend(by: manager, employee: manager.id));
 
+    // What a manager does not hold is refused together with what they may do as well, and nothing of it is saved.
+    await expectAllowed(
+      false,
+      'a manager adds with a permission they lack',
+      () => people.add(by: manager, name: 'خامس', role: Role.technician, switches: {Permission.seePasscodes: true}),
+    );
+    final (changed, _) = await device.addStaff('سادس');
+    await expectAllowed(
+      false,
+      'a manager gives a role with a permission they lack',
+      () => people.change(by: manager, employee: changed.id, role: Role.technician, switches: {Permission.seePasscodes: true}),
+    );
+    expect((await device.staff(changed.id)).role, Role.seller);
+
     // Somebody whose role was taken away may no longer, whatever their screen still says.
     await people.change(by: device.person, employee: manager.id, role: Role.seller);
     await expectAllowed(false, 'a former manager', () => people.add(by: manager, name: 'ثالث', role: Role.seller));
@@ -366,9 +380,10 @@ void main() {
         await second.shop.people.change(by: manager, employee: seller.id, switches: {Permission.seeCost: false});
         await _sync([first, second]);
         expect(await first.shop.people.watchDifferences().first, hasLength(1));
-        await expectLater(second.shop.people.lookedAt(by: manager, employee: seller.id), throwsA(isA<NotAllowed>()));
+        await expectLater(second.shop.people.lookedAt(by: manager, employee: seller.id, seen: const []), throwsA(isA<NotAllowed>()));
 
-        await first.shop.people.lookedAt(by: first.person, employee: seller.id);
+        final seen = await first.shop.people.watchDifferences().first;
+        await first.shop.people.lookedAt(by: first.person, employee: seller.id, seen: seen);
         await _sync([first, second]);
         for (final device in [first, second]) {
           expect(await device.shop.people.watchDifferences().first, isEmpty);
@@ -379,6 +394,63 @@ void main() {
         expect(await first.shop.people.watchDifferences().first, isEmpty);
       });
     }
+
+    for (final managerIsLater in [true, false]) {
+      test(
+        'stay before the owner when the manager switches back and forth, ${managerIsLater ? 'the manager' : 'the owner'} last',
+        () async {
+          var time = DateTime.utc(2026, 12, 24, 8);
+          final (_, [first, second]) = await shopOn(2, now: () => time);
+          final (manager, _) = await first.addStaff('منى', role: Role.branchManager);
+          final (seller, _) = await first.addStaff('سامر', role: Role.accountant);
+          await _sync([first, second]);
+          Future<void> switchIt(TestDevice device, Employee by, bool on) async {
+            time = time.add(const Duration(minutes: 1));
+            await device.shop.people.change(by: by, employee: seller.id, switches: {Permission.refund: on});
+          }
+
+          // Off is where it starts, so the manager needs two changes to disagree.
+          Future<void> byOwner() => switchIt(first, first.person, true);
+          Future<void> byManager() async {
+            await switchIt(second, manager, true);
+            await switchIt(second, manager, false);
+          }
+
+          await (managerIsLater ? byOwner : byManager)();
+          await (managerIsLater ? byManager : byOwner)();
+          await _sync([first, second]);
+          expect(await first.shop.people.watchDifferences().first, hasLength(1));
+          for (final on in [managerIsLater, !managerIsLater, managerIsLater]) {
+            await switchIt(second, manager, on);
+            await _sync([first, second]);
+            for (final device in [first, second]) {
+              final [difference] = await device.shop.people.watchDifferences().first;
+              expect({difference.earlierBy, difference.laterBy}, {first.person.id, manager.id});
+              expect(difference.earlier, isNot(difference.later));
+              expect(difference.counting, on ? '1' : '0');
+              expect((await device.staff(seller.id)).may(Permission.refund), on);
+            }
+          }
+        },
+      );
+    }
+
+    test('leave a difference that was not on the screen', () async {
+      final (_, [first, second]) = await shopOn(2);
+      final (manager, _) = await first.addStaff('منى', role: Role.branchManager);
+      final (seller, _) = await first.addStaff('سامر');
+      await _sync([first, second]);
+      await second.shop.people.change(by: manager, employee: seller.id, role: Role.accountant);
+      await first.shop.people.change(
+        by: first.person,
+        employee: seller.id,
+        switches: {Permission.refund: true, Permission.adjustQuantity: true},
+      );
+      await _sync([first, second]);
+      final [shown, other] = await first.shop.people.watchDifferences().first;
+      await first.shop.people.lookedAt(by: first.person, employee: seller.id, seen: [shown]);
+      expect((await first.shop.people.watchDifferences().first).single.id, other.id);
+    });
 
     test('are no matter for the owner when both chose the same, not even after the next change', () async {
       final (_, [first, second]) = await shopOn(2);
@@ -430,5 +502,59 @@ void main() {
       expect(await device.shop.people.isPresentPin(seller.id, given), isTemporary || given == '7315');
       expect(await device.shop.people.isPresentPin(seller.id, '7315'), !isTemporary || given == '7315');
     }
+  });
+
+  test('BR-16: a temporary PIN does not become an own one, by whoever was signed in when it was given either', () async {
+    final (_, [device]) = await shopOn(1);
+    final (seller, _) = await device.addStaff('سامر');
+    final temporary = await device.shop.people.giveTemporaryPin(by: device.person, employee: seller.id);
+    await expectLater(device.shop.people.changeOwnPin(by: seller, present: temporary, pin: temporary), throwsA(isA<StillTemporary>()));
+    expect((await device.staff(seller.id)).pinIsTemporary, isTrue);
+    expect(await device.shop.people.changeOwnPin(by: seller, present: temporary, pin: '7315'), isA<SignedIn>());
+    expect((await device.staff(seller.id)).pinIsTemporary, isFalse);
+  });
+
+  test('BR-14: closing the application during the tenth wrong attempt does not avoid the stop', () async {
+    final (_, [device]) = await shopOn(1);
+    final (seller, pin) = await device.addStaff('سامر');
+    await device.shop.people.signIn(seller.id, '0000');
+    // What is stored when the program ends while the tenth PIN is being checked, and the wait has passed.
+    await device.shop.database.customStatement('UPDATE sign_in_attempts SET failures = 10, wait_until = NULL');
+    expect(await device.shop.people.signIn(seller.id, pin), isA<PinStopped>());
+    expect((await device.staff(seller.id)).isStopped, isTrue);
+    expect(await _audit(device, 'sign_in.stopped'), hasLength(1));
+  });
+
+  test('BR-13: somebody who is suspended while their PIN is being checked does not get in', () async {
+    final (_, [device]) = await shopOn(1);
+    final secrets = device.secrets;
+    await device.shop.close();
+    final slow = DeviceStore(
+      folder: device.folder,
+      secrets: secrets,
+      uptime: testUptime,
+      pinCheck: const PinCheck(memory: 65536, passes: 4),
+      inBackground: false,
+    );
+    final shop = ((await slow.open()) as ShopReady).shop;
+    final pin = await shop.people.add(by: device.person, name: 'سامر', role: Role.seller);
+    final seller = (await shop.people.watch().first).firstWhere((employee) => !employee.isOwner);
+    final trying = shop.people.signIn(seller.id, pin);
+    while (await shop.database.select(shop.database.signInAttempts).getSingleOrNull() == null) {}
+    await shop.people.suspend(by: device.person, employee: seller.id);
+    expect(await trying, isA<Suspended>());
+    await shop.close();
+    await device.restart();
+  });
+
+  test('BR-12: the name of the owner is held to the same length', () async {
+    final server = TestServer();
+    final device = TestDevice(server: server);
+    addTearDown(() async {
+      await device.dispose();
+      server.dispose();
+    });
+    await expectLater(device.store.createShop(shopName: 'محل', ownerName: 'ا' * 41, ownerPin: ownerPin), throwsA(isA<NameRefused>()));
+    await device.createShop();
   });
 }

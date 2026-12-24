@@ -48,4 +48,4 @@ Code: `ListRow`, `ListHead` in `apps/client/lib/src/design/rows.dart`.
 
 - Its images above, in both sizes, are compared on every run of `apps/client/test/component_sheet_test.dart`.
 - `entries-local` among the images of the screens, on both.
-- No row can be pressed yet. The first list that opens something adds that state here.
+- A row that is pressed is a [row that opens something](link-row.md).

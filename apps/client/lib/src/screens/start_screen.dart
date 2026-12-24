@@ -9,7 +9,6 @@ import '../app/scope.dart';
 import '../design/controls.dart';
 import '../design/look.dart';
 import '../design/page.dart';
-import '../design/states.dart';
 import '../design/tokens.g.dart';
 import '../design/values.dart';
 import '../design/writing.dart';
@@ -121,7 +120,11 @@ final class _CreateShopScreenState extends State<CreateShopScreen> with Working 
     final digits = Writing.of(context).count(PinOwner.owner.length);
     final pin = westernDigits(_pin.text);
     final shopNameError = _shopName.text.trim().isEmpty ? strings.shopNameMissing : null;
-    final ownerNameError = _ownerName.text.trim().isEmpty ? strings.ownerNameMissing : null;
+    final ownerNameError = switch (checkEmployeeName(_ownerName.text, others: const [])) {
+      null || NameProblem.taken => null,
+      NameProblem.empty => strings.ownerNameMissing,
+      NameProblem.tooLong => strings.employeeNameTooLong(Writing.of(context).count(longestEmployeeName)),
+    };
     final pinError = switch (checkNewPin(pin, PinOwner.owner)) {
       PinProblem.wrongLength => strings.pinWrongLength(digits),
       PinProblem.tooEasy => strings.pinTooEasy,
@@ -146,7 +149,7 @@ final class _CreateShopScreenState extends State<CreateShopScreen> with Working 
       title: strings.createShop,
       main: AppButton(strings.createShop, busy: working, busyLabel: strings.creatingShop, onPressed: create),
       children: [
-        if (failure case final String failure) NoticeBand(title: strings.createShopFailedTitle, body: failure),
+        if (failure case final String failure) FailureBand(title: strings.createShopFailedTitle, body: failure),
         AppField(
           key: const ValueKey('shopName'),
           label: strings.shopName,
@@ -271,7 +274,7 @@ final class _JoinShopScreenState extends State<JoinShopScreen> with Working, Ser
       title: strings.joinShop,
       main: AppButton(strings.join, busy: working, busyLabel: strings.joining, onPressed: _join),
       children: [
-        if (failure case final String failure) NoticeBand(title: strings.joinFailedTitle, body: failure),
+        if (failure case final String failure) FailureBand(title: strings.joinFailedTitle, body: failure),
         Text(strings.joinShopSteps(strings.placeSettings, strings.addWorkDevice, strings.connectShop), style: Look.of(context).body),
         ...serverFields(context, onDone: _join),
       ],
@@ -311,7 +314,7 @@ final class _ConnectScreenState extends State<ConnectScreen> with Working, Serve
       main: AppButton(strings.connect, busy: working, busyLabel: strings.connecting, onPressed: _connect),
       children: [
         Text(strings.connectShopAbout(thisDevice(strings, isDesk: look.isDesk)), style: look.body),
-        if (failure case final String failure) NoticeBand(title: strings.connectFailedTitle, body: failure),
+        if (failure case final String failure) FailureBand(title: strings.connectFailedTitle, body: failure),
         ...serverFields(context, onDone: _connect),
       ],
     );

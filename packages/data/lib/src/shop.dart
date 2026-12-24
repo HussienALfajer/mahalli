@@ -107,6 +107,7 @@ final class DeviceStore {
   /// Creates a shop on this device, in local mode: nothing leaves it.
   Future<Shop> createShop({required String shopName, required String ownerName, required String ownerPin}) async {
     if (checkNewPin(ownerPin, PinOwner.owner) case final PinProblem problem) throw ArgumentError('PIN refused: ${problem.name}');
+    if (checkEmployeeName(ownerName, others: const []) case final NameProblem problem) throw NameRefused(problem);
     await _requireEmpty();
     final check = await pinCheck.make(ownerPin);
     final db = await _newFile();

@@ -10,7 +10,6 @@ import '../design/controls.dart';
 import '../design/look.dart';
 import '../design/page.dart';
 import '../design/rows.dart';
-import '../design/states.dart';
 import '../design/tokens.g.dart';
 import '../design/values.dart';
 import '../design/writing.dart';
@@ -140,7 +139,7 @@ final class _SignOutTimeScreenState extends State<SignOutTimeScreen> with Workin
         title: strings.signOutAfter,
         children: [
           Text(strings.signOutAfterAbout(thisDevice(strings, isDesk: look.isDesk)), style: look.body),
-          if (failure case final String failure) NoticeBand(title: strings.notSavedYet, body: failure),
+          if (failure case final String failure) FailureBand(title: strings.notSavedYet, body: failure),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpace.s8,

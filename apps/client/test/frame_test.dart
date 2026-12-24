@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahalli/src/design/controls.dart';
 import 'package:mahalli/src/design/places.dart';
+import 'package:mahalli_data/mahalli_data.dart';
 import 'package:mahalli_rules/mahalli_rules.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -194,5 +195,16 @@ void main() {
     await app.tapText('ليث');
     expect(find.text(strings.permissionSeePasscodes), findsOneWidget);
     expect(await app.behind((people) async => (await people.watch().first).last.may(Permission.seePasscodes)), isTrue);
+  });
+
+  testScreen('a place that is drawn again under an open page has no arrow back afterwards', Screen.phone, (app) async {
+    late Employee owner;
+    await app.startWithShop(fill: (shop, by) async => owner = by);
+    await app.signIn();
+    await app.openSettings(strings.signOutAfter);
+    await app.behind((people) => people.add(by: owner, name: 'سامر', role: Role.seller));
+    await app.tap(find.byTooltip(strings.back));
+    expect(find.text(strings.staffCount('\u20662\u2069')), findsOneWidget);
+    expect(find.byTooltip(strings.back), findsNothing);
   });
 }

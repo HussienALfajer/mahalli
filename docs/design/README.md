@@ -182,7 +182,7 @@ Every component has a page: what it is for, when to use it and when not, its pro
 | Component | For |
 |---|---|
 | [Button](components/button.md) | Doing something |
-| [Icon button and menu](components/icon-button-and-menu.md) | What is done rarely |
+| [Icon button](components/icon-button.md) | A small thing beside the work |
 | [Choice tile](components/choice-tile.md) | Choosing one of a few large things |
 | [Text field](components/text-field.md) | Typing |
 | [Digit pad](components/digit-pad.md) | Typing a PIN |
@@ -190,6 +190,10 @@ Every component has a page: what it is for, when to use it and when not, its pro
 | [Identifier](components/identifier.md) | A number or a code that names something |
 | [Status chip](components/status-chip.md) | Where something stands |
 | [List row](components/list-row.md) | One of many: list and table |
+| [Row that opens something](components/link-row.md) | A line of the home, a person, a setting |
+| [Row with a switch](components/switch-row.md) | On or off |
+| [Side menu](components/side-menu.md) | The places, on Windows |
+| [Bar](components/place-bar.md) | The places, on a phone |
 | [Page and panel](components/page-and-panel.md) | The frame of a screen |
 | [Notice band](components/notice-band.md) | What went wrong, or needs attention |
 | [Empty, waiting, loading](components/empty-waiting-loading.md) | Nothing to show yet |

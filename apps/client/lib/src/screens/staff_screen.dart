@@ -241,7 +241,7 @@ final class _Permissions extends StatelessWidget {
     spacing: AppSpace.s8,
     children: [
       Semantics(header: true, child: Text(Strings.of(context).permissionsTitle, style: Look.of(context).strong)),
-      if (isPanel) Panel(child: child) else child,
+      if (isPanel) RowGroup(child: child) else child,
     ],
   );
 }
@@ -291,7 +291,7 @@ final class _NewEmployeeScreenState extends State<NewEmployeeScreen> with Workin
             onPressed: whyNot == null ? () => _add(person, facts) : null,
           ),
           children: [
-            if (failure case final String failure) NoticeBand(title: strings.employeeNotAdded, body: failure),
+            if (failure case final String failure) FailureBand(title: strings.employeeNotAdded, body: failure),
             nameField(context, nameProblem(facts), autofocus: true),
             roleTiles(context, manager: manager, chosen: role),
             if (role case final Role role)
@@ -390,7 +390,8 @@ final class _EmployeeScreenState extends State<EmployeeScreen> with Working, _St
     builder: (context, person, facts) {
       final employee = facts.personOf(widget.employee);
       if (employee == null) return const Scaffold(body: LoadingRows());
-      if (_filledWith == null || name.text == _filledWith) name.text = _filledWith = employee.name;
+      // Setting the same text again would move the cursor away from whoever is typing.
+      if (_filledWith != employee.name && (_filledWith == null || name.text == _filledWith)) name.text = _filledWith = employee.name;
 
       final strings = Strings.of(context);
       final manager = person.asManager;
@@ -429,7 +430,7 @@ final class _EmployeeScreenState extends State<EmployeeScreen> with Working, _St
                 )
               : null,
           children: [
-            if (failure case final String failure) NoticeBand(title: strings.notSavedYet, body: failure),
+            if (failure case final String failure) FailureBand(title: strings.notSavedYet, body: failure),
             if (employee.isStopped && mayChange)
               NoticeBand(
                 title: strings.pinStoppedTitle(named(employee.name)),
@@ -443,7 +444,7 @@ final class _EmployeeScreenState extends State<EmployeeScreen> with Working, _St
                 title: strings.differenceTitle(named(employee.name)),
                 body: differences.map((difference) => strings.difference(difference, person: who)).join('\n'),
                 action: strings.lookedAt,
-                onAction: () => _do(person, (people) => people.lookedAt(by: person, employee: employee.id)),
+                onAction: () => _do(person, (people) => people.lookedAt(by: person, employee: employee.id, seen: differences)),
               ),
             if (mayChange || isOwnersPage)
               nameField(context, nameProblem(facts, of: employee))
@@ -453,23 +454,24 @@ final class _EmployeeScreenState extends State<EmployeeScreen> with Working, _St
               roleTiles(context, manager: manager, chosen: role ?? employee.role, present: employee.role),
               if (role case final Role role) Text(strings.roleChangesPermissions(strings.role(role)), style: Look.of(context).body),
             ],
+            // A forgotten PIN is the most frequent reason to come here.
+            if (mayChange && !employee.isStopped)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppButton(
+                  strings.giveTemporaryPin,
+                  kind: ButtonKind.outlined,
+                  onPressed: () => _givePin(person, employee, isDirty: isDirty),
+                ),
+              ),
             if (employee.isOwner)
               Text(strings.ownerHoldsAll, style: Look.of(context).body)
             else
               permissionRows(context, facts, start: start, manager: mayChange ? manager : null),
             if (mayChange)
-              Wrap(
-                spacing: AppSpace.s8,
-                runSpacing: AppSpace.s8,
-                children: [
-                  if (!employee.isStopped)
-                    AppButton(
-                      strings.giveTemporaryPin,
-                      kind: ButtonKind.outlined,
-                      onPressed: () => _givePin(person, employee, isDirty: isDirty),
-                    ),
-                  AppButton(strings.suspendEmployee, kind: ButtonKind.danger, onPressed: () => _suspend(person, employee)),
-                ],
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppButton(strings.suspendEmployee, kind: ButtonKind.danger, onPressed: () => _suspend(person, employee)),
               ),
           ],
         ),

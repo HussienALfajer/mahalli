@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
 import 'controls.dart';
+import 'look.dart';
 import 'tokens.g.dart';
 
 /// A question before something that cannot be undone. The title is the question and the buttons are the answers.
@@ -29,16 +30,30 @@ final class QuestionDialog extends StatelessWidget {
   /// Something is cancelled or deleted.
   final bool isDestructive;
 
+  static const _width = 440.0;
+
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(question),
-    content: Text(explanation),
-    actionsOverflowButtonSpacing: AppSpace.s8,
-    actions: [
-      AppButton(no ?? Strings.of(context).back, kind: ButtonKind.outlined, onPressed: () => Navigator.of(context).pop(false)),
-      AppButton(yes, kind: isDestructive ? ButtonKind.dangerConfirm : ButtonKind.main, onPressed: () => Navigator.of(context).pop(true)),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final goesOn = AppButton(
+      yes,
+      kind: isDestructive ? ButtonKind.dangerConfirm : ButtonKind.main,
+      onPressed: () => Navigator.of(context).pop(true),
+    );
+    final stays = AppButton(no ?? Strings.of(context).back, kind: ButtonKind.outlined, onPressed: () => Navigator.of(context).pop(false));
+    final isDesk = Look.of(context).isDesk;
+    return AlertDialog(
+      constraints: isDesk ? const BoxConstraints(minWidth: _width, maxWidth: _width) : null,
+      title: Text(question),
+      content: Text(explanation),
+      actionsOverflowButtonSpacing: AppSpace.s8,
+      actions: isDesk
+          ? [stays, goesOn]
+          // On a phone both are as wide as the question and stand in the same place in every question.
+          : [
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpace.s8, children: [goesOn, stays]),
+            ],
+    );
+  }
 }
 
 /// Shows [dialog] and says whether the person goes on. A tap beside it means no.

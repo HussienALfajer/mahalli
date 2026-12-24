@@ -199,15 +199,14 @@ changesOfField: SELECT c.* FROM field_changes c
   WHERE c.target_table = :table AND c.record = :record AND c.field = :field
   ORDER BY min(o.made, coalesce(r.received, o.made)) DESC, c.device DESC, c.number DESC, c.id DESC;
 
--- The changes of the staff that no other change replaces, the one that counts first. More than one for a field means that
--- they were made without seeing each other.
-openStaffChanges: SELECT c.id, c.record, c.field, c.value, CAST(json_extract(o.body, '$.by') AS TEXT) AS made_by,
+-- Every change of the staff, the one that counts first. More than one for a field that no other replaces means that they
+-- were made without seeing each other.
+staffChanges: SELECT c.id, c.record, c.field, c.value, c.replaces, CAST(json_extract(o.body, '$.by') AS TEXT) AS made_by,
     EXISTS (SELECT 1 FROM settled_changes s WHERE s.field_change = c.id) AS is_settled
   FROM field_changes c
     INNER JOIN operations o ON o.device = c.device AND o.number = c.number
     LEFT JOIN receipts r ON r.device = c.device AND r.number = c.number
   WHERE c.target_table = 'employees' AND c.field IN :fields
-    AND NOT EXISTS (SELECT 1 FROM field_changes x WHERE x.replaces = c.id)
   ORDER BY min(o.made, coalesce(r.received, o.made)) DESC, c.device DESC, c.number DESC, c.id DESC;
 
 -- The latest moment anything known here counts as made.

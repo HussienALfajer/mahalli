@@ -6703,14 +6703,12 @@ abstract class _$ShopDatabase extends GeneratedDatabase {
     ).asyncMap(this.fieldChanges.mapFromRow);
   }
 
-  Selectable<OpenStaffChangesResult> openStaffChanges({
-    required List<String> fields,
-  }) {
+  Selectable<StaffChangesResult> staffChanges({required List<String> fields}) {
     var $arrayStartIndex = 1;
     final expandedfields = $expandVar($arrayStartIndex, fields.length);
     $arrayStartIndex += fields.length;
     return customSelect(
-      'SELECT c.id, c.record, c.field, c.value, CAST(json_extract(o.body, \'\$.by\') AS TEXT) AS made_by, EXISTS (SELECT 1 AS _c0 FROM settled_changes AS s WHERE s.field_change = c.id) AS is_settled FROM field_changes AS c INNER JOIN operations AS o ON o.device = c.device AND o.number = c.number LEFT JOIN receipts AS r ON r.device = c.device AND r.number = c.number WHERE c.target_table = \'employees\' AND c.field IN ($expandedfields) AND NOT EXISTS (SELECT 1 AS _c1 FROM field_changes AS x WHERE x.replaces = c.id) ORDER BY min(o.made, coalesce(r.received, o.made)) DESC, c.device DESC, c.number DESC, c.id DESC',
+      'SELECT c.id, c.record, c.field, c.value, c.replaces, CAST(json_extract(o.body, \'\$.by\') AS TEXT) AS made_by, EXISTS (SELECT 1 AS _c0 FROM settled_changes AS s WHERE s.field_change = c.id) AS is_settled FROM field_changes AS c INNER JOIN operations AS o ON o.device = c.device AND o.number = c.number LEFT JOIN receipts AS r ON r.device = c.device AND r.number = c.number WHERE c.target_table = \'employees\' AND c.field IN ($expandedfields) ORDER BY min(o.made, coalesce(r.received, o.made)) DESC, c.device DESC, c.number DESC, c.id DESC',
       variables: [for (var $ in fields) Variable<String>($)],
       readsFrom: {
         this.fieldChanges,
@@ -6719,13 +6717,17 @@ abstract class _$ShopDatabase extends GeneratedDatabase {
         this.receipts,
       },
     ).map(
-      (QueryRow row) => OpenStaffChangesResult(
+      (QueryRow row) => StaffChangesResult(
         id: FieldChanges.$converterid.fromSql(row.read<Uint8List>('id')),
         record: FieldChanges.$converterrecord.fromSql(
           row.read<Uint8List>('record'),
         ),
         field: row.read<String>('field'),
         value: row.readNullable<String>('value'),
+        replaces: NullAwareTypeConverter.wrapFromSql(
+          FieldChanges.$converterreplaces,
+          row.readNullable<Uint8List>('replaces'),
+        ),
         madeBy: row.read<String>('made_by'),
         isSettled: row.read<bool>('is_settled'),
       ),
@@ -10193,18 +10195,20 @@ class ListEntriesResult {
   });
 }
 
-class OpenStaffChangesResult {
+class StaffChangesResult {
   final RecordId id;
   final RecordId record;
   final String field;
   final String? value;
+  final RecordId? replaces;
   final String madeBy;
   final bool isSettled;
-  OpenStaffChangesResult({
+  StaffChangesResult({
     required this.id,
     required this.record,
     required this.field,
     this.value,
+    this.replaces,
     required this.madeBy,
     required this.isSettled,
   });

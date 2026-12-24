@@ -153,7 +153,7 @@ final class _ClockScreenState extends State<ClockScreen> with Working {
               onPressed: typed == null ? null : () => _set(typed),
             ),
       children: [
-        if (failure case final String failure) NoticeBand(title: strings.clockNotSavedTitle, body: failure),
+        if (failure case final String failure) FailureBand(title: strings.clockNotSavedTitle, body: failure),
         labelled(strings.shownNow, Text(moment(now), style: look.body)),
         // Not the main button: a time nobody looked at would go into every record that follows.
         if (isOutdated)

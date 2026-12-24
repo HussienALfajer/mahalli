@@ -15,6 +15,9 @@ final class PlaceEntry {
   final bool isOpen;
 }
 
+/// The arrow leaves towards the end of the line, as in every right-to-left screen. The one of Material does not turn.
+const signOutIcon = IconData(0xe3b3, fontFamily: 'MaterialIcons', matchTextDirection: true);
+
 const _openBar = BorderSide(color: AppColor.primary, width: 4);
 
 /// The places of the application on Windows, at the start of every screen, and below them the person who is working.
@@ -30,7 +33,7 @@ final class SideMenu extends StatelessWidget {
     super.key,
   });
 
-  static const width = 208.0;
+  static const width = 232.0;
 
   final String shopName;
   final List<PlaceEntry> entries;
@@ -88,7 +91,7 @@ final class SideMenu extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s8),
-                    child: IconButton(onPressed: onSignOut, icon: const Icon(Icons.logout), tooltip: Strings.of(context).signOut),
+                    child: IconButton(onPressed: onSignOut, icon: const Icon(signOutIcon), tooltip: Strings.of(context).signOut),
                   ),
                 ],
               ),

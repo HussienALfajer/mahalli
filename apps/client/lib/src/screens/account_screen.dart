@@ -9,7 +9,6 @@ import '../design/controls.dart';
 import '../design/look.dart';
 import '../design/page.dart';
 import '../design/rows.dart';
-import '../design/states.dart';
 import '../design/values.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
@@ -42,7 +41,7 @@ final class AccountScreen extends StatelessWidget {
               Text(strings.role(person.role), style: look.body.muted),
             ],
           ),
-          Panel(
+          RowGroup(
             child: LinkRow(
               icon: Icons.password_outlined,
               title: strings.changePin,
@@ -61,6 +60,9 @@ mixin _NewPin<T extends StatefulWidget> on Working<T> {
   final pinAgain = TextEditingController();
   var tried = false;
 
+  /// The one that turned out to be the temporary PIN.
+  String? temporary;
+
   String get typedPin => westernDigits(pin.text);
 
   @override
@@ -72,17 +74,19 @@ mixin _NewPin<T extends StatefulWidget> on Working<T> {
 
   bool isGood(PinOwner owner) => checkNewPin(typedPin, owner) == null && westernDigits(pinAgain.text) == typedPin;
 
-  List<Widget> newPinFields(BuildContext context, PinOwner owner, {required VoidCallback onDone, String? refused, bool autofocus = false}) {
+  List<Widget> newPinFields(BuildContext context, PinOwner owner, {required VoidCallback onDone, bool autofocus = false}) {
     final strings = Strings.of(context);
+    final length = strings.pinWrongLength(Writing.of(context).count(owner.length));
     final problem = switch (checkNewPin(typedPin, owner)) {
-      PinProblem.wrongLength => strings.pinWrongLength(Writing.of(context).count(owner.length)),
+      PinProblem.wrongLength => length,
       PinProblem.tooEasy => strings.pinTooEasy,
-      null => refused,
+      null => temporary != null && typedPin == temporary ? strings.pinIsTemporary : null,
     };
     return [
       pinField(
         key: 'newPin',
         label: strings.newPin,
+        help: length,
         controller: pin,
         owner: owner,
         error: tried ? problem : null,
@@ -111,9 +115,6 @@ final class ChoosePinScreen extends StatefulWidget {
 }
 
 final class _ChoosePinScreenState extends State<ChoosePinScreen> with Working, _NewPin {
-  /// The one that turned out to be the temporary PIN.
-  String? _temporary;
-
   Future<void> _save() async {
     final ShopScope(:shop, :session, :person) = ShopScope.of(context);
     setState(() => tried = true);
@@ -123,7 +124,7 @@ final class _ChoosePinScreenState extends State<ChoosePinScreen> with Working, _
     final chosen = typedPin;
     await work(() async {
       if (await shop.people.isPresentPin(person.id, chosen)) {
-        _temporary = chosen;
+        temporary = chosen;
         return;
       }
       try {
@@ -143,20 +144,11 @@ final class _ChoosePinScreenState extends State<ChoosePinScreen> with Working, _
       return AppPage(
         title: strings.chooseOwnPin,
         main: AppButton(strings.savePinAndEnter, busy: working, busyLabel: strings.saving, onPressed: _save),
+        aside: AppButton(strings.signOut, kind: ButtonKind.text, onPressed: ShopScope.of(context).session.signOut),
         children: [
           Text(strings.chooseOwnPinAbout, style: Look.of(context).body),
-          if (failure case final String failure) NoticeBand(title: strings.notSavedYet, body: failure),
-          ...newPinFields(
-            context,
-            person.pinOwner,
-            autofocus: true,
-            refused: _temporary != null && typedPin == _temporary ? strings.pinIsTemporary : null,
-            onDone: _save,
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppButton(strings.signOut, kind: ButtonKind.text, onPressed: ShopScope.of(context).session.signOut),
-          ),
+          if (failure case final String failure) FailureBand(title: strings.notSavedYet, body: failure),
+          ...newPinFields(context, person.pinOwner, autofocus: true, onDone: _save),
         ],
       );
     },
@@ -205,7 +197,14 @@ final class _ChangePinScreenState extends State<ChangePinScreen> with Working, _
     final messenger = ScaffoldMessenger.of(context);
     final device = thisDevice(strings, isDesk: Look.of(context).isDesk);
     await work(() async {
-      final result = await shop.people.changeOwnPin(by: person, present: westernDigits(_present.text), pin: typedPin);
+      final SignInResult result;
+      final chosen = typedPin;
+      try {
+        result = await shop.people.changeOwnPin(by: person, present: westernDigits(_present.text), pin: chosen);
+      } on StillTemporary {
+        temporary = chosen;
+        return;
+      }
       if (!mounted) return;
       switch (result) {
         case SignedIn():
@@ -243,7 +242,7 @@ final class _ChangePinScreenState extends State<ChangePinScreen> with Working, _
             onPressed: mustWait ? null : _save,
           ),
           children: [
-            if (failure case final String failure) NoticeBand(title: strings.notSavedYet, body: failure),
+            if (failure case final String failure) FailureBand(title: strings.notSavedYet, body: failure),
             pinField(
               key: 'presentPin',
               label: strings.presentPin,

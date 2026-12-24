@@ -183,14 +183,6 @@ ThemeData appTheme(Density density) {
       trackOutlineColor: _chosenDay(AppColor.lineStrong, AppColor.primary),
       overlayColor: noFilm,
     ),
-    popupMenuTheme: PopupMenuThemeData(
-      color: AppColor.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        side: const BorderSide(color: AppColor.line),
-      ),
-      labelTextStyle: WidgetStatePropertyAll(look.body),
-    ),
     dialogTheme: DialogThemeData(
       backgroundColor: AppColor.surface,
       shape: dialog,

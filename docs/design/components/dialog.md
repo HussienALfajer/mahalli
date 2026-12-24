@@ -28,6 +28,7 @@ Code: `QuestionDialog`, `askFirst` in `apps/client/lib/src/design/dialog.dart`. 
 | `question` | The title, a question |
 | `explanation` | What changes and what stays |
 | `yes` | The answer that goes on, in the words of the action |
+| `no` | The answer that changes nothing; «رجوع» when left out |
 | `isDestructive` | That answer is red |
 
 `askFirst`
@@ -41,6 +42,9 @@ Code: `QuestionDialog`, `askFirst` in `apps/client/lib/src/design/dialog.dart`. 
 | State | Looks and behaves |
 |---|---|
 | Open | The screen behind it is dimmed |
+| Phone | Both answers as wide as the question, one below the other, the one that goes on first. So they stand in the same place in every question |
+| Windows | 440 wide, the answers beside each other |
+| The page it was asked on is taken away | The question goes with it |
 | Closed by a tap beside it, or Escape | Means no |
 
 ## Words

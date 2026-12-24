@@ -81,7 +81,7 @@ final class _JoiningCodeScreenState extends State<JoiningCodeScreen> with Workin
               onPressed: _ask,
             ),
       children: [
-        if (failure case final String failure) NoticeBand(title: strings.codeFailedTitle, body: failure),
+        if (failure case final String failure) FailureBand(title: strings.codeFailedTitle, body: failure),
         if (code != null && !isValid) NoticeBand(kind: BandKind.warn, title: strings.codeExpiredTitle, body: strings.codeExpiredBody),
         if (isValid) ...[
           Text(strings.addWorkDeviceSteps(strings.appName), style: look.body),

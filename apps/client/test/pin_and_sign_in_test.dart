@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mahalli/src/design/dialog.dart';
 import 'package:mahalli/src/design/places.dart';
 import 'package:mahalli_data/mahalli_data.dart';
 import 'package:mahalli_rules/mahalli_rules.dart';
@@ -220,7 +221,10 @@ void main() {
     await app.signInAs('منى');
     await app.openSettings(strings.staff);
     await app.tapText('سامر');
+    await app.tapText(strings.suspendEmployee);
+    expect(find.text(strings.suspendQuestion('\u2068سامر\u2069')), findsOneWidget);
     await app.behind((people) => people.change(by: owner, employee: mona.id, role: Role.seller));
+    expect(find.byType(QuestionDialog), findsNothing);
     expect(find.text(strings.noPermissionTitle), findsOneWidget);
     for (final name in ['سامر', 'أحمد', 'منى']) {
       expect(find.text(name, skipOffstage: false), findsNothing);
@@ -249,11 +253,40 @@ void main() {
     await app.tapText(strings.staffDifferences);
     expect(find.text(strings.chipLookAtPermissions), findsOneWidget);
     await app.tapText('سامر');
-    final line = strings.differenceLine(strings.permissionRefund, strings.yes, '\u2068أحمد\u2069', strings.no, '\u2068منى\u2069');
+    final line = strings.differenceLine(
+      strings.permissionRefund,
+      strings.yes,
+      '\u2068أحمد\u2069',
+      strings.no,
+      '\u2068منى\u2069',
+      strings.no,
+    );
     expect(find.text(line), findsOneWidget);
     await app.tapText(strings.lookedAt);
     expect(find.text(line), findsNothing);
     await app.openPlace(strings.placeHome);
     expect(find.text(strings.nothingWaits), findsOneWidget);
+  });
+
+  testScreen('BR-16: whoever was signed in when they got a temporary PIN cannot keep it as their own', Screen.phone, (app) async {
+    late Employee owner;
+    late Employee samer;
+    await app.startWithShop(
+      fill: (shop, by) async {
+        owner = by;
+        samer = await shop.addStaff(by, 'سامر');
+      },
+    );
+    await app.signInAs('سامر');
+    final temporary = await app.behind((people) => people.giveTemporaryPin(by: owner, employee: samer.id));
+    await app.openPlace(strings.more);
+    await app.tapText(strings.account);
+    await app.tapText(strings.changePin);
+    for (final field in ['presentPin', 'newPin', 'newPinAgain']) {
+      await app.type(field, temporary);
+    }
+    await app.tapText(strings.savePin);
+    expect(find.text(strings.pinIsTemporary), findsOneWidget);
+    expect(find.text(strings.pinChanged), findsNothing);
   });
 }

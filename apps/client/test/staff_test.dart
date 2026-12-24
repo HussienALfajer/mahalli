@@ -147,4 +147,25 @@ void main() {
     await app.signIn(pin);
     expect(find.text(strings.chooseOwnPin), findsOneWidget);
   });
+
+  testScreen('typing in the middle of a name keeps its place', Screen.phone, (app) async {
+    await app.startWithShop(fill: (shop, owner) => shop.addStaff(owner, 'سامر'));
+    await app.signInAs('أحمد', ownerPin);
+    await app.openSettings(strings.staff);
+    await app.tapText('سامر');
+    await app.type('employeeName', 'سام');
+    const again = TextEditingValue(text: 'سامر', selection: TextSelection.collapsed(offset: 4));
+    app.tester.testTextInput.updateEditingValue(again);
+    await app.settle();
+    expect(app.tester.widget<EditableText>(find.byType(EditableText)).controller.selection, again.selection);
+  });
+
+  testScreen('BR-12: a shop is not created with a name that is too long', Screen.phone, (app) async {
+    await app.start();
+    await app.open();
+    await app.tapText(strings.createShop);
+    await app.type('ownerName', 'ا' * 41);
+    await app.tapText(strings.createShop);
+    expect(find.text(strings.employeeNameTooLong('\u206640\u2069')), findsOneWidget);
+  });
 }

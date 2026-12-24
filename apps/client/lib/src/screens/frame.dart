@@ -85,6 +85,12 @@ final class _FrameState extends State<Frame> {
     if (await _mayLeave()) session.signOut();
   }
 
+  /// A question about somebody goes with the page it was asked on.
+  void _closeQuestions(BuildContext context) {
+    final navigator = Navigator.of(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) => navigator.popUntil((route) => route.isFirst));
+  }
+
   void _openAccount() {
     final navigator = _navigator.currentState;
     // «No permission» stands there.
@@ -117,6 +123,7 @@ final class _FrameState extends State<Frame> {
       final places = openPlaces(role: person.role, permissions: person.permissions, features: facts.features, built: widget.content.built);
       final inBar = barPlaces(person.role, places);
       final isAllowed = _open == null || places.contains(_open);
+      if (!isAllowed) _closeQuestions(context);
       PlaceEntry entry(Place place) =>
           PlaceEntry(label: strings.place(place), icon: placeIcon(place), isOpen: place == _open, onTap: () => _go(place));
       final page = _FrameScope(
@@ -302,13 +309,7 @@ final class _More extends StatelessWidget {
               const Divider(),
               LinkRow(title: strings.account, icon: Icons.badge_outlined, onTap: scope.frame._openAccount),
               const Divider(),
-              Padding(
-                padding: const EdgeInsetsDirectional.all(AppSpace.s8),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppButton(strings.signOut, kind: ButtonKind.text, icon: Icons.logout, onPressed: scope.frame._signOut),
-                ),
-              ),
+              LinkRow(title: strings.signOut, icon: signOutIcon, isAction: true, onTap: scope.frame._signOut),
             ],
           ),
         ),

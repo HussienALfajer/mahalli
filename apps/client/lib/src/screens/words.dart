@@ -55,12 +55,19 @@ extension RoleWords on Strings {
 
   /// One difference between two people, in one line.
   String difference(StaffDifference difference, {required String Function(StaffDifference, {required bool isLater}) person}) {
-    final (what, earlier, later) = switch (difference.what) {
-      RoleField() => (roleTitle, role(Role.of(difference.earlier)), role(Role.of(difference.later))),
-      SuspensionField() => (suspension, yesOrNo(difference.earlier == '1'), yesOrNo(difference.later == '1')),
-      PermissionField(permission: final about) => (permission(about), yesOrNo(difference.earlier == '1'), yesOrNo(difference.later == '1')),
+    final (what, write) = switch (difference.what) {
+      RoleField() => (roleTitle, (String value) => role(Role.of(value))),
+      SuspensionField() => (suspension, (String value) => yesOrNo(value == '1')),
+      PermissionField(permission: final about) => (permission(about), (String value) => yesOrNo(value == '1')),
     };
-    return differenceLine(what, earlier, person(difference, isLater: false), later, person(difference, isLater: true));
+    return differenceLine(
+      what,
+      write(difference.earlier),
+      person(difference, isLater: false),
+      write(difference.later),
+      person(difference, isLater: true),
+      write(difference.counting),
+    );
   }
 }
 
