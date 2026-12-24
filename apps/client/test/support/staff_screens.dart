@@ -20,25 +20,29 @@ const _names = {Role.owner: 'أحمد', Role.branchManager: 'منى', Role.selle
 FrameContent _later(Role role) {
   HomeLine line(IconData icon, StatusKind kind, String title, {String? about, int? count}) =>
       HomeLine(icon: icon, kind: kind, title: title, about: about, count: count, onTap: () {});
-  HomeJob job(String label, IconData icon) => HomeJob(label: label, icon: icon, onTap: () {});
+  HomeJob job(String label, IconData icon, {bool isMain = false}) => HomeJob(label: label, icon: icon, onTap: () {}, isMain: isMain);
   final box = line(Icons.error_outline, StatusKind.bad, 'صندوق لم يُقفل أمس', about: 'الصندوق الرئيسي');
   final late = line(Icons.error_outline, StatusKind.bad, 'تذاكر متأخرة', about: 'أقدمها منذ يومين', count: 2);
   final ready = line(Icons.check, StatusKind.done, 'جاهزة للتسليم', about: 'زبونان لم يُبلَّغا بعد', count: 6);
   final promised = line(Icons.schedule_outlined, StatusKind.waiting, 'وعدوا بالدفع اليوم', count: 3);
   final missing = line(Icons.inventory_2_outlined, StatusKind.waiting, 'قائمة النواقص', about: 'أصناف قاربت النفاد', count: 5);
   final suppliers = line(Icons.schedule_outlined, StatusKind.waiting, 'مستحق لموردين هذا الأسبوع', count: 2);
-  final sale = job('بيع جديد', Icons.receipt_long_outlined);
-  final repair = job('استلام صيانة', Icons.build_outlined);
+  final sale = job('بيع جديد', Icons.receipt_long_outlined, isMain: true);
+  final repair = job('استلام صيانة', Icons.build_outlined, isMain: role == Role.technician);
   final figures = job('أرقام اليوم', Icons.bar_chart_outlined);
   final payment = job('قبض دفعة', Icons.payments_outlined);
   final (lines, jobs) = switch (role) {
-    Role.owner ||
-    Role.branchManager => ([box, late, ready, promised, missing], [sale, figures, repair, job('سعر الصرف', Icons.swap_horiz)]),
+    Role.owner || Role.branchManager => ([box, late, ready, promised, missing], [sale, figures, repair]),
     Role.seller => ([late, ready, promised], [sale, repair, job('شحن رصيد', Icons.sim_card_outlined), payment]),
     Role.technician => ([late, ready], [repair]),
     Role.accountant => (
       [box, suppliers, promised],
-      [job('الإقفال اليومي', Icons.account_balance_wallet_outlined), payment, job('مصروف', Icons.account_balance_wallet_outlined), figures],
+      [
+        job('الإقفال اليومي', Icons.account_balance_wallet_outlined, isMain: true),
+        payment,
+        job('مصروف', Icons.account_balance_wallet_outlined),
+        figures,
+      ],
     ),
   };
   return FrameContent(built: Place.values.toSet(), lines: lines, jobs: jobs);

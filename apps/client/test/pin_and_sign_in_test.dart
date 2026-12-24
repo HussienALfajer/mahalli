@@ -115,6 +115,7 @@ void main() {
         await shop.addStaff(owner, 'بشار', role: Role.branchManager);
         await shop.addStaff(owner, 'سامر');
         await shop.addStaff(owner, 'منى', role: Role.branchManager);
+        await shop.recordRates(owner, market: 15750);
       },
     );
     for (final name in ['سامر', 'منى']) {
@@ -243,6 +244,7 @@ void main() {
         app.now = app.now.add(const Duration(minutes: 1));
         await shop.people.change(by: mona, employee: samer.id, switches: {Permission.refund: false});
         await shop.forgetOrder(samer);
+        await shop.recordRates(owner, market: 15750);
       },
     );
     await app.signInAs('منى');

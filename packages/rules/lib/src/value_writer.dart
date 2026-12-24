@@ -31,8 +31,8 @@ final class ValueWriter {
   static const _noBreakSpace = '\u00A0';
 
   /// `25,510 ل.س`: the number, then the currency on its left. Piastres are hidden when there are none.
-  String amount(Money money, {bool? decimals}) =>
-      '$_rtl${amountDigits(money, decimals: decimals)}$_noBreakSpace${symbolOf(money.currency)}$_end';
+  String amount(Money money, {bool? decimals, bool signed = false}) =>
+      '$_rtl${amountDigits(money, decimals: decimals, signed: signed)}$_noBreakSpace${symbolOf(money.currency)}$_end';
 
   /// The digits alone, for a column whose title carries the currency, or for the amount component. Not [grouped] is the
   /// way a person types them. A difference is [signed]: a plus says that it was added.
@@ -74,8 +74,11 @@ final class ValueWriter {
   /// When one amount of a column has a part smaller than one, all of them show their decimals.
   static bool columnNeedsDecimals(Iterable<Money> column) => column.any((money) => money.hasFraction);
 
-  /// A count: `1,250`.
-  String count(int value) => _isolated('${value < 0 ? '-' : ''}${_grouped(BigInt.from(value).abs().toString())}');
+  /// A count: `1,250`. Not [grouped] is the way a person types it.
+  String count(int value, {bool grouped = true}) {
+    final digits = BigInt.from(value).abs().toString();
+    return _isolated('${value < 0 ? '-' : ''}${grouped ? _grouped(digits) : digits}');
+  }
 
   /// `23/12/2026`
   String date(BusinessDate date) => _isolated('${_two(date.day)}/${_two(date.month)}/${date.year}');

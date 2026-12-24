@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
 
-/// The words of the staff and the places. One form of a role for everybody: no record says how somebody wants to be
+/// The words of the staff, the places and the rates. One form of a role for everybody: no record says how somebody wants to be
 /// addressed.
 extension RoleWords on Strings {
   String role(Role role) => switch (role) {
@@ -50,6 +50,8 @@ extension RoleWords on Strings {
     Place.reports => placeReports,
     Place.settings => placeSettings,
   };
+
+  String rateKind(RateKind kind) => kind == RateKind.market ? marketRate : officialRate;
 
   String yesOrNo(bool value) => value ? yes : no;
 

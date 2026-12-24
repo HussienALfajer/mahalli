@@ -14,11 +14,14 @@ import '../design/tokens.g.dart';
 import '../design/values.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
+import 'currency_screens.dart';
 import 'entries_screen.dart';
+import 'exchange_rate_screen.dart';
 import 'form_support.dart';
 import 'joining_code_screen.dart';
 import 'staff_screen.dart';
 import 'start_screen.dart';
+import 'words.dart';
 
 Route<void> staffRoute() => MaterialPageRoute<void>(
   settings: const RouteSettings(name: StaffScreen.name),
@@ -51,6 +54,19 @@ final class SettingsList extends StatelessWidget {
             about: count == 1 ? strings.staffAlone : strings.staffCount(Writing.of(context).count(count)),
             onTap: () => open(staffRoute()),
           ),
+          if (person.currencyRights.changesSettings)
+            LinkRow(
+              icon: Icons.payments_outlined,
+              title: strings.currency,
+              about: switch (facts.currency) {
+                null => null,
+                final ShopCurrency currency => strings.currencyAbout(
+                  strings.rateKind(currency.inUse),
+                  cashRounding(context, currency.rounding),
+                ),
+              },
+              onTap: () => openPage(const CurrencyScreen()),
+            ),
           LinkRow(
             icon: Icons.timer_outlined,
             title: strings.signOutAfter,
@@ -145,18 +161,10 @@ final class _SignOutTimeScreenState extends State<SignOutTimeScreen> with Workin
             spacing: AppSpace.s8,
             children: [
               for (final minutes in signOutChoices)
-                ChoiceTile(
+                OptionTile(
+                  title: signOutTime(context, minutes),
                   isChosen: minutes == facts.signOutAfter,
                   onTap: () => _choose(person, minutes),
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s16),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(signOutTime(context, minutes), style: look.strong)),
-                        if (minutes == facts.signOutAfter) const Icon(Icons.check, color: AppColor.text),
-                      ],
-                    ),
-                  ),
                 ),
             ],
           ),

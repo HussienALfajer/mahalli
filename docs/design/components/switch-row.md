@@ -24,7 +24,7 @@ Code: `SwitchRow` in `apps/client/lib/src/design/rows.dart`.
 | `label` | What is on or off |
 | `value` | On or off |
 | `onChanged` | Null: the value stands there as the word «نعم» or «لا» |
-| `note` | Below the label: why it cannot be changed |
+| `note` | Below the label: why it cannot be changed, or what it does when the label alone does not say it |
 
 ## States
 

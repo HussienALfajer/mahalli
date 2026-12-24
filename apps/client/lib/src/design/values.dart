@@ -10,18 +10,22 @@ import 'writing.dart';
 /// The only component that shows money. Alone, the currency stands smaller on the left of the number; in a column the
 /// title carries it.
 final class Amount extends StatelessWidget {
-  const Amount(this.money, {super.key}) : isTotal = false, inColumn = false, decimals = null;
+  const Amount(this.money, {this.decimals, this.inOldPounds = false, super.key}) : isTotal = false, inColumn = false;
 
   /// The one number a screen is about.
-  const Amount.total(this.money, {super.key}) : isTotal = true, inColumn = false, decimals = null;
-  const Amount.inColumn(this.money, {required bool this.decimals, super.key}) : isTotal = false, inColumn = true;
+  const Amount.total(this.money, {this.decimals, this.inOldPounds = false, super.key}) : isTotal = true, inColumn = false;
+  const Amount.inColumn(this.money, {required bool this.decimals, super.key}) : isTotal = false, inColumn = true, inOldPounds = false;
 
   final Money money;
   final bool isTotal;
   final bool inColumn;
 
-  /// Whether the column shows decimals; one amount that needs them makes all of them show two.
+  /// Whether two decimals are shown. In a column, one amount that needs them makes all of them show two; a rate always
+  /// does. Null: only when there are piastres.
   final bool? decimals;
+
+  /// Whether the same amount in old pounds stands below it. The shop decides (S-002, BR-20); USD never has one.
+  final bool inOldPounds;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +40,7 @@ final class Amount extends StatelessWidget {
         style: look.strong.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
       );
     }
-    return Text.rich(
+    final alone = Text.rich(
       TextSpan(
         text: digits,
         children: [TextSpan(text: '\u00A0${writer.symbolOf(money.currency)}', style: look.sectionTitle.muted)],
@@ -44,8 +48,20 @@ final class Amount extends StatelessWidget {
       style: isTotal ? look.total : look.amount,
       maxLines: 1,
     );
+    if (!inOldPounds || money.currency != Currency.syp) return alone;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        alone,
+        Text(oldPounds(context, money), style: look.body.muted),
+      ],
+    );
   }
 }
+
+/// «15,750 بالليرة القديمة»: an amount in new pounds, in the ones that a paper ledger or a habit still counts in.
+String oldPounds(BuildContext context, Money pounds) => Strings.of(context).inOldPounds(Writing.of(context).count(inOldPounds(pounds)));
 
 /// A document number, a code, an address, an IMEI: always left to right, always Western digits, copied by a long press.
 final class Identifier extends StatelessWidget {

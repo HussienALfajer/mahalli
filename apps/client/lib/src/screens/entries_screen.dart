@@ -16,6 +16,7 @@ import '../design/values.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
 import 'attention.dart';
+import 'columns.dart';
 import 'entry_form.dart';
 
 /// The list of trial entries of the walking skeleton. It leaves with the first real document (milestone M3).
@@ -90,7 +91,7 @@ final class _EntryList extends StatelessWidget {
     final head = strings.columnAmount(writer.symbolOf(Currency.syp));
     return LayoutBuilder(
       builder: (context, space) {
-        final wanted = [_widthOf(context, longest, look.strong), _widthOf(context, head, look.small)].reduce((a, b) => a > b ? a : b);
+        final wanted = columnWidth(context, longest: longest, title: head);
         final amountWidth = wanted.clamp(0, space.maxWidth * 0.45).ceilToDouble();
         final isTable = look.isDesk && space.maxWidth >= AppPage.panelWidth + 5 * AppSpace.s32;
 
@@ -206,17 +207,5 @@ final class _EntryList extends StatelessWidget {
         );
       },
     );
-  }
-
-  static double _widthOf(BuildContext context, String text, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    // Digits of equal width may be a little wider than the ones measured.
-    return width + AppSpace.s4;
   }
 }

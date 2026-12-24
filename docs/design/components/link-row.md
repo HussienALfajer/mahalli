@@ -14,7 +14,7 @@ Code: `LinkRow`, `PressArea` in `apps/client/lib/src/design/rows.dart`.
 
 ## When not to
 
-- For an action. That is a [button](button.md) with a verb. The one exception is an action that belongs to a list of rows, «تسجيل الخروج» under «المزيد»: `isAction`.
+- For an action. That is a [button](button.md) with a verb. What can be answered on the spot has one inside the row: `button`. The one exception is an action that belongs to a list of rows, «تسجيل الخروج» under «المزيد»: `isAction`.
 - For a table with columns: a [list row](list-row.md).
 
 ## Properties
@@ -31,6 +31,7 @@ Code: `LinkRow`, `PressArea` in `apps/client/lib/src/design/rows.dart`.
 | `chips` | Only where something asks for it. Below the title on a phone, beside it on Windows |
 | `count` | How many there are, before the arrow |
 | `isAction` | It does something at once, so it has no arrow |
+| `button` | An outlined [button](button.md) below the words, for what can be answered without opening anything: «السعر لم يتغيّر». The rest of the row still opens the page |
 | `states` | Shows a state in the component sheet. No screen sets it |
 
 `PressArea` is the surface under it, under a [row with a switch](switch-row.md) and under the places.
@@ -58,4 +59,5 @@ Code: `LinkRow`, `PressArea` in `apps/client/lib/src/design/rows.dart`.
 ## How it is checked
 
 - Its images above, in both sizes, are compared on every run of `apps/client/test/component_sheet_test.dart`.
-- `home-waiting`, `staff` and `settings` among the images of the screens.
+- That the button answers and the row opens: `apps/client/test/exchange_rate_test.dart`.
+- `home-waiting`, `home-rate-old`, `staff` and `settings` among the images of the screens.

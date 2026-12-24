@@ -21,6 +21,7 @@ import '../design/tokens.g.dart';
 import '../l10n/generated/strings.dart';
 import 'account_screen.dart';
 import 'attention.dart';
+import 'exchange_rate_screen.dart';
 import 'home_screen.dart';
 import 'settings_screen.dart';
 import 'words.dart';
@@ -35,7 +36,7 @@ final class FrameContent {
   /// Lines of the home before those that this version counts.
   final List<HomeLine> lines;
 
-  /// The frequent jobs of the home, the main one first.
+  /// The frequent jobs of the home, before those of this version.
   final List<HomeJob> jobs;
 }
 
@@ -85,12 +86,6 @@ final class _FrameState extends State<Frame> {
     if (await _mayLeave()) session.signOut();
   }
 
-  /// A question about somebody goes with the page it was asked on.
-  void _closeQuestions(BuildContext context) {
-    final navigator = Navigator.of(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) => navigator.popUntil((route) => route.isFirst));
-  }
-
   void _openAccount() {
     final navigator = _navigator.currentState;
     // «No permission» stands there.
@@ -102,6 +97,8 @@ final class _FrameState extends State<Frame> {
     });
     if (!isThere) unawaited(navigator.push(AccountScreen.route()));
   }
+
+  void _openRate() => unawaited(_navigator.currentState?.push(ExchangeRateScreen.route()));
 
   /// One step back: out of a page, then to the home, then out of the application. A computer has a button for the last.
   Future<void> _back() async {
@@ -123,7 +120,6 @@ final class _FrameState extends State<Frame> {
       final places = openPlaces(role: person.role, permissions: person.permissions, features: facts.features, built: widget.content.built);
       final inBar = barPlaces(person.role, places);
       final isAllowed = _open == null || places.contains(_open);
-      if (!isAllowed) _closeQuestions(context);
       PlaceEntry entry(Place place) =>
           PlaceEntry(label: strings.place(place), icon: placeIcon(place), isOpen: place == _open, onTap: () => _go(place));
       final page = _FrameScope(
@@ -158,7 +154,7 @@ final class _FrameState extends State<Frame> {
                   key: _navigator,
                   onGenerateRoute: (settings) => MaterialPageRoute<void>(settings: settings, builder: (_) => const _RootPage()),
                 )
-              : const _NoPermission(),
+              : NoPermission(body: strings.noPermissionBody),
         ),
       );
       return PopScope(
@@ -227,13 +223,18 @@ final class _RootPage extends StatelessWidget {
     final strings = Strings.of(context);
     final isDesk = Look.of(context).isDesk;
     final open = scope.open;
+    final rate = HomeJob(label: strings.exchangeRate, icon: Icons.swap_horiz, onTap: scope.frame._openRate);
+    final seesRates = scope.person.currencyRights.seesRates;
+    // The home of a phone has room for the frequent jobs of a role only (decision 0016, point 5).
+    final isOnHome = isDesk || const {Role.owner, Role.branchManager}.contains(scope.person.role);
     return switch (open) {
       Place.home => HomeScreen(
         person: scope.person,
         facts: scope.facts,
         moreLines: scope.content.lines,
-        jobs: scope.content.jobs,
+        jobs: [...scope.content.jobs, if (seesRates && isOnHome) rate],
         bar: scope.bar,
+        onRate: scope.frame._openRate,
         // The list stands under the settings, so back goes there.
         onStaff: () =>
             unawaited(scope.frame._goThen(Place.settings, () => unawaited(scope.frame._navigator.currentState?.push(staffRoute())))),
@@ -244,7 +245,7 @@ final class _RootPage extends StatelessWidget {
         bands: const Attention(),
         bar: scope.bar,
         child: switch (open) {
-          null => _More(scope),
+          null => _More(scope, jobs: [if (seesRates && !isOnHome) rate]),
           Place.settings => SettingsList(person: scope.person, facts: scope.facts),
           _ => const SizedBox.shrink(),
         },
@@ -255,33 +256,39 @@ final class _RootPage extends StatelessWidget {
 
 /// What the bar of a phone has no room for, and the person.
 final class _More extends StatelessWidget {
-  const _More(this.scope);
+  const _More(this.scope, {required this.jobs});
 
   final _FrameScope scope;
+
+  /// Those without a button on the home.
+  final List<HomeJob> jobs;
 
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
     final strings = Strings.of(context);
     final person = scope.person;
+    List<Widget> group(String title, List<LinkRow> rows) => [
+      if (rows.isNotEmpty) ...[
+        Semantics(header: true, child: Text(title, style: look.sectionTitle)),
+        const SizedBox(height: AppSpace.s8),
+        Panel(
+          child: Column(
+            children: [
+              for (final (index, row) in rows.indexed) ...[if (index > 0) const Divider(), row],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.s24),
+      ],
+    ];
     return ListView(
       padding: const EdgeInsetsDirectional.all(AppSpace.s16),
       children: [
-        if (scope.others.isNotEmpty) ...[
-          Semantics(header: true, child: Text(strings.otherPlaces, style: look.sectionTitle)),
-          const SizedBox(height: AppSpace.s8),
-          Panel(
-            child: Column(
-              children: [
-                for (final (index, place) in scope.others.indexed) ...[
-                  if (index > 0) const Divider(),
-                  LinkRow(icon: place.icon, title: place.label, onTap: place.onTap),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpace.s24),
-        ],
+        ...group(strings.otherJobs, [for (final job in jobs) LinkRow(icon: job.icon, title: job.label, onTap: job.onTap)]),
+        ...group(strings.otherPlaces, [
+          for (final place in scope.others) LinkRow(icon: place.icon, title: place.label, onTap: place.onTap),
+        ]),
         Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -319,21 +326,37 @@ final class _More extends StatelessWidget {
 }
 
 /// Stands where a page was that somebody may no longer open (spec S-001, screen 10).
-final class _NoPermission extends StatelessWidget {
-  const _NoPermission();
+final class NoPermission extends StatefulWidget {
+  const NoPermission({required this.body, super.key});
+
+  /// Who can open the page, or give the permission.
+  final String body;
+
+  @override
+  State<NoPermission> createState() => _NoPermissionState();
+}
+
+final class _NoPermissionState extends State<NoPermission> {
+  @override
+  void initState() {
+    super.initState();
+    // A question goes with the page it was asked on.
+    final questions = Navigator.of(context, rootNavigator: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) => questions.popUntil((route) => route.isFirst));
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final scope = _FrameScope.of(context);
-    return Scaffold(
+    final page = Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                EmptyState(icon: Icons.lock_outline, title: strings.noPermissionTitle, body: strings.noPermissionBody),
+                EmptyState(icon: Icons.lock_outline, title: strings.noPermissionTitle, body: widget.body),
                 AppButton(strings.toHome, onPressed: () => scope.frame._go(Place.home)),
               ],
             ),
@@ -341,6 +364,14 @@ final class _NoPermission extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: scope.bar,
+    );
+    // The page under this one may be as closed as this one, so back leads home as the button does.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(scope.frame._go(Place.home));
+      },
+      child: page,
     );
   }
 }

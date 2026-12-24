@@ -231,6 +231,13 @@ final class TestApp {
     return result as T;
   }
 
+  /// The same for anything else of the shop.
+  Future<T> inShop<T>(Future<T> Function(Shop shop) work) async {
+    final result = await tester.runAsync(() => work(shop));
+    await settle();
+    return result as T;
+  }
+
   /// From now on nothing can be saved, as on a device that is full.
   Future<void> fill() => tester.runAsync(
     () => shop.database.customStatement("CREATE TEMP TRIGGER full BEFORE INSERT ON main.operations BEGIN SELECT RAISE(ABORT, 'full'); END"),
@@ -297,6 +304,23 @@ final class TestApp {
     await tester.pump();
   }
 
+  /// Goes on with Tab until the focus stands inside something that shows [text].
+  Future<void> tabTo(String text) async {
+    for (var i = 0; i < 60; i += 1) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final focused = FocusManager.instance.primaryFocus?.context;
+      if (focused == null) continue;
+      final shown = find.descendant(of: find.byElementPredicate((element) => element == focused), matching: find.text(text));
+      if (shown.evaluate().length == 1 &&
+          find.descendant(of: find.byElementPredicate((element) => element == focused), matching: find.byType(Text)).evaluate().length <=
+              3) {
+        return;
+      }
+    }
+    fail('Tab never reached "$text"');
+  }
+
   Future<void> close() async {
     await tester.pumpWidget(const SizedBox.shrink());
     await settle();
@@ -345,6 +369,19 @@ extension StaffForTests on Shop {
     Future<Employee> added() async => (await people.watch().first).firstWhere((employee) => employee.name == name);
     if (!isNew) await people.chooseOwnPin(by: await added(), pin: staffPin);
     return added();
+  }
+
+  /// Records rates, in piastres for 1 USD, without the question they may bring.
+  Future<void> recordRates(Employee by, {int? market, int? official}) async {
+    final rates = [
+      if (market != null) ExchangeRate(Currency.syp, market * 10000, RateKind.market),
+      if (official != null) ExchangeRate(Currency.syp, official * 10000, RateKind.official),
+    ];
+    try {
+      await currency.record(by: by, rates: rates);
+    } on RatesInDoubt catch (inDoubt) {
+      await currency.record(by: by, rates: rates, accepted: inDoubt.doubts);
+    }
   }
 
   Future<void> stopPin(Employee employee, void Function(Duration) pass) async {
