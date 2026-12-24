@@ -36,6 +36,31 @@ The currency decision is the most legally sensitive one and the most recent. The
 | F-CSH-011 | A close sheet that can be printed and shared | 2 | no | inferred | |
 
 ## Domain details
+### Rates and the two currencies (F-CSH-001 to F-CSH-004)
+
+Settled with S-002 and approved by the owner on 2026-12-24. The full rules, BR-1 to BR-22 with worked numbers, are in `docs/specs/S-002-exchange-rate.md`; the code is in `packages/rules` and `CurrencyBook` in `packages/data`.
+
+- **A rate** says how many new pounds equal 1 USD: of one kind, market or official, above 0, at most 1,000,000, with at most two decimals. It counts from the moment it is saved, for its own kind only. It is never dated back, changed or deleted; the right rate, recorded after it, corrects it.
+- **«السعر لم يتغيّر»** records the rate in use again with the same value. It is offered while none was recorded today, in the shop's time zone.
+- **Asked before saving:** the first rate of a kind, and one that differs from the latest of its kind by more than 10%. If a hundredth of it is within 10%, the question says that it may be in old pounds.
+- **Who:** recording needs «تغيير سعر الصرف». Reading needs that or «رؤية الكلفة والربح». The settings below are the owner's alone.
+- **The rate in use** is the kind that prices goods: the market rate at first, one for the shop. A kind without any rate cannot be chosen.
+- **A price in pounds** is the USD base price of one piece × the rate in use, rounded once to the piastre, half away from zero, and only then multiplied by the quantity. It carries the USD price, the rate and its kind, and never changes afterwards. Without a rate it is «لم يُسعَّر», never 0.
+- **Cash rounding** touches only what is settled in cash and gives two values, the rounded amount and the difference. To the nearest, up, down or off; steps of 10, 25, 50 or 100; to the nearest 10 at first. The direction and step a shop chose are stored; the four that are offered are one list, `CashRounding.steps`. USD is not rounded. An amount and its reversal round alike.
+- **What a customer sees** is a setting of the branch: «ليرة فقط» at first, or pounds with the USD equivalent in brackets, after a warning. An amount without exactly one kept rate is written in pounds only. `ValueWriter.forCustomer` is the one function that writes such a price.
+- **Old pounds:** an amount from an old ledger is typed whole, divided by 100 and saved in new pounds. Only fields for old balances offer it, never one of a sale. «أظهر المعادل بالليرة القديمة» is off at first, and shows the equivalent below an amount that stands alone on a screen; never in a column, never in print.
+
+What later slices still owe:
+
+- The first invoice, M3: the rate and its kind stored on each invoice line, and copied by a reversal. F-CSH-001 is `implemented` until then.
+- M3: the rounding difference as a line of its own on an invoice settled in cash; a sale that rounds to 0 is pointed out.
+- The spec of the sale, M3: what happens to a line of an unfinished invoice when the rate changes.
+- M2 for labels, then each slice that prints or sends: labels, receipts, lists and messages written with `forCustomer`.
+- The first screen that shows a cost, M2: hiding USD completely inside the shop (C-03, second point).
+- M3 and M7: «المبلغ بالليرة القديمة» in the fields of opening balances. Until then it stands in the form of a trial entry only.
+
+### The daily close
+
 Daily close equation, calculated separately for each currency (F-CSH-006):
 
 - Start with: opening balance

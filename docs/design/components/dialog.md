@@ -30,6 +30,7 @@ Code: `QuestionDialog`, `askFirst` in `apps/client/lib/src/design/dialog.dart`. 
 | `yes` | The answer that goes on, in the words of the action |
 | `no` | The answer that changes nothing; «رجوع» when left out |
 | `isDestructive` | That answer is red |
+| `isLikelyMistake` | What was typed is probably wrong, so the answer that changes nothing is the black one: «تعديل» when a rate looks like old pounds. Both keep their places |
 
 `askFirst`
 
@@ -55,4 +56,4 @@ Code: `QuestionDialog`, `askFirst` in `apps/client/lib/src/design/dialog.dart`. 
 ## How it is checked
 
 - Its images above, in both sizes, are compared on every run of `apps/client/test/component_sheet_test.dart`.
-- `key-missing-question`, `clock-date`, `clock-time` among the images of the screens.
+- `key-missing-question`, `clock-date`, `clock-time`, and `new-rate-question-old-pounds` with the black answer that changes nothing, among the images of the screens.

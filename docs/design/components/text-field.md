@@ -25,6 +25,7 @@ Code: `AppField` in `apps/client/lib/src/design/controls.dart`; the edges are in
 | `label` | Above the field, always. Never inside, where it disappears with the first letter |
 | `controller` | Holds what is typed |
 | `help` | One line below, with an example: «مثل: 25510» |
+| `reading` | What the application makes of what is typed, above the help and changing with it: «15,750 بالليرة القديمة», «يُحفظ 25,500.50 ل.س» |
 | `error` | Takes the place of the help, and turns the edge red |
 | `onChanged`, `onSubmitted` | While typing; and with Enter |
 | `focusNode`, `autofocus` | The first field of a form has the focus when the form opens |
@@ -45,6 +46,7 @@ Code: `AppField` in `apps/client/lib/src/design/controls.dart`; the edges are in
 ## Words
 
 - An amount names its currency in the label: «المبلغ (ل.س)».
+- A reading appears when what is typed can be read, and is gone when it cannot: it never repeats the error.
 - An error says what to do: «اكتب أرقامًا فقط، مثل: 1500», not «قيمة غير صالحة».
 - The example in a message about amounts has no thousands mark: 1.500 and 1,500 are read in two ways, 1500 in one.
 

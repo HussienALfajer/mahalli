@@ -2853,6 +2853,42 @@ class Shops extends Table with TableInfo<Shops, ShopRow> {
     $customConstraints: 'NOT NULL DEFAULT 1',
     defaultValue: const CustomExpression('1'),
   );
+  static const VerificationMeta _rateInUseMeta = const VerificationMeta(
+    'rateInUse',
+  );
+  late final GeneratedColumn<String> rateInUse = GeneratedColumn<String>(
+    'rate_in_use',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'market\'',
+    defaultValue: const CustomExpression('\'market\''),
+  );
+  static const VerificationMeta _cashRoundingMeta = const VerificationMeta(
+    'cashRounding',
+  );
+  late final GeneratedColumn<String> cashRounding = GeneratedColumn<String>(
+    'cash_rounding',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'nearest:10\'',
+    defaultValue: const CustomExpression('\'nearest:10\''),
+  );
+  static const VerificationMeta _showOldPoundsMeta = const VerificationMeta(
+    'showOldPounds',
+  );
+  late final GeneratedColumn<int> showOldPounds = GeneratedColumn<int>(
+    'show_old_pounds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2863,6 +2899,9 @@ class Shops extends Table with TableInfo<Shops, ShopRow> {
     repair,
     software,
     topup,
+    rateInUse,
+    cashRounding,
+    showOldPounds,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2922,6 +2961,30 @@ class Shops extends Table with TableInfo<Shops, ShopRow> {
         topup.isAcceptableOrUnknown(data['topup']!, _topupMeta),
       );
     }
+    if (data.containsKey('rate_in_use')) {
+      context.handle(
+        _rateInUseMeta,
+        rateInUse.isAcceptableOrUnknown(data['rate_in_use']!, _rateInUseMeta),
+      );
+    }
+    if (data.containsKey('cash_rounding')) {
+      context.handle(
+        _cashRoundingMeta,
+        cashRounding.isAcceptableOrUnknown(
+          data['cash_rounding']!,
+          _cashRoundingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('show_old_pounds')) {
+      context.handle(
+        _showOldPoundsMeta,
+        showOldPounds.isAcceptableOrUnknown(
+          data['show_old_pounds']!,
+          _showOldPoundsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2965,6 +3028,18 @@ class Shops extends Table with TableInfo<Shops, ShopRow> {
         DriftSqlType.int,
         data['${effectivePrefix}topup'],
       )!,
+      rateInUse: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rate_in_use'],
+      )!,
+      cashRounding: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cash_rounding'],
+      )!,
+      showOldPounds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}show_old_pounds'],
+      )!,
     );
   }
 
@@ -2992,6 +3067,13 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
   final int repair;
   final int software;
   final int topup;
+
+  /// How the shop handles its currencies (S-002). Each keeps its first value until the owner changes it.
+  final String rateInUse;
+
+  /// Direction and step in one value, so that a change made on two devices never ends as half of each.
+  final String cashRounding;
+  final int showOldPounds;
   const ShopRow({
     required this.id,
     required this.name,
@@ -3001,6 +3083,9 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
     required this.repair,
     required this.software,
     required this.topup,
+    required this.rateInUse,
+    required this.cashRounding,
+    required this.showOldPounds,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3015,6 +3100,9 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
     map['repair'] = Variable<int>(repair);
     map['software'] = Variable<int>(software);
     map['topup'] = Variable<int>(topup);
+    map['rate_in_use'] = Variable<String>(rateInUse);
+    map['cash_rounding'] = Variable<String>(cashRounding);
+    map['show_old_pounds'] = Variable<int>(showOldPounds);
     return map;
   }
 
@@ -3028,6 +3116,9 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       repair: Value(repair),
       software: Value(software),
       topup: Value(topup),
+      rateInUse: Value(rateInUse),
+      cashRounding: Value(cashRounding),
+      showOldPounds: Value(showOldPounds),
     );
   }
 
@@ -3045,6 +3136,9 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       repair: serializer.fromJson<int>(json['repair']),
       software: serializer.fromJson<int>(json['software']),
       topup: serializer.fromJson<int>(json['topup']),
+      rateInUse: serializer.fromJson<String>(json['rate_in_use']),
+      cashRounding: serializer.fromJson<String>(json['cash_rounding']),
+      showOldPounds: serializer.fromJson<int>(json['show_old_pounds']),
     );
   }
   @override
@@ -3059,6 +3153,9 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       'repair': serializer.toJson<int>(repair),
       'software': serializer.toJson<int>(software),
       'topup': serializer.toJson<int>(topup),
+      'rate_in_use': serializer.toJson<String>(rateInUse),
+      'cash_rounding': serializer.toJson<String>(cashRounding),
+      'show_old_pounds': serializer.toJson<int>(showOldPounds),
     };
   }
 
@@ -3071,6 +3168,9 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
     int? repair,
     int? software,
     int? topup,
+    String? rateInUse,
+    String? cashRounding,
+    int? showOldPounds,
   }) => ShopRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -3080,6 +3180,9 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
     repair: repair ?? this.repair,
     software: software ?? this.software,
     topup: topup ?? this.topup,
+    rateInUse: rateInUse ?? this.rateInUse,
+    cashRounding: cashRounding ?? this.cashRounding,
+    showOldPounds: showOldPounds ?? this.showOldPounds,
   );
   ShopRow copyWithCompanion(ShopsCompanion data) {
     return ShopRow(
@@ -3091,6 +3194,13 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       repair: data.repair.present ? data.repair.value : this.repair,
       software: data.software.present ? data.software.value : this.software,
       topup: data.topup.present ? data.topup.value : this.topup,
+      rateInUse: data.rateInUse.present ? data.rateInUse.value : this.rateInUse,
+      cashRounding: data.cashRounding.present
+          ? data.cashRounding.value
+          : this.cashRounding,
+      showOldPounds: data.showOldPounds.present
+          ? data.showOldPounds.value
+          : this.showOldPounds,
     );
   }
 
@@ -3104,14 +3214,28 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
           ..write('used: $used, ')
           ..write('repair: $repair, ')
           ..write('software: $software, ')
-          ..write('topup: $topup')
+          ..write('topup: $topup, ')
+          ..write('rateInUse: $rateInUse, ')
+          ..write('cashRounding: $cashRounding, ')
+          ..write('showOldPounds: $showOldPounds')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, timeZone, devices, used, repair, software, topup);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    timeZone,
+    devices,
+    used,
+    repair,
+    software,
+    topup,
+    rateInUse,
+    cashRounding,
+    showOldPounds,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3123,7 +3247,10 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
           other.used == this.used &&
           other.repair == this.repair &&
           other.software == this.software &&
-          other.topup == this.topup);
+          other.topup == this.topup &&
+          other.rateInUse == this.rateInUse &&
+          other.cashRounding == this.cashRounding &&
+          other.showOldPounds == this.showOldPounds);
 }
 
 class ShopsCompanion extends UpdateCompanion<ShopRow> {
@@ -3135,6 +3262,9 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
   final Value<int> repair;
   final Value<int> software;
   final Value<int> topup;
+  final Value<String> rateInUse;
+  final Value<String> cashRounding;
+  final Value<int> showOldPounds;
   final Value<int> rowid;
   const ShopsCompanion({
     this.id = const Value.absent(),
@@ -3145,6 +3275,9 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     this.repair = const Value.absent(),
     this.software = const Value.absent(),
     this.topup = const Value.absent(),
+    this.rateInUse = const Value.absent(),
+    this.cashRounding = const Value.absent(),
+    this.showOldPounds = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ShopsCompanion.insert({
@@ -3156,6 +3289,9 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     this.repair = const Value.absent(),
     this.software = const Value.absent(),
     this.topup = const Value.absent(),
+    this.rateInUse = const Value.absent(),
+    this.cashRounding = const Value.absent(),
+    this.showOldPounds = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -3169,6 +3305,9 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     Expression<int>? repair,
     Expression<int>? software,
     Expression<int>? topup,
+    Expression<String>? rateInUse,
+    Expression<String>? cashRounding,
+    Expression<int>? showOldPounds,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3180,6 +3319,9 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
       if (repair != null) 'repair': repair,
       if (software != null) 'software': software,
       if (topup != null) 'topup': topup,
+      if (rateInUse != null) 'rate_in_use': rateInUse,
+      if (cashRounding != null) 'cash_rounding': cashRounding,
+      if (showOldPounds != null) 'show_old_pounds': showOldPounds,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3193,6 +3335,9 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     Value<int>? repair,
     Value<int>? software,
     Value<int>? topup,
+    Value<String>? rateInUse,
+    Value<String>? cashRounding,
+    Value<int>? showOldPounds,
     Value<int>? rowid,
   }) {
     return ShopsCompanion(
@@ -3204,6 +3349,9 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
       repair: repair ?? this.repair,
       software: software ?? this.software,
       topup: topup ?? this.topup,
+      rateInUse: rateInUse ?? this.rateInUse,
+      cashRounding: cashRounding ?? this.cashRounding,
+      showOldPounds: showOldPounds ?? this.showOldPounds,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3235,6 +3383,15 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     if (topup.present) {
       map['topup'] = Variable<int>(topup.value);
     }
+    if (rateInUse.present) {
+      map['rate_in_use'] = Variable<String>(rateInUse.value);
+    }
+    if (cashRounding.present) {
+      map['cash_rounding'] = Variable<String>(cashRounding.value);
+    }
+    if (showOldPounds.present) {
+      map['show_old_pounds'] = Variable<int>(showOldPounds.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3252,6 +3409,9 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
           ..write('repair: $repair, ')
           ..write('software: $software, ')
           ..write('topup: $topup, ')
+          ..write('rateInUse: $rateInUse, ')
+          ..write('cashRounding: $cashRounding, ')
+          ..write('showOldPounds: $showOldPounds, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3281,8 +3441,20 @@ class Branches extends Table with TableInfo<Branches, BranchRow> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  static const VerificationMeta _customerSeesMeta = const VerificationMeta(
+    'customerSees',
+  );
+  late final GeneratedColumn<String> customerSees = GeneratedColumn<String>(
+    'customer_sees',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'syp\'',
+    defaultValue: const CustomExpression('\'syp\''),
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name];
+  List<GeneratedColumn> get $columns => [id, name, customerSees];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3303,6 +3475,15 @@ class Branches extends Table with TableInfo<Branches, BranchRow> {
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
+    if (data.containsKey('customer_sees')) {
+      context.handle(
+        _customerSeesMeta,
+        customerSees.isAcceptableOrUnknown(
+          data['customer_sees']!,
+          _customerSeesMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3321,6 +3502,10 @@ class Branches extends Table with TableInfo<Branches, BranchRow> {
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
+      )!,
+      customerSees: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_sees'],
       )!,
     );
   }
@@ -3341,7 +3526,12 @@ class Branches extends Table with TableInfo<Branches, BranchRow> {
 class BranchRow extends DataClass implements Insertable<BranchRow> {
   final RecordId id;
   final String name;
-  const BranchRow({required this.id, required this.name});
+  final String customerSees;
+  const BranchRow({
+    required this.id,
+    required this.name,
+    required this.customerSees,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3349,11 +3539,16 @@ class BranchRow extends DataClass implements Insertable<BranchRow> {
       map['id'] = Variable<Uint8List>(Branches.$converterid.toSql(id));
     }
     map['name'] = Variable<String>(name);
+    map['customer_sees'] = Variable<String>(customerSees);
     return map;
   }
 
   BranchesCompanion toCompanion(bool nullToAbsent) {
-    return BranchesCompanion(id: Value(id), name: Value(name));
+    return BranchesCompanion(
+      id: Value(id),
+      name: Value(name),
+      customerSees: Value(customerSees),
+    );
   }
 
   factory BranchRow.fromJson(
@@ -3364,6 +3559,7 @@ class BranchRow extends DataClass implements Insertable<BranchRow> {
     return BranchRow(
       id: serializer.fromJson<RecordId>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      customerSees: serializer.fromJson<String>(json['customer_sees']),
     );
   }
   @override
@@ -3372,15 +3568,23 @@ class BranchRow extends DataClass implements Insertable<BranchRow> {
     return <String, dynamic>{
       'id': serializer.toJson<RecordId>(id),
       'name': serializer.toJson<String>(name),
+      'customer_sees': serializer.toJson<String>(customerSees),
     };
   }
 
-  BranchRow copyWith({RecordId? id, String? name}) =>
-      BranchRow(id: id ?? this.id, name: name ?? this.name);
+  BranchRow copyWith({RecordId? id, String? name, String? customerSees}) =>
+      BranchRow(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        customerSees: customerSees ?? this.customerSees,
+      );
   BranchRow copyWithCompanion(BranchesCompanion data) {
     return BranchRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      customerSees: data.customerSees.present
+          ? data.customerSees.value
+          : this.customerSees,
     );
   }
 
@@ -3388,42 +3592,51 @@ class BranchRow extends DataClass implements Insertable<BranchRow> {
   String toString() {
     return (StringBuffer('BranchRow(')
           ..write('id: $id, ')
-          ..write('name: $name')
+          ..write('name: $name, ')
+          ..write('customerSees: $customerSees')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name);
+  int get hashCode => Object.hash(id, name, customerSees);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is BranchRow && other.id == this.id && other.name == this.name);
+      (other is BranchRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.customerSees == this.customerSees);
 }
 
 class BranchesCompanion extends UpdateCompanion<BranchRow> {
   final Value<RecordId> id;
   final Value<String> name;
+  final Value<String> customerSees;
   final Value<int> rowid;
   const BranchesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.customerSees = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BranchesCompanion.insert({
     required RecordId id,
     required String name,
+    this.customerSees = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
   static Insertable<BranchRow> custom({
     Expression<Uint8List>? id,
     Expression<String>? name,
+    Expression<String>? customerSees,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (customerSees != null) 'customer_sees': customerSees,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3431,11 +3644,13 @@ class BranchesCompanion extends UpdateCompanion<BranchRow> {
   BranchesCompanion copyWith({
     Value<RecordId>? id,
     Value<String>? name,
+    Value<String>? customerSees,
     Value<int>? rowid,
   }) {
     return BranchesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      customerSees: customerSees ?? this.customerSees,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3449,6 +3664,9 @@ class BranchesCompanion extends UpdateCompanion<BranchRow> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
+    if (customerSees.present) {
+      map['customer_sees'] = Variable<String>(customerSees.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3460,6 +3678,7 @@ class BranchesCompanion extends UpdateCompanion<BranchRow> {
     return (StringBuffer('BranchesCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('customerSees: $customerSees, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5151,6 +5370,620 @@ class SettledChangesCompanion extends UpdateCompanion<SettledChangeRow> {
   }
 }
 
+class ExchangeRates extends Table
+    with TableInfo<ExchangeRates, ExchangeRateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ExchangeRates(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumnWithTypeConverter<RecordId, Uint8List> id =
+      GeneratedColumn<Uint8List>(
+        'id',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL PRIMARY KEY',
+      ).withConverter<RecordId>(ExchangeRates.$converterid);
+  late final GeneratedColumnWithTypeConverter<RecordId, Uint8List> branch =
+      GeneratedColumn<Uint8List>(
+        'branch',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL',
+      ).withConverter<RecordId>(ExchangeRates.$converterbranch);
+  late final GeneratedColumnWithTypeConverter<RecordId, Uint8List> device =
+      GeneratedColumn<Uint8List>(
+        'device',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL',
+      ).withConverter<RecordId>(ExchangeRates.$converterdevice);
+  static const VerificationMeta _operationMeta = const VerificationMeta(
+    'operation',
+  );
+  late final GeneratedColumn<int> operation = GeneratedColumn<int>(
+    'operation',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _madeMeta = const VerificationMeta('made');
+  late final GeneratedColumn<int> made = GeneratedColumn<int>(
+    'made',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _madeAtMeta = const VerificationMeta('madeAt');
+  late final GeneratedColumn<int> madeAt = GeneratedColumn<int>(
+    'made_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _millionthsMeta = const VerificationMeta(
+    'millionths',
+  );
+  late final GeneratedColumn<int> millionths = GeneratedColumn<int>(
+    'millionths',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (millionths > 0)',
+  );
+  late final GeneratedColumnWithTypeConverter<RecordId, Uint8List> recordedBy =
+      GeneratedColumn<Uint8List>(
+        'recorded_by',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL',
+      ).withConverter<RecordId>(ExchangeRates.$converterrecordedBy);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    branch,
+    device,
+    operation,
+    made,
+    madeAt,
+    kind,
+    currency,
+    millionths,
+    recordedBy,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'exchange_rates';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExchangeRateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('operation')) {
+      context.handle(
+        _operationMeta,
+        operation.isAcceptableOrUnknown(data['operation']!, _operationMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_operationMeta);
+    }
+    if (data.containsKey('made')) {
+      context.handle(
+        _madeMeta,
+        made.isAcceptableOrUnknown(data['made']!, _madeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_madeMeta);
+    }
+    if (data.containsKey('made_at')) {
+      context.handle(
+        _madeAtMeta,
+        madeAt.isAcceptableOrUnknown(data['made_at']!, _madeAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_madeAtMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('millionths')) {
+      context.handle(
+        _millionthsMeta,
+        millionths.isAcceptableOrUnknown(data['millionths']!, _millionthsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_millionthsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExchangeRateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExchangeRateRow(
+      id: ExchangeRates.$converterid.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.blob,
+          data['${effectivePrefix}id'],
+        )!,
+      ),
+      branch: ExchangeRates.$converterbranch.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.blob,
+          data['${effectivePrefix}branch'],
+        )!,
+      ),
+      device: ExchangeRates.$converterdevice.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.blob,
+          data['${effectivePrefix}device'],
+        )!,
+      ),
+      operation: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}operation'],
+      )!,
+      made: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}made'],
+      )!,
+      madeAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}made_at'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      millionths: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}millionths'],
+      )!,
+      recordedBy: ExchangeRates.$converterrecordedBy.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.blob,
+          data['${effectivePrefix}recorded_by'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  ExchangeRates createAlias(String alias) {
+    return ExchangeRates(attachedDatabase, alias);
+  }
+
+  static TypeConverter<RecordId, Uint8List> $converterid =
+      const RecordIdConverter();
+  static TypeConverter<RecordId, Uint8List> $converterbranch =
+      const RecordIdConverter();
+  static TypeConverter<RecordId, Uint8List> $converterdevice =
+      const RecordIdConverter();
+  static TypeConverter<RecordId, Uint8List> $converterrecordedBy =
+      const RecordIdConverter();
+  @override
+  bool get isStrict => true;
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ExchangeRateRow extends DataClass implements Insertable<ExchangeRateRow> {
+  final RecordId id;
+  final RecordId branch;
+  final RecordId device;
+  final int operation;
+  final int made;
+  final int madeAt;
+  final String kind;
+  final String currency;
+  final int millionths;
+  final RecordId recordedBy;
+  const ExchangeRateRow({
+    required this.id,
+    required this.branch,
+    required this.device,
+    required this.operation,
+    required this.made,
+    required this.madeAt,
+    required this.kind,
+    required this.currency,
+    required this.millionths,
+    required this.recordedBy,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['id'] = Variable<Uint8List>(ExchangeRates.$converterid.toSql(id));
+    }
+    {
+      map['branch'] = Variable<Uint8List>(
+        ExchangeRates.$converterbranch.toSql(branch),
+      );
+    }
+    {
+      map['device'] = Variable<Uint8List>(
+        ExchangeRates.$converterdevice.toSql(device),
+      );
+    }
+    map['operation'] = Variable<int>(operation);
+    map['made'] = Variable<int>(made);
+    map['made_at'] = Variable<int>(madeAt);
+    map['kind'] = Variable<String>(kind);
+    map['currency'] = Variable<String>(currency);
+    map['millionths'] = Variable<int>(millionths);
+    {
+      map['recorded_by'] = Variable<Uint8List>(
+        ExchangeRates.$converterrecordedBy.toSql(recordedBy),
+      );
+    }
+    return map;
+  }
+
+  ExchangeRatesCompanion toCompanion(bool nullToAbsent) {
+    return ExchangeRatesCompanion(
+      id: Value(id),
+      branch: Value(branch),
+      device: Value(device),
+      operation: Value(operation),
+      made: Value(made),
+      madeAt: Value(madeAt),
+      kind: Value(kind),
+      currency: Value(currency),
+      millionths: Value(millionths),
+      recordedBy: Value(recordedBy),
+    );
+  }
+
+  factory ExchangeRateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExchangeRateRow(
+      id: serializer.fromJson<RecordId>(json['id']),
+      branch: serializer.fromJson<RecordId>(json['branch']),
+      device: serializer.fromJson<RecordId>(json['device']),
+      operation: serializer.fromJson<int>(json['operation']),
+      made: serializer.fromJson<int>(json['made']),
+      madeAt: serializer.fromJson<int>(json['made_at']),
+      kind: serializer.fromJson<String>(json['kind']),
+      currency: serializer.fromJson<String>(json['currency']),
+      millionths: serializer.fromJson<int>(json['millionths']),
+      recordedBy: serializer.fromJson<RecordId>(json['recorded_by']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<RecordId>(id),
+      'branch': serializer.toJson<RecordId>(branch),
+      'device': serializer.toJson<RecordId>(device),
+      'operation': serializer.toJson<int>(operation),
+      'made': serializer.toJson<int>(made),
+      'made_at': serializer.toJson<int>(madeAt),
+      'kind': serializer.toJson<String>(kind),
+      'currency': serializer.toJson<String>(currency),
+      'millionths': serializer.toJson<int>(millionths),
+      'recorded_by': serializer.toJson<RecordId>(recordedBy),
+    };
+  }
+
+  ExchangeRateRow copyWith({
+    RecordId? id,
+    RecordId? branch,
+    RecordId? device,
+    int? operation,
+    int? made,
+    int? madeAt,
+    String? kind,
+    String? currency,
+    int? millionths,
+    RecordId? recordedBy,
+  }) => ExchangeRateRow(
+    id: id ?? this.id,
+    branch: branch ?? this.branch,
+    device: device ?? this.device,
+    operation: operation ?? this.operation,
+    made: made ?? this.made,
+    madeAt: madeAt ?? this.madeAt,
+    kind: kind ?? this.kind,
+    currency: currency ?? this.currency,
+    millionths: millionths ?? this.millionths,
+    recordedBy: recordedBy ?? this.recordedBy,
+  );
+  ExchangeRateRow copyWithCompanion(ExchangeRatesCompanion data) {
+    return ExchangeRateRow(
+      id: data.id.present ? data.id.value : this.id,
+      branch: data.branch.present ? data.branch.value : this.branch,
+      device: data.device.present ? data.device.value : this.device,
+      operation: data.operation.present ? data.operation.value : this.operation,
+      made: data.made.present ? data.made.value : this.made,
+      madeAt: data.madeAt.present ? data.madeAt.value : this.madeAt,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      millionths: data.millionths.present
+          ? data.millionths.value
+          : this.millionths,
+      recordedBy: data.recordedBy.present
+          ? data.recordedBy.value
+          : this.recordedBy,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExchangeRateRow(')
+          ..write('id: $id, ')
+          ..write('branch: $branch, ')
+          ..write('device: $device, ')
+          ..write('operation: $operation, ')
+          ..write('made: $made, ')
+          ..write('madeAt: $madeAt, ')
+          ..write('kind: $kind, ')
+          ..write('currency: $currency, ')
+          ..write('millionths: $millionths, ')
+          ..write('recordedBy: $recordedBy')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    branch,
+    device,
+    operation,
+    made,
+    madeAt,
+    kind,
+    currency,
+    millionths,
+    recordedBy,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExchangeRateRow &&
+          other.id == this.id &&
+          other.branch == this.branch &&
+          other.device == this.device &&
+          other.operation == this.operation &&
+          other.made == this.made &&
+          other.madeAt == this.madeAt &&
+          other.kind == this.kind &&
+          other.currency == this.currency &&
+          other.millionths == this.millionths &&
+          other.recordedBy == this.recordedBy);
+}
+
+class ExchangeRatesCompanion extends UpdateCompanion<ExchangeRateRow> {
+  final Value<RecordId> id;
+  final Value<RecordId> branch;
+  final Value<RecordId> device;
+  final Value<int> operation;
+  final Value<int> made;
+  final Value<int> madeAt;
+  final Value<String> kind;
+  final Value<String> currency;
+  final Value<int> millionths;
+  final Value<RecordId> recordedBy;
+  final Value<int> rowid;
+  const ExchangeRatesCompanion({
+    this.id = const Value.absent(),
+    this.branch = const Value.absent(),
+    this.device = const Value.absent(),
+    this.operation = const Value.absent(),
+    this.made = const Value.absent(),
+    this.madeAt = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.millionths = const Value.absent(),
+    this.recordedBy = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExchangeRatesCompanion.insert({
+    required RecordId id,
+    required RecordId branch,
+    required RecordId device,
+    required int operation,
+    required int made,
+    required int madeAt,
+    required String kind,
+    required String currency,
+    required int millionths,
+    required RecordId recordedBy,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       branch = Value(branch),
+       device = Value(device),
+       operation = Value(operation),
+       made = Value(made),
+       madeAt = Value(madeAt),
+       kind = Value(kind),
+       currency = Value(currency),
+       millionths = Value(millionths),
+       recordedBy = Value(recordedBy);
+  static Insertable<ExchangeRateRow> custom({
+    Expression<Uint8List>? id,
+    Expression<Uint8List>? branch,
+    Expression<Uint8List>? device,
+    Expression<int>? operation,
+    Expression<int>? made,
+    Expression<int>? madeAt,
+    Expression<String>? kind,
+    Expression<String>? currency,
+    Expression<int>? millionths,
+    Expression<Uint8List>? recordedBy,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (branch != null) 'branch': branch,
+      if (device != null) 'device': device,
+      if (operation != null) 'operation': operation,
+      if (made != null) 'made': made,
+      if (madeAt != null) 'made_at': madeAt,
+      if (kind != null) 'kind': kind,
+      if (currency != null) 'currency': currency,
+      if (millionths != null) 'millionths': millionths,
+      if (recordedBy != null) 'recorded_by': recordedBy,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExchangeRatesCompanion copyWith({
+    Value<RecordId>? id,
+    Value<RecordId>? branch,
+    Value<RecordId>? device,
+    Value<int>? operation,
+    Value<int>? made,
+    Value<int>? madeAt,
+    Value<String>? kind,
+    Value<String>? currency,
+    Value<int>? millionths,
+    Value<RecordId>? recordedBy,
+    Value<int>? rowid,
+  }) {
+    return ExchangeRatesCompanion(
+      id: id ?? this.id,
+      branch: branch ?? this.branch,
+      device: device ?? this.device,
+      operation: operation ?? this.operation,
+      made: made ?? this.made,
+      madeAt: madeAt ?? this.madeAt,
+      kind: kind ?? this.kind,
+      currency: currency ?? this.currency,
+      millionths: millionths ?? this.millionths,
+      recordedBy: recordedBy ?? this.recordedBy,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<Uint8List>(
+        ExchangeRates.$converterid.toSql(id.value),
+      );
+    }
+    if (branch.present) {
+      map['branch'] = Variable<Uint8List>(
+        ExchangeRates.$converterbranch.toSql(branch.value),
+      );
+    }
+    if (device.present) {
+      map['device'] = Variable<Uint8List>(
+        ExchangeRates.$converterdevice.toSql(device.value),
+      );
+    }
+    if (operation.present) {
+      map['operation'] = Variable<int>(operation.value);
+    }
+    if (made.present) {
+      map['made'] = Variable<int>(made.value);
+    }
+    if (madeAt.present) {
+      map['made_at'] = Variable<int>(madeAt.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (millionths.present) {
+      map['millionths'] = Variable<int>(millionths.value);
+    }
+    if (recordedBy.present) {
+      map['recorded_by'] = Variable<Uint8List>(
+        ExchangeRates.$converterrecordedBy.toSql(recordedBy.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExchangeRatesCompanion(')
+          ..write('id: $id, ')
+          ..write('branch: $branch, ')
+          ..write('device: $device, ')
+          ..write('operation: $operation, ')
+          ..write('made: $made, ')
+          ..write('madeAt: $madeAt, ')
+          ..write('kind: $kind, ')
+          ..write('currency: $currency, ')
+          ..write('millionths: $millionths, ')
+          ..write('recordedBy: $recordedBy, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class TrialEntries extends Table with TableInfo<TrialEntries, TrialEntryRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -6656,6 +7489,7 @@ abstract class _$ShopDatabase extends GeneratedDatabase {
     'settled_changes_by_change',
     'CREATE INDEX settled_changes_by_change ON settled_changes (field_change)',
   );
+  late final ExchangeRates exchangeRates = ExchangeRates(this);
   late final TrialEntries trialEntries = TrialEntries(this);
   late final Index trialEntriesByNumber = Index(
     'trial_entries_by_number',
@@ -6683,6 +7517,45 @@ abstract class _$ShopDatabase extends GeneratedDatabase {
         ),
         issuer: row.readNullable<String>('issuer'),
         isReversed: row.read<bool>('is_reversed'),
+      ),
+    );
+  }
+
+  Selectable<ListRatesResult> listRates({required String currency}) {
+    return customSelect(
+      'SELECT e.id, e.kind, e.currency, e.millionths, e.made_at, r.received, p.name AS recorder FROM exchange_rates AS e LEFT JOIN receipts AS r ON r.device = e.device AND r.number = e.operation LEFT JOIN employees AS p ON p.id = e.recorded_by WHERE e.currency = ?1 ORDER BY min(e.made, coalesce(r.received, e.made)) DESC, e.device DESC, e.operation DESC, e.kind',
+      variables: [Variable<String>(currency)],
+      readsFrom: {this.exchangeRates, this.receipts, this.employees},
+    ).map(
+      (QueryRow row) => ListRatesResult(
+        id: ExchangeRates.$converterid.fromSql(row.read<Uint8List>('id')),
+        kind: row.read<String>('kind'),
+        currency: row.read<String>('currency'),
+        millionths: row.read<int>('millionths'),
+        madeAt: row.read<int>('made_at'),
+        received: row.readNullable<int>('received'),
+        recorder: row.readNullable<String>('recorder'),
+      ),
+    );
+  }
+
+  Selectable<LatestRateResult> latestRate({
+    required String currency,
+    required String kind,
+  }) {
+    return customSelect(
+      'SELECT e.id, e.kind, e.currency, e.millionths, e.made_at, r.received, p.name AS recorder FROM exchange_rates AS e LEFT JOIN receipts AS r ON r.device = e.device AND r.number = e.operation LEFT JOIN employees AS p ON p.id = e.recorded_by WHERE e.currency = ?1 AND e.kind = ?2 ORDER BY min(e.made, coalesce(r.received, e.made)) DESC, e.device DESC, e.operation DESC LIMIT 1',
+      variables: [Variable<String>(currency), Variable<String>(kind)],
+      readsFrom: {this.exchangeRates, this.receipts, this.employees},
+    ).map(
+      (QueryRow row) => LatestRateResult(
+        id: ExchangeRates.$converterid.fromSql(row.read<Uint8List>('id')),
+        kind: row.read<String>('kind'),
+        currency: row.read<String>('currency'),
+        millionths: row.read<int>('millionths'),
+        madeAt: row.read<int>('made_at'),
+        received: row.readNullable<int>('received'),
+        recorder: row.readNullable<String>('recorder'),
       ),
     );
   }
@@ -6762,6 +7635,7 @@ abstract class _$ShopDatabase extends GeneratedDatabase {
     employees,
     settledChanges,
     settledChangesByChange,
+    exchangeRates,
     trialEntries,
     trialEntriesByNumber,
     auditLog,
@@ -8258,6 +9132,9 @@ typedef $ShopsCreateCompanionBuilder = ShopsCompanion Function({
   Value<int> repair,
   Value<int> software,
   Value<int> topup,
+  Value<String> rateInUse,
+  Value<String> cashRounding,
+  Value<int> showOldPounds,
   Value<int> rowid,
 });
 typedef $ShopsUpdateCompanionBuilder = ShopsCompanion Function({
@@ -8269,6 +9146,9 @@ typedef $ShopsUpdateCompanionBuilder = ShopsCompanion Function({
   Value<int> repair,
   Value<int> software,
   Value<int> topup,
+  Value<String> rateInUse,
+  Value<String> cashRounding,
+  Value<int> showOldPounds,
   Value<int> rowid,
 });
 
@@ -8320,6 +9200,21 @@ class $ShopsFilterComposer extends Composer<_$ShopDatabase, Shops> {
     column: $table.topup,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get rateInUse => $composableBuilder(
+    column: $table.rateInUse,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cashRounding => $composableBuilder(
+    column: $table.cashRounding,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get showOldPounds => $composableBuilder(
+    column: $table.showOldPounds,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $ShopsOrderingComposer extends Composer<_$ShopDatabase, Shops> {
@@ -8369,6 +9264,21 @@ class $ShopsOrderingComposer extends Composer<_$ShopDatabase, Shops> {
     column: $table.topup,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get rateInUse => $composableBuilder(
+    column: $table.rateInUse,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cashRounding => $composableBuilder(
+    column: $table.cashRounding,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get showOldPounds => $composableBuilder(
+    column: $table.showOldPounds,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $ShopsAnnotationComposer extends Composer<_$ShopDatabase, Shops> {
@@ -8402,6 +9312,19 @@ class $ShopsAnnotationComposer extends Composer<_$ShopDatabase, Shops> {
 
   GeneratedColumn<int> get topup =>
       $composableBuilder(column: $table.topup, builder: (column) => column);
+
+  GeneratedColumn<String> get rateInUse =>
+      $composableBuilder(column: $table.rateInUse, builder: (column) => column);
+
+  GeneratedColumn<String> get cashRounding => $composableBuilder(
+    column: $table.cashRounding,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get showOldPounds => $composableBuilder(
+    column: $table.showOldPounds,
+    builder: (column) => column,
+  );
 }
 
 class $ShopsTableManager
@@ -8440,6 +9363,9 @@ class $ShopsTableManager
                 Value<int> repair = const Value.absent(),
                 Value<int> software = const Value.absent(),
                 Value<int> topup = const Value.absent(),
+                Value<String> rateInUse = const Value.absent(),
+                Value<String> cashRounding = const Value.absent(),
+                Value<int> showOldPounds = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShopsCompanion(
                 id: id,
@@ -8450,6 +9376,9 @@ class $ShopsTableManager
                 repair: repair,
                 software: software,
                 topup: topup,
+                rateInUse: rateInUse,
+                cashRounding: cashRounding,
+                showOldPounds: showOldPounds,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8462,6 +9391,9 @@ class $ShopsTableManager
                 Value<int> repair = const Value.absent(),
                 Value<int> software = const Value.absent(),
                 Value<int> topup = const Value.absent(),
+                Value<String> rateInUse = const Value.absent(),
+                Value<String> cashRounding = const Value.absent(),
+                Value<int> showOldPounds = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShopsCompanion.insert(
                 id: id,
@@ -8472,6 +9404,9 @@ class $ShopsTableManager
                 repair: repair,
                 software: software,
                 topup: topup,
+                rateInUse: rateInUse,
+                cashRounding: cashRounding,
+                showOldPounds: showOldPounds,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -8504,11 +9439,13 @@ typedef $ShopsProcessedTableManager =
 typedef $BranchesCreateCompanionBuilder = BranchesCompanion Function({
   required RecordId id,
   required String name,
+  Value<String> customerSees,
   Value<int> rowid,
 });
 typedef $BranchesUpdateCompanionBuilder = BranchesCompanion Function({
   Value<RecordId> id,
   Value<String> name,
+  Value<String> customerSees,
   Value<int> rowid,
 });
 
@@ -8530,6 +9467,11 @@ class $BranchesFilterComposer extends Composer<_$ShopDatabase, Branches> {
     column: $table.name,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get customerSees => $composableBuilder(
+    column: $table.customerSees,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $BranchesOrderingComposer extends Composer<_$ShopDatabase, Branches> {
@@ -8549,6 +9491,11 @@ class $BranchesOrderingComposer extends Composer<_$ShopDatabase, Branches> {
     column: $table.name,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get customerSees => $composableBuilder(
+    column: $table.customerSees,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $BranchesAnnotationComposer extends Composer<_$ShopDatabase, Branches> {
@@ -8564,6 +9511,11 @@ class $BranchesAnnotationComposer extends Composer<_$ShopDatabase, Branches> {
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get customerSees => $composableBuilder(
+    column: $table.customerSees,
+    builder: (column) => column,
+  );
 }
 
 class $BranchesTableManager
@@ -8592,16 +9544,30 @@ class $BranchesTableManager
               $BranchesOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $BranchesAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<RecordId> id = const Value.absent(),
-            Value<String> name = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => BranchesCompanion(id: id, name: name, rowid: rowid),
-          createCompanionCallback: ({
-            required RecordId id,
-            required String name,
-            Value<int> rowid = const Value.absent(),
-          }) => BranchesCompanion.insert(id: id, name: name, rowid: rowid),
+          updateCompanionCallback:
+              ({
+                Value<RecordId> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> customerSees = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BranchesCompanion(
+                id: id,
+                name: name,
+                customerSees: customerSees,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required RecordId id,
+                required String name,
+                Value<String> customerSees = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BranchesCompanion.insert(
+                id: id,
+                name: name,
+                customerSees: customerSees,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
@@ -9435,6 +10401,317 @@ typedef $SettledChangesProcessedTableManager =
       SettledChangeRow,
       PrefetchHooks Function()
     >;
+typedef $ExchangeRatesCreateCompanionBuilder = ExchangeRatesCompanion Function({
+  required RecordId id,
+  required RecordId branch,
+  required RecordId device,
+  required int operation,
+  required int made,
+  required int madeAt,
+  required String kind,
+  required String currency,
+  required int millionths,
+  required RecordId recordedBy,
+  Value<int> rowid,
+});
+typedef $ExchangeRatesUpdateCompanionBuilder = ExchangeRatesCompanion Function({
+  Value<RecordId> id,
+  Value<RecordId> branch,
+  Value<RecordId> device,
+  Value<int> operation,
+  Value<int> made,
+  Value<int> madeAt,
+  Value<String> kind,
+  Value<String> currency,
+  Value<int> millionths,
+  Value<RecordId> recordedBy,
+  Value<int> rowid,
+});
+
+class $ExchangeRatesFilterComposer
+    extends Composer<_$ShopDatabase, ExchangeRates> {
+  $ExchangeRatesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<RecordId, RecordId, Uint8List> get id =>
+      $composableBuilder(
+        column: $table.id,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<RecordId, RecordId, Uint8List> get branch =>
+      $composableBuilder(
+        column: $table.branch,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<RecordId, RecordId, Uint8List> get device =>
+      $composableBuilder(
+        column: $table.device,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get operation => $composableBuilder(
+    column: $table.operation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get made => $composableBuilder(
+    column: $table.made,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get madeAt => $composableBuilder(
+    column: $table.madeAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get millionths => $composableBuilder(
+    column: $table.millionths,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<RecordId, RecordId, Uint8List>
+  get recordedBy => $composableBuilder(
+    column: $table.recordedBy,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+}
+
+class $ExchangeRatesOrderingComposer
+    extends Composer<_$ShopDatabase, ExchangeRates> {
+  $ExchangeRatesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<Uint8List> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get branch => $composableBuilder(
+    column: $table.branch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get device => $composableBuilder(
+    column: $table.device,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get operation => $composableBuilder(
+    column: $table.operation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get made => $composableBuilder(
+    column: $table.made,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get madeAt => $composableBuilder(
+    column: $table.madeAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get millionths => $composableBuilder(
+    column: $table.millionths,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get recordedBy => $composableBuilder(
+    column: $table.recordedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $ExchangeRatesAnnotationComposer
+    extends Composer<_$ShopDatabase, ExchangeRates> {
+  $ExchangeRatesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<RecordId, Uint8List> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RecordId, Uint8List> get branch =>
+      $composableBuilder(column: $table.branch, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RecordId, Uint8List> get device =>
+      $composableBuilder(column: $table.device, builder: (column) => column);
+
+  GeneratedColumn<int> get operation =>
+      $composableBuilder(column: $table.operation, builder: (column) => column);
+
+  GeneratedColumn<int> get made =>
+      $composableBuilder(column: $table.made, builder: (column) => column);
+
+  GeneratedColumn<int> get madeAt =>
+      $composableBuilder(column: $table.madeAt, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<int> get millionths => $composableBuilder(
+    column: $table.millionths,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<RecordId, Uint8List> get recordedBy =>
+      $composableBuilder(
+        column: $table.recordedBy,
+        builder: (column) => column,
+      );
+}
+
+class $ExchangeRatesTableManager
+    extends
+        RootTableManager<
+          _$ShopDatabase,
+          ExchangeRates,
+          ExchangeRateRow,
+          $ExchangeRatesFilterComposer,
+          $ExchangeRatesOrderingComposer,
+          $ExchangeRatesAnnotationComposer,
+          $ExchangeRatesCreateCompanionBuilder,
+          $ExchangeRatesUpdateCompanionBuilder,
+          (
+            ExchangeRateRow,
+            BaseReferences<_$ShopDatabase, ExchangeRates, ExchangeRateRow>,
+          ),
+          ExchangeRateRow,
+          PrefetchHooks Function()
+        > {
+  $ExchangeRatesTableManager(_$ShopDatabase db, ExchangeRates table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $ExchangeRatesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $ExchangeRatesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $ExchangeRatesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<RecordId> id = const Value.absent(),
+                Value<RecordId> branch = const Value.absent(),
+                Value<RecordId> device = const Value.absent(),
+                Value<int> operation = const Value.absent(),
+                Value<int> made = const Value.absent(),
+                Value<int> madeAt = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<int> millionths = const Value.absent(),
+                Value<RecordId> recordedBy = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExchangeRatesCompanion(
+                id: id,
+                branch: branch,
+                device: device,
+                operation: operation,
+                made: made,
+                madeAt: madeAt,
+                kind: kind,
+                currency: currency,
+                millionths: millionths,
+                recordedBy: recordedBy,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required RecordId id,
+                required RecordId branch,
+                required RecordId device,
+                required int operation,
+                required int made,
+                required int madeAt,
+                required String kind,
+                required String currency,
+                required int millionths,
+                required RecordId recordedBy,
+                Value<int> rowid = const Value.absent(),
+              }) => ExchangeRatesCompanion.insert(
+                id: id,
+                branch: branch,
+                device: device,
+                operation: operation,
+                made: made,
+                madeAt: madeAt,
+                kind: kind,
+                currency: currency,
+                millionths: millionths,
+                recordedBy: recordedBy,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<ExchangeRates, ExchangeRateRow>(table),
+                  BaseReferences<
+                    _$ShopDatabase,
+                    ExchangeRates,
+                    ExchangeRateRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $ExchangeRatesProcessedTableManager =
+    ProcessedTableManager<
+      _$ShopDatabase,
+      ExchangeRates,
+      ExchangeRateRow,
+      $ExchangeRatesFilterComposer,
+      $ExchangeRatesOrderingComposer,
+      $ExchangeRatesAnnotationComposer,
+      $ExchangeRatesCreateCompanionBuilder,
+      $ExchangeRatesUpdateCompanionBuilder,
+      (
+        ExchangeRateRow,
+        BaseReferences<_$ShopDatabase, ExchangeRates, ExchangeRateRow>,
+      ),
+      ExchangeRateRow,
+      PrefetchHooks Function()
+    >;
 typedef $TrialEntriesCreateCompanionBuilder = TrialEntriesCompanion Function({
   required RecordId id,
   required RecordId branch,
@@ -10162,6 +11439,8 @@ class $ShopDatabaseManager {
       $EmployeesTableManager(_db, _db.employees);
   $SettledChangesTableManager get settledChanges =>
       $SettledChangesTableManager(_db, _db.settledChanges);
+  $ExchangeRatesTableManager get exchangeRates =>
+      $ExchangeRatesTableManager(_db, _db.exchangeRates);
   $TrialEntriesTableManager get trialEntries =>
       $TrialEntriesTableManager(_db, _db.trialEntries);
   $AuditLogTableManager get auditLog =>
@@ -10192,6 +11471,44 @@ class ListEntriesResult {
     this.reverses,
     this.issuer,
     required this.isReversed,
+  });
+}
+
+class ListRatesResult {
+  final RecordId id;
+  final String kind;
+  final String currency;
+  final int millionths;
+  final int madeAt;
+  final int? received;
+  final String? recorder;
+  ListRatesResult({
+    required this.id,
+    required this.kind,
+    required this.currency,
+    required this.millionths,
+    required this.madeAt,
+    this.received,
+    this.recorder,
+  });
+}
+
+class LatestRateResult {
+  final RecordId id;
+  final String kind;
+  final String currency;
+  final int millionths;
+  final int madeAt;
+  final int? received;
+  final String? recorder;
+  LatestRateResult({
+    required this.id,
+    required this.kind,
+    required this.currency,
+    required this.millionths,
+    required this.madeAt,
+    this.received,
+    this.recorder,
   });
 }
 

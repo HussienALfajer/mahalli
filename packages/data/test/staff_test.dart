@@ -26,7 +26,8 @@ void main() {
   test('every permission and every switch has its column, and the owner is told about each permission', () {
     expect(syncedTables['employees']!.keys, containsAll([for (final permission in Permission.values) permission.key]));
     expect(staffFields, {'role', 'is_suspended', for (final permission in Permission.values) permission.key});
-    expect(changeableFields['shops'], {'name', for (final group in FeatureSwitch.values) group.key});
+    const currency = {'rate_in_use', 'cash_rounding', 'show_old_pounds'};
+    expect(changeableFields['shops'], {'name', for (final group in FeatureSwitch.values) group.key, ...currency});
   });
 
   test('AC-1: an employee starts with the usual permissions of the role, here and on another device', () async {

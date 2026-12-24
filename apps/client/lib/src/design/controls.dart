@@ -174,7 +174,8 @@ final class _Turning extends StatelessWidget {
 final class ChoiceTile extends StatelessWidget {
   const ChoiceTile({required this.onTap, required this.child, this.isChosen = false, this.states, super.key});
 
-  final VoidCallback onTap;
+  /// Null: it cannot be chosen now, and what stands inside says why.
+  final VoidCallback? onTap;
   final bool isChosen;
   final Widget child;
 
@@ -200,12 +201,58 @@ final class ChoiceTile extends StatelessWidget {
   );
 }
 
+/// A tile across the page with a mark on the chosen one: a setting that has a few values.
+final class OptionTile extends StatelessWidget {
+  const OptionTile({required this.title, required this.isChosen, required this.onTap, this.about, this.whyNot, super.key});
+
+  final String title;
+
+  /// Below the title: what it means, or an example of it.
+  final String? about;
+  final bool isChosen;
+  final VoidCallback? onTap;
+
+  /// What is missing before it can be chosen. It stands in the place of [about] for as long as [onTap] is null.
+  final String? whyNot;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    final canChoose = onTap != null;
+    final second = canChoose ? about : whyNot ?? about;
+    return ChoiceTile(
+      isChosen: isChosen,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
+        child: Row(
+          spacing: AppSpace.s16,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // The one that counts now is never pale, even when nothing can be done with it yet.
+                  Text(title, style: canChoose || isChosen ? look.strong : look.strong.muted),
+                  if (second != null) Text(second, style: look.small.muted),
+                ],
+              ),
+            ),
+            if (isChosen) const Icon(Icons.check, color: AppColor.text),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A field with its label above it, one line of help below, and an error that takes the place of the help.
 final class AppField extends StatelessWidget {
   const AppField({
     required this.label,
     required this.controller,
     this.help,
+    this.reading,
     this.error,
     this.onChanged,
     this.onSubmitted,
@@ -222,6 +269,9 @@ final class AppField extends StatelessWidget {
   final String label;
   final TextEditingController controller;
   final String? help;
+
+  /// What the application makes of what is typed, above the help: the same amount in another money, for example.
+  final String? reading;
   final String? error;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -267,6 +317,11 @@ final class AppField extends StatelessWidget {
             decoration: InputDecoration(error: error == null ? null : const SizedBox.shrink()),
           ),
         ),
+        if (reading case final String reading)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: AppSpace.s4),
+            child: Text(reading, style: look.strong),
+          ),
         if (error case final String error)
           Padding(
             padding: const EdgeInsetsDirectional.only(top: AppSpace.s4),

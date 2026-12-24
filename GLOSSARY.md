@@ -136,9 +136,18 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 | English term | Arabic | Meaning |
 |---|---|---|
 | SYP | ليرة | The Syrian pound. The new pound equals 100 old pounds (C-01). In code: `Currency.syp`. |
-| SYP only mode | ليرة فقط | The default display policy: customers see SYP only (C-03). |
-| Show the equivalent in old pounds | أظهر المعادل بالقديمة | The switch for the transition period. The report also writes it «أظهر المعادل بالليرة القديمة»; the slice spec settles the final string. |
-| Exchange rate | سعر الصرف | The rate from the owner's dated table; official or market (F-CSH-002). |
+| SYP only mode | ليرة فقط | The default display policy: customers see SYP only (C-03). In code: `CustomerSees.poundsOnly`. |
+| Show the equivalent in old pounds | أظهر المعادل بالليرة القديمة | The switch for the transition period: on the screen only, below an amount that stands alone (S-002). The feature row writes the shorter «أظهر المعادل بالقديمة». In code: `showsOldPounds`. |
+| Amount in old pounds | المبلغ بالليرة القديمة | The option of a field for old balances: what is typed is divided by 100. In code: `readOldPounds`. |
+| Exchange rate | سعر الصرف | How many new pounds equal 1 USD, from the owner's dated table; official or market (F-CSH-002). In code: `ExchangeRate`. |
+| Market rate | سعر السوق | The rate the shop pays for its dollars. In code: `RateKind.market`. |
+| Official rate | السعر الرسمي | The rate of the central bank. In code: `RateKind.official`. |
+| Rate in use | السعر المعتمد | The one of the two that turns a USD price into pounds; beside a rate: «المعتمد للتسعير». In code: `inUse`, `rateInUse`. |
+| Base price | سعر الأساس | The price of a piece in USD, from which its price in pounds is calculated. |
+| Not priced yet | لم يُسعَّر | What stands in the place of a price while there is no rate in use. Never 0. |
+| Cash rounding | تقريب النقد | Rounding what is paid in cash to notes that circulate (F-CSH-004). In code: `CashRounding`. |
+| Rounding difference | فرق التقريب | The rounded amount less the exact one; a line of its own on the invoice. |
+| What the customer sees | ما يراه الزبون | The display policy of a branch (F-CSH-003): «ليرة فقط» or «ليرة ومعها المعادل بالدولار». In code: `CustomerSees`. |
 | Cash box | صندوق | A place money is held and counted: one for each currency the shop holds and one for each e-wallet (F-CSH-005). |
 | Safe | خزنة | The cash box that holds money outside the drawer. |
 | Daily close | إقفال يومي | Counting each cash box at the end of the day and recording the difference. |

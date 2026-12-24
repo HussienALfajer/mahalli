@@ -55,6 +55,7 @@ void main() {
     final (_, [device, other]) = await shopOn(2);
     await device.shop.entries.issue(by: device.person, description: 'شاحن', amount: const Money(2500, Currency.syp));
     await device.shop.people.change(by: device.person, employee: device.person.id, name: 'أبو أحمد');
+    await device.rate(15750);
     final (seller, _) = await device.addStaff('سامر');
     final (manager, _) = await device.addStaff('منى', role: Role.branchManager);
     await device.shop.sync.run();
@@ -108,6 +109,20 @@ void main() {
         ),
         throwsA(predicate((error) => '$error'.contains('cannot store'))),
         reason: amount,
+      );
+    }
+  });
+
+  test('a rate of nothing, a fraction or a text is refused', () async {
+    final (_, [device]) = await shopOn(1);
+    for (final rate in ['0', '-157500000', '157.5', "'much'"]) {
+      await expectLater(
+        device.shop.database.customStatement(
+          'INSERT INTO exchange_rates VALUES (randomblob(16), randomblob(16), randomblob(16), 1, 1, 1, '
+          "'market', 'SYP', $rate, randomblob(16))",
+        ),
+        throwsA(predicate((error) => '$error'.contains('cannot store') || '$error'.contains('CHECK constraint'))),
+        reason: rate,
       );
     }
   });

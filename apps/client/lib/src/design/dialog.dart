@@ -13,6 +13,7 @@ final class QuestionDialog extends StatelessWidget {
     required this.yes,
     this.no,
     this.isDestructive = false,
+    this.isLikelyMistake = false,
     super.key,
   });
 
@@ -30,16 +31,27 @@ final class QuestionDialog extends StatelessWidget {
   /// Something is cancelled or deleted.
   final bool isDestructive;
 
+  /// Going on would probably save a mistake, so the answer that changes nothing is the black one. Both keep their places.
+  final bool isLikelyMistake;
+
   static const _width = 440.0;
 
   @override
   Widget build(BuildContext context) {
     final goesOn = AppButton(
       yes,
-      kind: isDestructive ? ButtonKind.dangerConfirm : ButtonKind.main,
+      kind: isLikelyMistake
+          ? ButtonKind.outlined
+          : isDestructive
+          ? ButtonKind.dangerConfirm
+          : ButtonKind.main,
       onPressed: () => Navigator.of(context).pop(true),
     );
-    final stays = AppButton(no ?? Strings.of(context).back, kind: ButtonKind.outlined, onPressed: () => Navigator.of(context).pop(false));
+    final stays = AppButton(
+      no ?? Strings.of(context).back,
+      kind: isLikelyMistake ? ButtonKind.main : ButtonKind.outlined,
+      onPressed: () => Navigator.of(context).pop(false),
+    );
     final isDesk = Look.of(context).isDesk;
     return AlertDialog(
       constraints: isDesk ? const BoxConstraints(minWidth: _width, maxWidth: _width) : null,

@@ -3,27 +3,32 @@
 The first file a session reads. It is overwritten at the end of every session that changes the position, and stays under 60 lines. History goes in `docs/progress/log.md`.
 
 - Updated: 2026-12-24
-- Milestone: M1 Platform base, one slice of it verified (see `docs/roadmap/roadmap.md`)
-- Slice: none in progress. S-001 (staff, sign-in, permissions, the frame of the application) is verified: `docs/specs/S-001-staff-sign-in.md`
-- Product code: five roles with twelve permissions for each employee, the temporary PIN, automatic sign-out, the feature switches in the database, the side menu on Windows and the bar on a phone, الرئيسية and الإعدادات; and the trial record of the walking skeleton, now under الإعدادات. Decided: 0003 to 0012 and 0014 to 0017 (`docs/decisions/README.md`); the rest of the stack is not chosen.
-- Features: 3 of 179 verified; 3 of 112 in release 1 (`node scripts/catalogue.mjs stats`)
-- Last verified slice: S-001, 2026-12-24
+- Milestone: M1 Platform base, two slices of it verified (see `docs/roadmap/roadmap.md`)
+- Slice: none in progress. S-002 (the exchange rate and the currency engine) is verified and merged
+- Product code: five roles with twelve permissions for each employee, the temporary PIN, automatic sign-out, the feature switches in the database, the side menu on Windows and the bar on a phone, الرئيسية and الإعدادات; the exchange rate with its history, the settings of the currency and the calculation from USD to pounds; and the trial record of the walking skeleton, now under الإعدادات. Decided: 0003 to 0012 and 0014 to 0017 (`docs/decisions/README.md`); the rest of the stack is not chosen.
+- Features: 6 of 179 verified; 6 of 112 in release 1 (`node scripts/catalogue.mjs stats`)
+- Last verified slice: S-002, 2026-12-24
 - Repository check: `node scripts/verify.mjs` passes
 
 ## Now
 
+S-002 is finished. Whoever may do so records the rate of the day in a few seconds or confirms it with one press, the history cannot be changed, and the owner decides which rate prices goods, how cash is rounded and what a customer sees. F-CSH-002 to F-CSH-004 are verified. F-CSH-001 is `implemented`: its calculation is tested, and the first invoice in M3 completes it (the owner, 2026-12-24). Nothing has a price yet, so no screen of a sale uses any of this.
+
 S-001 is finished. An owner adds employees without a connection, gives each a role and permissions, and each signs in with a PIN that only they know. Nothing of a sale, a cash box or a repair exists, so most permissions have nothing to forbid yet; the slice that builds an action checks its permission (BR-10 of S-001).
 
 - **The low-end phone gate of 0003 is postponed, not passed** (0017). It was measured on a Galaxy A56 only: everything within the limits, the PIN check with the least room (209 ms, limit 1 s). No slice of M2 starts before it ran on a phone with 2 to 3 GB of memory.
-- `node scripts/verify.mjs` runs format, analysis, 323 tests and the builds of the server, Windows and Android, in about two minutes. The same script runs on GitHub for every pull request.
+- `node scripts/verify.mjs` runs format, analysis, 457 tests and the builds of the server, Windows and Android, in about two minutes. The same script runs on GitHub for every pull request.
 - `node scripts/e2e.mjs` is the journey (layer 3). It starts an emulator of its own, because it switches the network of the device off and on.
 
 ## Next
 
-1. **Write the spec of the next slice of M1: the exchange rate and the currency engine (F-CSH-001 to F-CSH-004)**, with `/write-spec`. M2 stores every cost in USD, so it needs the rates first. Opus 5.6 at `high`: a money rule, and the owner supplies the worked numbers.
+1. **Specify S-003, the audit log** (F-EMP-004), with `/write-spec` in a new session. S-001 and S-002 already write its entries, and nobody can read them yet. Opus 5.6 at `high`: it is a spec, and it settles Q-13 (b) with the owner.
+2. The rest of M1 after it: F-OFF-001 to F-OFF-005, F-BRN-001, F-LIC-001, F-LIC-009. Much of it is built and not yet proven against its feature rows.
+3. The low-end phone gate, before any slice of M2.
 
 ## Waiting on the owner
 
+- S-002, wording and screens that a reviewer questioned and the approved spec fixes: whether the page of the rate should say that its rate is not of today, whether a confirmed rate should be told from a changed one, and whether a first rate that is far too large deserves a question of its own ("Verification record" of the spec).
 - A read of `docs/product/open-questions.md`: confirm or change the working assumptions, especially Q-02 (SYP circular), Q-03 (top-up business model), Q-11 (product name availability), Q-12 (intended competitor) and Q-13 (wording ambiguities).
 - A ruling on each row of "Tensions inside the approved scope" in the roadmap, when its slice comes up; and a yes or a change to the build order M0 to M7, which now has a first pilot shop after M3.
 - **A real low-end Android phone (2 to 3 GB of memory)** for the gate of 0003, before M2 (0017); a thermal printer and a USB scanner before M2; one friendly shop for the first pilot after M3.
@@ -39,10 +44,10 @@ S-001 is finished. An owner adds employees without a connection, gives each a ro
 ## Known problems
 
 - When the beginning of the database file is damaged, SQLite answers as it does to a wrong key, so the application says «بيانات المحل هنا مقفلة». «البدء من جديد» then sets the file aside but deletes the key, and with it the last chance of a repair. To settle with D-12, which decides what happens to keys and backups.
-- `node scripts/e2e.mjs` stands still when its Windows window is minimised: the application then draws nothing. Leave the window alone while it runs. Seen again on 2026-12-24: it went on as soon as the window was back.
+- `node scripts/e2e.mjs` stands still when its Windows window is minimised: the application then draws nothing. Leave the window alone while it runs. On 2026-12-24 it failed for that reason once.
+- The steps of cash rounding that are offered are a list in the code; offering a step for a new note needs an update of the application ("As-built notes" of S-002).
 - The server is built and tested on Linux by GitHub only; it was never hosted, and HTTPS is untested.
 - Not in the skeleton and needed before a real shop: a way back in when the owner forgets the PIN (with D-12, before M3), a screen to remove a work device (the data layer does it), a notice on the first device when another one has joined, the application's own icon, and a release key (the release APK is signed with the debug key until D-14).
 - Nothing on GitHub forces a pull request to wait for its checks: `main` has no branch protection. A session holds to the rule in `CLAUDE.md`, "Git".
 - Two copies of the Windows application opened at the same time were not tried.
 - `docs/research/README.md` says the reports are kept exactly as delivered. The copy of the practices report carries one section added during setup, which the table row in the same file says. The folder is protected by a deny rule, so a session cannot reword the sentence; the owner can, or can leave it.
-- The Stop hook was tested by running its script, not yet seen firing at the end of a live turn. If a session ends a reply while `node scripts/verify.mjs --quick` fails and nothing objects, the hook is not loaded: say so.

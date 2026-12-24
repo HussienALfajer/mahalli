@@ -2,6 +2,36 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-24 S-002 built and verified: the exchange rate and the currency engine
+
+- Done: the rules in `packages/rules` (reading a rate, the question before a doubtful one, USD to pounds, cash rounding, old pounds, what a customer reads); the rates and the settings of the currency in the shop's database, with its second migration and format 3 of the log; in the client the page of the rate, its form, the line on the home, the settings of the currency and the option for old pounds in an amount field.
+- Reviewed by a `critic` (eleven findings) and a `spec-reviewer` (ten), one round each. What was corrected and what was not, with reasons, is in the "Verification record" of the spec. The gravest: «لم يُحفظ السعر» stayed on the screen after the rate had been saved another way; and midnight in the first seconds after opening brought no line, which the test had hidden by setting the clock back.
+- Found by looking at the images: the black button stood on saving a rate that was probably typed in old pounds.
+- Tried: the program of S-001 itself, given a rate recorded by this version. It asks for an update and keeps working.
+- The journey failed once: its Windows window was minimised. The first error was hidden by a second one in the cleaning up, which is corrected.
+- The Stop hook was seen firing for the first time: it stopped the end of a turn because a table had been written into a module file, where the catalogue reads every table.
+- Differs from the spec: the steps of rounding that are offered are a list in the code, not data (BR-14).
+- Verified by: `node scripts/verify.mjs`: OK, 457 tests and 3 builds. `node scripts/e2e.mjs`: OK in 223 seconds, both directions, with AC-23. Both release builds were used by hand, on Windows and on an emulator.
+- Not verified: a real cheap phone, daylight, a screen reader, a person from a shop, the text of the circular (Q-02). The private page that shows the design system was not updated; it stands at the state before S-001.
+- Next: see `docs/progress/STATUS.md`.
+
+## 2026-12-24 Spec S-002 approved
+
+- Decision by the owner: the spec S-002 is approved as written, with points 9 to 15 that the session had chosen. Its status is `ready` and its acceptance checks are frozen.
+- Verified by: `node scripts/verify.mjs --quick`: OK. Only documents changed since the full check passed on the commit before.
+- Next: see `docs/progress/STATUS.md`.
+
+## 2026-12-24 Spec S-002 written: the exchange rate and the currency engine
+
+- Done: `docs/specs/S-002-exchange-rate.md`, status `draft`, 25 acceptance checks, no open marker. Branch `feat/s-002-exchange-rate`. F-CSH-001 to F-CSH-004 are `specified`. No product code.
+- Decisions by the owner: the calculation of F-CSH-001 is built now and the feature is completed with the first invoice, so the roadmap lists it under M3; the market rate prices goods at first and the owner can change it; a daily line on the home until the rate is recorded, with one press for "unchanged"; the only other choice for customers is pounds with the USD equivalent, after a warning; the migration tool is an option in an amount field; the equivalent in old pounds is one setting for the shop, off at first; only the owner changes the settings of the currency; the worked numbers in the spec.
+- Chosen by the session and waiting for the owner's approval: points 9 to 15 under "Assumptions and clarifications" of the spec.
+- Reviewed by a fresh reader before approval: twelve defects, all corrected in the spec. The gravest: a check demanded that a rate made with a clock running ahead loses, while 0009 lets it count from the moment the server received it.
+- Rejected: proving the frozen rate with a trial entry, because its columns would stay in the format of the log for ever while the entry itself leaves in M3.
+- Left for later specs: hiding USD completely inside the shop (C-03), with the first screen that shows a cost in M2; what a rate change does to an unfinished invoice, with the sale in M3.
+- Verified by: `node scripts/verify.mjs`: OK. The worked numbers and the rounding table were calculated again by a script.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-24 S-001 built and verified: staff, sign-in, permissions and the frame
 
 - Decision by the owner: measure on the connected Galaxy A56, which is no low-end phone, and build. The gate of 0003 is postponed to before M2, not passed (0017, with all figures). Found by the measurement and corrected: a hidden progress mark redrew every form about 120 times a second.

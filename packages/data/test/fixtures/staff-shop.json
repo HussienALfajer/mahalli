@@ -1,0 +1,153 @@
+{
+ "about": "Written on 2026-12-24 by S-001 (commit d01288c), before S-002: its database, the key of that database, and its operations. Invented data. Never written again.",
+ "secrets": {
+  "database_key": "686544e964b88e64bed6a65e617724ddc9766c5ad73888324befe1a2bd009c0e",
+  "device_token": "65cylzE0U4tRPBpeKkT8V7PmHkeD7uyT9i0BIepAG0c"
+ },
+ "operations": [
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 1,
+   "format": 2,
+   "made": 117840711915012096,
+   "made_at": 1798106566084072,
+   "body": "{\"kind\":\"shop.created\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"shops\",{\"id\":\"01a2a780-cdc2-72a8-a8b2-5915bdc586b0\",\"name\":\"محل النور للموبايل\",\"time_zone\":\"Asia/Damascus\"}],[\"branches\",{\"id\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"name\":\"محل النور للموبايل\"}],[\"employees\",{\"id\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"name\":\"أحمد\",\"is_owner\":\"1\",\"role\":\"owner\",\"is_suspended\":\"0\",\"see_cost\":\"1\",\"sell_below_price\":\"1\",\"discount_above_limit\":\"1\",\"change_invoice\":\"1\",\"refund\":\"1\",\"adjust_quantity\":\"1\",\"use_cash_box\":\"1\",\"see_others_sales\":\"1\",\"see_debts\":\"1\",\"change_exchange_rate\":\"1\",\"see_passcodes\":\"1\",\"export_data\":\"1\",\"pin_check\":\"$argon2id$v=19$m=64,t=1,p=1$Nvxo/g1IB0bpD0caNL0AXQ$gAO3yzhoAvJJ4jtqkl4eQ+F65h4yIzVWP7wSIghhRDY\",\"pin_is_temporary\":\"0\",\"pin_stopped\":\"0\"}],[\"audit_log\",{\"id\":\"01a2a780-cdc4-7456-a702-820bf97a8b0f\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"shop.created\",\"record\":null,\"old_value\":null,\"new_value\":\"محل النور للموبايل\"}]],\"changes\":[]}",
+   "fingerprint": "b3bab64a5c86b998828b8117da2ddc445c7c3a15658b62bb5cd53a0d5b2c98fb"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 2,
+   "format": 2,
+   "made": 117840711931592704,
+   "made_at": 1798106566338711,
+   "body": "{\"kind\":\"employee.added\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"employees\",{\"id\":\"01a2a780-cebd-72cc-bca3-ae755e961114\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"name\":\"سامر\",\"is_owner\":\"0\",\"role\":\"seller\",\"is_suspended\":\"0\",\"see_cost\":\"0\",\"sell_below_price\":\"0\",\"discount_above_limit\":\"0\",\"change_invoice\":\"0\",\"refund\":\"1\",\"adjust_quantity\":\"0\",\"use_cash_box\":\"0\",\"see_others_sales\":\"0\",\"see_debts\":\"1\",\"change_exchange_rate\":\"0\",\"see_passcodes\":\"0\",\"export_data\":\"0\",\"pin_check\":\"$argon2id$v=19$m=64,t=1,p=1$4JzFXdxziaxndeW9LtTgzA$GqEtRxov6cN+GFbpXfJkkvTHHpD0sjcKG5gPeXATECY\",\"pin_is_temporary\":\"1\",\"pin_stopped\":\"0\"}],[\"audit_log\",{\"id\":\"01a2a780-cec2-76c5-a83f-ed0f47b995d6\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.added\",\"record\":\"01a2a780-cebd-72cc-bca3-ae755e961114\",\"old_value\":null,\"new_value\":\"سامر\"}],[\"audit_log\",{\"id\":\"01a2a780-cec2-7087-9b00-f98f3e511e6a\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.role\",\"record\":\"01a2a780-cebd-72cc-bca3-ae755e961114\",\"old_value\":null,\"new_value\":\"seller\"}],[\"audit_log\",{\"id\":\"01a2a780-cec2-718c-a866-35e3b663e04d\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.permission.refund\",\"record\":\"01a2a780-cebd-72cc-bca3-ae755e961114\",\"old_value\":\"off\",\"new_value\":\"on\"}]],\"changes\":[]}",
+   "fingerprint": "ab3af4992238746a73f1e98cc99ff693f027c422b5b12c4dcfce104d48729d40"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 3,
+   "format": 2,
+   "made": 117840711932313600,
+   "made_at": 1798106566350388,
+   "body": "{\"kind\":\"employee.pin_chosen\",\"by\":\"01a2a780-cebd-72cc-bca3-ae755e961114\",\"rows\":[[\"audit_log\",{\"id\":\"01a2a780-cece-726e-a8f3-66c1633733fa\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cebd-72cc-bca3-ae755e961114\",\"event\":\"employee.pin_chosen\",\"record\":\"01a2a780-cebd-72cc-bca3-ae755e961114\",\"old_value\":\"temporary\",\"new_value\":\"own\"}]],\"changes\":[[\"01a2a780-cece-772e-9735-7c9aa151c9ae\",\"employees\",\"01a2a780-cebd-72cc-bca3-ae755e961114\",\"pin_check\",\"$argon2id$v=19$m=64,t=1,p=1$1Tjuz/0vtYm7d93Lxydzww$f3zGhJFJ9DakuTtlavP3Oi3boJHwP4W3krE4LMskYwY\",null],[\"01a2a780-cece-7c13-8394-0164b057cdb6\",\"employees\",\"01a2a780-cebd-72cc-bca3-ae755e961114\",\"pin_is_temporary\",\"0\",null]]}",
+   "fingerprint": "bf64809d7f40f925b35208f7402430d9a247314b345749cd13aadbc972b3c122"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 4,
+   "format": 2,
+   "made": 117840711933231104,
+   "made_at": 1798106566364784,
+   "body": "{\"kind\":\"employee.added\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"employees\",{\"id\":\"01a2a780-cece-7531-9c53-884243105311\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"name\":\"منى\",\"is_owner\":\"0\",\"role\":\"branch_manager\",\"is_suspended\":\"0\",\"see_cost\":\"1\",\"sell_below_price\":\"1\",\"discount_above_limit\":\"1\",\"change_invoice\":\"1\",\"refund\":\"1\",\"adjust_quantity\":\"1\",\"use_cash_box\":\"1\",\"see_others_sales\":\"1\",\"see_debts\":\"1\",\"change_exchange_rate\":\"1\",\"see_passcodes\":\"0\",\"export_data\":\"0\",\"pin_check\":\"$argon2id$v=19$m=64,t=1,p=1$FSJ1q3ZA3Q7/+yRpRXW5Jw$kFwsGr0dR/3ziGfmLn6gwqtEDjRUfJWUVY4jA6r3wpo\",\"pin_is_temporary\":\"1\",\"pin_stopped\":\"0\"}],[\"audit_log\",{\"id\":\"01a2a780-cedc-7cba-ac7d-23f8ff9d6da8\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.added\",\"record\":\"01a2a780-cece-7531-9c53-884243105311\",\"old_value\":null,\"new_value\":\"منى\"}],[\"audit_log\",{\"id\":\"01a2a780-cedc-7132-8004-c6a4c441257e\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.role\",\"record\":\"01a2a780-cece-7531-9c53-884243105311\",\"old_value\":null,\"new_value\":\"branch_manager\"}]],\"changes\":[]}",
+   "fingerprint": "6411c72a47bfa7449e0127bfbbdb29d4265be3a0bc5759a96c2e375d4459830e"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 5,
+   "format": 2,
+   "made": 117840711933820928,
+   "made_at": 1798106566373054,
+   "body": "{\"kind\":\"employee.pin_chosen\",\"by\":\"01a2a780-cece-7531-9c53-884243105311\",\"rows\":[[\"audit_log\",{\"id\":\"01a2a780-cee5-747a-8166-26a4c28f5247\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cece-7531-9c53-884243105311\",\"event\":\"employee.pin_chosen\",\"record\":\"01a2a780-cece-7531-9c53-884243105311\",\"old_value\":\"temporary\",\"new_value\":\"own\"}]],\"changes\":[[\"01a2a780-cee5-784d-b95f-5022810ac14f\",\"employees\",\"01a2a780-cece-7531-9c53-884243105311\",\"pin_check\",\"$argon2id$v=19$m=64,t=1,p=1$93zlhwiCvrx6o9D0CGvbmA$5/ypoUuoqjrZwNntmJ/WB7Gql29+rMiCl2JktQ7cLlI\",null],[\"01a2a780-cee5-7175-9fba-ca2ce393147c\",\"employees\",\"01a2a780-cece-7531-9c53-884243105311\",\"pin_is_temporary\",\"0\",null]]}",
+   "fingerprint": "2e085318e75b92d1389de95ac9875f0205172d06daa358a4c6d4ec2b32c44700"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 6,
+   "format": 2,
+   "made": 117840711934279680,
+   "made_at": 1798106566379461,
+   "body": "{\"kind\":\"employee.added\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"employees\",{\"id\":\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"name\":\"هدى\",\"is_owner\":\"0\",\"role\":\"accountant\",\"is_suspended\":\"0\",\"see_cost\":\"1\",\"sell_below_price\":\"0\",\"discount_above_limit\":\"0\",\"change_invoice\":\"0\",\"refund\":\"0\",\"adjust_quantity\":\"0\",\"use_cash_box\":\"1\",\"see_others_sales\":\"1\",\"see_debts\":\"1\",\"change_exchange_rate\":\"0\",\"see_passcodes\":\"0\",\"export_data\":\"0\",\"pin_check\":\"$argon2id$v=19$m=64,t=1,p=1$7AzQRorVtdZ/eE1taGX96A$5WZ0TzVO66XV1fZzlnKd8nqgRXvwg6Fb+isJXoszhwo\",\"pin_is_temporary\":\"1\",\"pin_stopped\":\"0\"}],[\"audit_log\",{\"id\":\"01a2a780-ceeb-752c-b0a7-3c7d71827d1d\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.added\",\"record\":\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"old_value\":null,\"new_value\":\"هدى\"}],[\"audit_log\",{\"id\":\"01a2a780-ceeb-7f94-958e-1e1ac46a4a71\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.role\",\"record\":\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"old_value\":null,\"new_value\":\"accountant\"}]],\"changes\":[]}",
+   "fingerprint": "95dd520ce734fa912941aca3c7b9fa433e02586e0edb941741a1fedfb3f695e4"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 7,
+   "format": 2,
+   "made": 117840711934672896,
+   "made_at": 1798106566386406,
+   "body": "{\"kind\":\"employee.added\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"employees\",{\"id\":\"01a2a780-ceed-7e5e-a261-41edd10a5e72\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"name\":\"ليث\",\"is_owner\":\"0\",\"role\":\"technician\",\"is_suspended\":\"0\",\"see_cost\":\"0\",\"sell_below_price\":\"0\",\"discount_above_limit\":\"0\",\"change_invoice\":\"0\",\"refund\":\"0\",\"adjust_quantity\":\"0\",\"use_cash_box\":\"0\",\"see_others_sales\":\"0\",\"see_debts\":\"0\",\"change_exchange_rate\":\"0\",\"see_passcodes\":\"1\",\"export_data\":\"0\",\"pin_check\":\"$argon2id$v=19$m=64,t=1,p=1$N/Hp063N8eH1yiADeq/2Tw$USrD2ZXoPD0vty8yIxTTm78pV42rhFEJSaHgKl5lI/A\",\"pin_is_temporary\":\"1\",\"pin_stopped\":\"0\"}],[\"audit_log\",{\"id\":\"01a2a780-cef2-7735-a822-399cb4461df0\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.added\",\"record\":\"01a2a780-ceed-7e5e-a261-41edd10a5e72\",\"old_value\":null,\"new_value\":\"ليث\"}],[\"audit_log\",{\"id\":\"01a2a780-cef2-7d60-b6d2-36eb675288a1\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.role\",\"record\":\"01a2a780-ceed-7e5e-a261-41edd10a5e72\",\"old_value\":null,\"new_value\":\"technician\"}]],\"changes\":[]}",
+   "fingerprint": "e409c6b32507321fc79b9b837affef5f0496cd5f22ab3ec64cd21f5455976323"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 8,
+   "format": 2,
+   "made": 117840711935000576,
+   "made_at": 1798106566391111,
+   "body": "{\"kind\":\"employee.suspended\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"audit_log\",{\"id\":\"01a2a780-cef7-775f-8971-82da97199089\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.suspended\",\"record\":\"01a2a780-ceed-7e5e-a261-41edd10a5e72\",\"old_value\":\"working\",\"new_value\":\"suspended\"}]],\"changes\":[[\"01a2a780-cef7-70e8-b239-74009b2ae30b\",\"employees\",\"01a2a780-ceed-7e5e-a261-41edd10a5e72\",\"is_suspended\",\"1\",null]]}",
+   "fingerprint": "2f70af4ef1a5e41bb43e902ce36278c62c1b03b40e53fb46107a6af405111c31"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 9,
+   "format": 2,
+   "made": 117840711938670592,
+   "made_at": 1798106566447807,
+   "body": "{\"kind\":\"employee.role\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"audit_log\",{\"id\":\"01a2a780-cf2f-7362-bf97-d848ab499d2c\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.role\",\"record\":\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"old_value\":\"accountant\",\"new_value\":\"seller\"}],[\"audit_log\",{\"id\":\"01a2a780-cf2f-7cfa-8b6b-b42fc4cccce4\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.permission.see_cost\",\"record\":\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"old_value\":\"on\",\"new_value\":\"off\"}],[\"audit_log\",{\"id\":\"01a2a780-cf2f-7dd7-9340-c914f7abef63\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.permission.use_cash_box\",\"record\":\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"old_value\":\"on\",\"new_value\":\"off\"}],[\"audit_log\",{\"id\":\"01a2a780-cf2f-79f7-8354-ecb9cadd647d\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"employee.permission.see_others_sales\",\"record\":\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"old_value\":\"on\",\"new_value\":\"off\"}]],\"changes\":[[\"01a2a780-cf2f-7104-85b5-5d72e367aa90\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"role\",\"seller\",null],[\"01a2a780-cf2f-7c63-b919-2416b8f36a78\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"see_cost\",\"0\",null],[\"01a2a780-cf2f-7c6d-86a3-22db3aec2d66\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"sell_below_price\",\"0\",null],[\"01a2a780-cf2f-79d7-b498-40d23318b166\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"discount_above_limit\",\"0\",null],[\"01a2a780-cf2f-7e36-aa75-cef5b214923c\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"change_invoice\",\"0\",null],[\"01a2a780-cf2f-76e7-8e26-c069887644c8\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"refund\",\"0\",null],[\"01a2a780-cf2f-7efd-9cf2-9de4436c2c0e\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"adjust_quantity\",\"0\",null],[\"01a2a780-cf2f-7600-ae29-7b2e6aacc3f7\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"use_cash_box\",\"0\",null],[\"01a2a780-cf2f-7b53-ba40-d900e4e6e41d\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"see_others_sales\",\"0\",null],[\"01a2a780-cf2f-7cc3-aa8c-47b8fd338874\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"see_debts\",\"1\",null],[\"01a2a780-cf2f-726c-a966-7a478df38875\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"change_exchange_rate\",\"0\",null],[\"01a2a780-cf2f-7a27-a371-2acb9b1e9cab\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"see_passcodes\",\"0\",null],[\"01a2a780-cf2f-7b90-9d00-3d88887e89fc\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"export_data\",\"0\",null]]}",
+   "fingerprint": "a3edae5cb6a37a9017ebb7d3b46c3145d3eec20faf8e52a02e0ac0e7320e25df"
+  },
+  {
+   "device": "01a2a780ce517bad9a557afc1d2e6605",
+   "number": 1,
+   "format": 2,
+   "made": 117840711939063808,
+   "made_at": 1798106566453484,
+   "body": "{\"kind\":\"employee.role\",\"by\":\"01a2a780-cece-7531-9c53-884243105311\",\"rows\":[[\"audit_log\",{\"id\":\"01a2a780-cf35-7ea1-9e1a-6e79df005f78\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cece-7531-9c53-884243105311\",\"event\":\"employee.permission.discount_above_limit\",\"record\":\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"old_value\":\"off\",\"new_value\":\"on\"}]],\"changes\":[[\"01a2a780-cf35-79f0-8a54-d7e61876b2c0\",\"employees\",\"01a2a780-ceea-7a16-913e-53bfbd3a160a\",\"discount_above_limit\",\"1\",null]]}",
+   "fingerprint": "341de05521ee993200e9e4608ebfef7de5870675fd748c91f32e6716ec6fa361"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 10,
+   "format": 2,
+   "made": 117840711942733824,
+   "made_at": 1798106566509468,
+   "body": "{\"kind\":\"employee.differences_seen\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"settled_changes\",{\"id\":\"01a2a780-cf6d-76f8-a95b-9cb5487970ad\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"field_change\":\"01a2a780-cf2f-79d7-b498-40d23318b166\"}]],\"changes\":[]}",
+   "fingerprint": "b72b40cdaa35d0305ef72dc389fdf42ca23f6625b67aabda1c654b954e4b1fb4"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 11,
+   "format": 2,
+   "made": 117840711942995968,
+   "made_at": 1798106566513978,
+   "body": "{\"kind\":\"device.sign_out_after\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"audit_log\",{\"id\":\"01a2a780-cf71-7596-a812-e9b82566cc25\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"employee\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"event\":\"device.sign_out_after\",\"record\":null,\"old_value\":\"5\",\"new_value\":\"10\"}]],\"changes\":[]}",
+   "fingerprint": "8b3ee9919f6086bdf99bee3e3ef0333f2dade14c930b10402f08f289c0054d26"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 12,
+   "format": 2,
+   "made": 117840711943061504,
+   "made_at": 1798106566514998,
+   "body": "{\"kind\":\"trial_entry.issued\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"trial_entries\",{\"id\":\"01a2a780-cf72-79d8-8c6c-6be3442b21de\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"series\":\"A\",\"counter\":\"1\",\"description\":\"شاحن سريع\",\"amount\":\"126000\",\"currency\":\"SYP\",\"business_date\":\"2026-12-24\",\"issued_by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"reverses\":null}]],\"changes\":[]}",
+   "fingerprint": "dbaf38a42554cf847466306112cc9a178b84c9a4aa676eab099df7eacc714885"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 13,
+   "format": 2,
+   "made": 117840711943061505,
+   "made_at": 1798106566514998,
+   "body": "{\"kind\":\"trial_entry.issued\",\"by\":\"01a2a780-cebd-72cc-bca3-ae755e961114\",\"rows\":[[\"trial_entries\",{\"id\":\"01a2a780-cf72-7657-ae8f-8d3506849ad5\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"series\":\"A\",\"counter\":\"2\",\"description\":\"كفر\",\"amount\":\"75050\",\"currency\":\"SYP\",\"business_date\":\"2026-12-24\",\"issued_by\":\"01a2a780-cebd-72cc-bca3-ae755e961114\",\"reverses\":null}]],\"changes\":[]}",
+   "fingerprint": "fc7e52dcff15ec4d0d0c61aa1087b63afd5542366aa87759f0b71e24d9c74f09"
+  },
+  {
+   "device": "01a2a780cdb27f5bb644db903aadf912",
+   "number": 14,
+   "format": 2,
+   "made": 117840711944044544,
+   "made_at": 1798106566529710,
+   "body": "{\"kind\":\"trial_entry.reversed\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"trial_entries\",{\"id\":\"01a2a780-cf81-76de-b425-7450d2f7e4ea\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"series\":\"A\",\"counter\":\"3\",\"description\":\"كفر\",\"amount\":\"-75050\",\"currency\":\"SYP\",\"business_date\":\"2026-12-24\",\"issued_by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"reverses\":\"01a2a780-cf72-7657-ae8f-8d3506849ad5\"}]],\"changes\":[]}",
+   "fingerprint": "78e9f9d5843b0b044b9a2a7f211f8d19737ed05a3ccd05551fe96bd5a67c80d7"
+  },
+  {
+   "device": "01a2a780ce517bad9a557afc1d2e6605",
+   "number": 2,
+   "format": 2,
+   "made": 117840711944044544,
+   "made_at": 1798106566529710,
+   "body": "{\"kind\":\"trial_entry.issued\",\"by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"rows\":[[\"trial_entries\",{\"id\":\"01a2a780-cf81-7348-8ad7-9074d87e0b74\",\"branch\":\"01a2a780-cdaf-710e-a38d-e625d557ff2e\",\"series\":\"B\",\"counter\":\"1\",\"description\":\"سماعة\",\"amount\":\"9900\",\"currency\":\"SYP\",\"business_date\":\"2026-12-24\",\"issued_by\":\"01a2a780-cdb2-7c03-978d-a8f8ce8b8db8\",\"reverses\":null}]],\"changes\":[]}",
+   "fingerprint": "97c11caf3612fe53c9cca07341a06d98617091d00581fc4b189f9ab9012c20c7"
+  }
+ ]
+}

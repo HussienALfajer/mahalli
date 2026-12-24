@@ -9,6 +9,11 @@ import 'operation_body.dart';
 import 'shop_clock.dart';
 import 'tables.dart';
 
+/// Thrown inside [Recorder.save]: everything is as it should be already, so nothing is written.
+final class NothingToSave implements Exception {
+  const NothingToSave();
+}
+
 /// Turns every save into one operation, in the same transaction as the rows it makes (decision 0009).
 final class Recorder {
   Recorder({required ShopDatabase db, required this.device, required this.clock, required this.ids, required Stamp latest})

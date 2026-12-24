@@ -26,7 +26,7 @@ final class ShopDatabase extends _$ShopDatabase {
     return ShopDatabase._(await isolate.connect(singleClientMode: true));
   }
 
-  static const _version = 2;
+  static const _version = 3;
 
   /// What an earlier version of the application left is copied here, under the same key, before it is changed.
   static const copySuffix = '.before-update';
@@ -70,6 +70,8 @@ final class ShopDatabase extends _$ShopDatabase {
           switch (step) {
             case 2:
               await _toVersion2(migrator);
+            case 3:
+              await _toVersion3(migrator);
           }
           await customStatement('PRAGMA user_version = $step');
         });
@@ -105,6 +107,16 @@ final class ShopDatabase extends _$ShopDatabase {
     await migrator.createIndex(settledChangesByChange);
     await migrator.createIndex(fieldChangesByReplaced);
     await _guard('settled_changes');
+  }
+
+  /// The exchange rate and the settings of the currency (S-002).
+  Future<void> _toVersion3(Migrator migrator) async {
+    for (final column in [shops.rateInUse, shops.cashRounding, shops.showOldPounds]) {
+      await migrator.addColumn(shops, column);
+    }
+    await migrator.addColumn(branches, branches.customerSees);
+    await migrator.createTable(exchangeRates);
+    await _guard('exchange_rates');
   }
 
   Future<void> _guard(String table) async {

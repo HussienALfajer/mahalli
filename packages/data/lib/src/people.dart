@@ -190,11 +190,6 @@ final class Suspended extends SignInResult {
   const Suspended();
 }
 
-/// Leaves a save without writing anything.
-final class _NothingToSave implements Exception {
-  const _NothingToSave();
-}
-
 final class _StaffChange {
   _StaffChange.of(StaffChangesResult row)
     : id = row.id,
@@ -340,7 +335,7 @@ final class People {
             if (isNewRole || after.contains(permission) != before.may(permission)) permission.key: after.contains(permission) ? 1 : 0,
         });
         if (!isRenamed && changes.isEmpty) {
-          throw const _NothingToSave();
+          throw const NothingToSave();
         }
         NewRow audit(String event, String was, String becomes) =>
             _recorder.audit(branch: row.branch, event: event, employee: by.id, record: employee, oldValue: was, newValue: becomes);
@@ -358,7 +353,7 @@ final class People {
           changes: [if (isRenamed) await _recorder.change('employees', employee, 'name', bare), ...changes],
         );
       });
-    } on _NothingToSave {
+    } on NothingToSave {
       // Everything is as they want it already.
     }
   }

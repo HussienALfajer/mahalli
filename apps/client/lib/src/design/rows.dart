@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/strings.dart';
+import 'controls.dart';
 import 'look.dart';
 import 'status.dart';
 import 'tokens.g.dart';
@@ -125,6 +126,7 @@ final class LinkRow extends StatelessWidget {
     this.chips = const [],
     this.count,
     this.isAction = false,
+    this.button,
     this.states,
     super.key,
   });
@@ -144,6 +146,9 @@ final class LinkRow extends StatelessWidget {
   /// It does something at once instead of opening a page, so it has no arrow.
   final bool isAction;
 
+  /// Below the words: what can be done about it without opening anything. The rest of the row still opens it.
+  final AppButton? button;
+
   /// Lets the component sheet show a state without a pointer or a keyboard.
   final WidgetStatesController? states;
 
@@ -151,7 +156,7 @@ final class LinkRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = Look.of(context);
     final marks = chips.isEmpty ? null : Wrap(spacing: AppSpace.s8, runSpacing: AppSpace.s4, children: chips);
-    return PressArea(
+    final row = PressArea(
       onTap: onTap,
       states: states,
       child: ConstrainedBox(
@@ -186,6 +191,26 @@ final class LinkRow extends StatelessWidget {
         ),
       ),
     );
+    if (button == null) return row;
+    return ColoredBox(
+      color: AppColor.surface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          row,
+          Padding(
+            // Under the words, not under the icon.
+            padding: EdgeInsetsDirectional.fromSTEB(
+              AppSpace.s16 + (icon == null ? 0 : AppSpace.s24 + AppSpace.s16),
+              0,
+              AppSpace.s16,
+              AppSpace.s12,
+            ),
+            child: button,
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -199,7 +224,8 @@ final class SwitchRow extends StatelessWidget {
   /// Null: the value stands there as a word.
   final ValueChanged<bool>? onChanged;
 
-  /// Below the label: why it cannot be changed.
+  /// Below the label: why it cannot be changed, or what it does. The label of one that can be changed is then as strong as
+  /// the title of a [LinkRow] with two lines.
   final String? note;
 
   @override
@@ -210,7 +236,7 @@ final class SwitchRow extends StatelessWidget {
     final row = ConstrainedBox(
       constraints: BoxConstraints(minHeight: look.density.row),
       child: Padding(
-        padding: _sides.add(const EdgeInsetsDirectional.symmetric(vertical: AppSpace.s4)),
+        padding: _sides.add(const EdgeInsetsDirectional.symmetric(vertical: AppSpace.s8)),
         child: Row(
           spacing: AppSpace.s16,
           children: [
@@ -219,7 +245,7 @@ final class SwitchRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: look.body),
+                  Text(label, style: note != null && change != null ? look.strong : look.body),
                   if (note case final String note) Text(note, style: look.small.muted),
                 ],
               ),

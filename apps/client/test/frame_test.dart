@@ -35,7 +35,12 @@ void main() {
         final isPhone = screen == Screen.phone;
         expect(placesShown(app), [strings.placeHome, if (manages) strings.placeSettings, if (isPhone) strings.more], reason: role.key);
         expect(find.byType(EditableText), findsNothing, reason: 'no search yet');
-        expect(find.byType(AppButton), findsNothing, reason: 'no job yet');
+        // The rate is the only job yet (S-002), and it is not the black button.
+        expect(
+          [for (final button in app.tester.widgetList<AppButton>(find.byType(AppButton))) (button.label, button.kind)],
+          [if (manages || !isPhone && role == Role.accountant) (strings.exchangeRate, ButtonKind.outlined)],
+          reason: role.key,
+        );
         for (final key in [LogicalKeyboardKey.f2, LogicalKeyboardKey.f3, LogicalKeyboardKey.f6, LogicalKeyboardKey.f9]) {
           await app.tester.sendKeyEvent(key);
         }
@@ -125,42 +130,25 @@ void main() {
     await app.settle();
     expect(find.text(strings.waitingToday), findsOneWidget);
 
-    /// Goes on with Tab until the focus stands inside something that shows [text].
-    Future<void> tabTo(String text) async {
-      for (var i = 0; i < 60; i += 1) {
-        await app.tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await app.tester.pump();
-        final focused = FocusManager.instance.primaryFocus?.context;
-        if (focused == null) continue;
-        final shown = find.descendant(of: find.byElementPredicate((element) => element == focused), matching: find.text(text));
-        if (shown.evaluate().length == 1 &&
-            find.descendant(of: find.byElementPredicate((element) => element == focused), matching: find.byType(Text)).evaluate().length <=
-                3) {
-          return;
-        }
-      }
-      fail('Tab never reached "$text"');
-    }
-
     Future<void> press(LogicalKeyboardKey key) async {
       await app.tester.sendKeyEvent(key);
       await app.settle();
     }
 
-    await tabTo(strings.placeSettings);
+    await app.tabTo(strings.placeSettings);
     await press(LogicalKeyboardKey.enter);
-    await tabTo(strings.staff);
+    await app.tabTo(strings.staff);
     await press(LogicalKeyboardKey.enter);
     await press(LogicalKeyboardKey.f3);
     expect(find.text(strings.employeeName), findsOneWidget);
     // The field has the focus already.
     app.tester.testTextInput.enterText('سامر');
     await app.settle();
-    await tabTo(strings.roleSeller);
+    await app.tabTo(strings.roleSeller);
     await press(LogicalKeyboardKey.enter);
-    await tabTo(strings.permissionRefund);
+    await app.tabTo(strings.permissionRefund);
     await press(LogicalKeyboardKey.enter);
-    await tabTo(strings.addTheEmployee);
+    await app.tabTo(strings.addTheEmployee);
     await press(LogicalKeyboardKey.enter);
     expect(find.text(strings.temporaryPin), findsOneWidget);
     final added = await app.behind((people) async => (await people.watch().first).last);

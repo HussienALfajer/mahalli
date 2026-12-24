@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:mahalli_data/mahalli_data.dart';
+import 'package:mahalli_data/src/tables.dart';
 import 'package:mahalli_rules/mahalli_rules.dart';
 import 'package:mahalli_sync/mahalli_sync.dart';
 import 'package:test/test.dart';
@@ -12,6 +13,7 @@ const _shared = {
   'shops': 'id',
   'branches': 'id',
   'employees': 'id',
+  'exchange_rates': 'id',
   'trial_entries': 'id',
   'audit_log': 'id',
   'settled_changes': 'id',
@@ -70,6 +72,7 @@ Future<List<String>> randomShop(int seed, {ExchangeReply Function(ExchangeReply 
 
   var issued = 0;
   var total = 0;
+  var rates = 0;
   for (var step = 0; step < 160; step += 1) {
     time = time.add(Duration(seconds: random.nextInt(600)));
     final device = devices[random.nextInt(4)];
@@ -100,6 +103,20 @@ Future<List<String>> randomShop(int seed, {ExchangeReply Function(ExchangeReply 
           // That is the weather.
         }
     }
+    if (random.nextInt(4) == 0) {
+      final other = devices[random.nextInt(4)];
+      try {
+        await other.rate(15000 + random.nextInt(2000), official: random.nextBool() ? 13000 + random.nextInt(1000) : null);
+        rates += 1;
+      } on WrongClock {
+        // Refused, and nothing was recorded.
+      }
+      await other.shop.currency.changeRounding(
+        by: other.person,
+        direction: RoundingDirection.values[random.nextInt(4)],
+        step: CashRounding.steps[random.nextInt(4)],
+      );
+    }
   }
   await settleAll(devices);
 
@@ -114,6 +131,8 @@ Future<List<String>> randomShop(int seed, {ExchangeReply Function(ExchangeReply 
     final entries = await entriesOf(device);
     if (entries.length != issued) problems.add('device $i has ${entries.length} entries of $issued');
     if (entries.fold(0, (sum, entry) => sum + entry.amount.minor) != total) problems.add('device $i has another total');
+    final recorded = (await device.rows('SELECT DISTINCT device, operation FROM exchange_rates')).length;
+    if (recorded != rates || rates == 0) problems.add('device $i has rates of $recorded saves, not of $rates');
     for (final letter in ['A', 'B', 'C', 'D']) {
       final counters = [
         for (final entry in entries)
@@ -219,7 +238,7 @@ void main() {
             Operation.seal(
               device: entry.operation.device,
               number: entry.operation.number,
-              format: 3,
+              format: bodyFormat + 1,
               made: entry.operation.made,
               madeAt: entry.operation.madeAt,
               body: '{"from":"the future"}',

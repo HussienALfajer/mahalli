@@ -323,9 +323,29 @@ final class _Choices extends StatelessWidget {
       ),
     );
     return _States([
-      for (final (name, states) in _held) (name, ChoiceTile(onTap: () {}, states: WidgetStatesController(states), child: face('سامر'))),
-      ('مختار', ChoiceTile(onTap: () {}, isChosen: true, child: face('سامر'))),
-    ], width: 160);
+      for (final (name, states) in _held)
+        (
+          name,
+          SizedBox(
+            width: 160,
+            child: ChoiceTile(onTap: () {}, states: WidgetStatesController(states), child: face('سامر')),
+          ),
+        ),
+      (
+        'مختار',
+        SizedBox(
+          width: 160,
+          child: ChoiceTile(onTap: () {}, isChosen: true, child: face('سامر')),
+        ),
+      ),
+      ('بعرض الصفحة', OptionTile(title: 'ليرة فقط', about: '15,750 ل.س', isChosen: false, onTap: () {})),
+      ('بعرض الصفحة، مختار', OptionTile(title: 'ليرة ومعها المعادل بالدولار', about: r'15,750 ل.س (100 $)', isChosen: true, onTap: () {})),
+      (
+        'لا يُختار الآن',
+        const OptionTile(title: 'السعر الرسمي', about: '134.50 ل.س', isChosen: false, onTap: null, whyNot: 'سجّل هذا السعر أولًا.'),
+      ),
+      ('المعتمد ولا سعر له بعد', const OptionTile(title: 'سعر السوق', isChosen: true, onTap: null, whyNot: 'سجّل هذا السعر أولًا.')),
+    ]);
   }
 }
 
@@ -342,10 +362,11 @@ final class _FieldsState extends State<_Fields> {
   final _wrong = TextEditingController(text: '12.5.0');
   final _address = TextEditingController(text: 'sync.example.com');
   final _secret = TextEditingController(text: '482751');
+  final _rate = TextEditingController(text: '157.50');
 
   @override
   void dispose() {
-    for (final controller in [_empty, _filled, _wrong, _address, _secret]) {
+    for (final controller in [_empty, _filled, _wrong, _address, _secret, _rate]) {
       controller.dispose();
     }
     super.dispose();
@@ -358,6 +379,10 @@ final class _FieldsState extends State<_Fields> {
     ('خطأ', AppField(label: 'المبلغ (ل.س)', controller: _wrong, error: strings.amountAmbiguous('1500'))),
     ('عنوان أو رمز', AppField(label: 'عنوان الخادم', controller: _address, isIdentifier: true)),
     ('مخفي', AppField(label: 'رمز الدخول', controller: _secret, isIdentifier: true, isSecret: true)),
+    (
+      'يقول ما فُهم منه',
+      AppField(label: r'سعر السوق (ل.س لكل 1 $)', controller: _rate, reading: '15,750 بالليرة القديمة', help: 'السعر الآن: 156.80'),
+    ),
   ]);
 }
 
@@ -371,6 +396,8 @@ final class _Amounts extends StatelessWidget {
     ('فيه قروش', Amount(Money(30026, Currency.syp))),
     ('سالب', Amount(Money(-30026, Currency.syp))),
     ('بالدولار', Amount(Money(82550, Currency.usd))),
+    ('سعر صرف', Amount.total(Money(15800, Currency.syp), decimals: true)),
+    ('معه الليرة القديمة', Amount.total(Money(15750, Currency.syp), decimals: true, inOldPounds: true)),
     (
       'في عمود',
       Column(
@@ -568,6 +595,19 @@ final class _Links extends StatelessWidget {
         ),
       ),
     ),
+    (
+      'يُجاب عنه في مكانه',
+      Panel(
+        child: LinkRow(
+          title: 'سعر الصرف لم يُحدَّث اليوم',
+          icon: Icons.swap_horiz,
+          kind: StatusKind.waiting,
+          about: 'آخر سعر: 157.50 ل.س، 22/12/2026',
+          button: AppButton('السعر لم يتغيّر', kind: ButtonKind.outlined, onPressed: () {}),
+          onTap: () {},
+        ),
+      ),
+    ),
   ], width: 460);
 }
 
@@ -592,6 +632,17 @@ final class _Switches extends StatelessWidget {
       'لا يغيّره هذا الشخص',
       const Panel(
         child: SwitchRow(label: 'رؤية رموز القفل', value: false, onChanged: null, note: 'يمنحها المالك فقط'),
+      ),
+    ),
+    (
+      'يشرح نفسه',
+      Panel(
+        child: SwitchRow(
+          label: 'أظهر المعادل بالليرة القديمة',
+          value: true,
+          onChanged: (_) {},
+          note: 'على الشاشة فقط، تحت المبلغ الكبير. لا يُطبع.',
+        ),
       ),
     ),
     ('للقراءة', const Panel(child: SwitchRow(label: 'رؤية الكلفة والربح', value: true, onChanged: null))),

@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:mahalli_rules/mahalli_rules.dart';
 import 'package:mahalli_sync/mahalli_sync.dart';
 
+import 'currency_book.dart';
 import 'database.dart';
 import 'operation_body.dart';
 import 'people.dart';
@@ -275,13 +276,16 @@ final class Shop {
   Shop._(this._store, this._db, this.recorder, this.series, PinCheck pinCheck)
     : people = People(db: _db, recorder: recorder, pinCheck: pinCheck),
       entries = EntryBook(db: _db, recorder: recorder, series: series, zone: ShopTimeZone.damascus),
-      sync = ShopSync(db: _db, recorder: recorder);
+      sync = ShopSync(db: _db, recorder: recorder) {
+    currency = CurrencyBook(db: _db, recorder: recorder, people: people, zone: zone);
+  }
 
   final DeviceStore _store;
   final ShopDatabase _db;
   final Recorder recorder;
   final People people;
   final EntryBook entries;
+  late final CurrencyBook currency;
   final ShopSync sync;
 
   /// The letter of this device's document numbers.

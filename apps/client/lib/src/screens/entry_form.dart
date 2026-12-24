@@ -9,6 +9,7 @@ import '../app/scope.dart';
 import '../design/controls.dart';
 import '../design/look.dart';
 import '../design/page.dart';
+import '../design/rows.dart';
 import '../design/values.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
@@ -28,6 +29,9 @@ final class _EntryFormState extends State<EntryForm> with Working {
   late final Employee _person = ShopScope.of(context).person;
   final _description = TextEditingController();
   final _amount = TextEditingController();
+
+  /// What stands in the field is counted in old pounds, as in a paper ledger (S-002, BR-21).
+  var _isInOldPounds = false;
 
   var _tried = false;
   ClockProblem? _clockProblem;
@@ -56,15 +60,17 @@ final class _EntryFormState extends State<EntryForm> with Working {
   Future<void> _readDraft() async {
     final draft = await _shop.entries.draft(_person);
     if (draft == null || !mounted || _isDirty) return;
-    if (jsonDecode(draft) case {'description': final String description, 'amount': final String amount}) {
+    if (jsonDecode(draft) case {'description': final String description, 'amount': final String amount} && final Map<String, Object?> all) {
       setState(() {
         _description.text = description;
         _amount.text = amount;
+        // A draft of an earlier version does not say it.
+        _isInOldPounds = all['old_pounds'] == true;
       });
     }
   }
 
-  void _onChanged(String _) {
+  void _onChanged([String? _]) {
     _isDirty = true;
     _draftTimer?.cancel();
     _draftTimer = Timer(const Duration(milliseconds: 500), () => unawaited(_keepDraft()));
@@ -75,7 +81,9 @@ final class _EntryFormState extends State<EntryForm> with Working {
     if (!_isDirty) return;
     _isDirty = false;
     final isEmpty = _description.text.isEmpty && _amount.text.isEmpty;
-    final content = isEmpty ? null : jsonEncode({'description': _description.text, 'amount': _amount.text});
+    final content = isEmpty
+        ? null
+        : jsonEncode({'description': _description.text, 'amount': _amount.text, if (_isInOldPounds) 'old_pounds': true});
     try {
       await _shop.entries.saveDraft(_person, content);
     } on Object {
@@ -88,7 +96,7 @@ final class _EntryFormState extends State<EntryForm> with Working {
 
   /// The amount as it is typed at this moment. Saving reads it again: the one that the screen was last drawn with may lack
   /// the last digits when Enter follows them quickly.
-  AmountReading get _typedAmount => readAmount(_amount.text, _currency);
+  AmountReading get _typedAmount => _isInOldPounds ? readOldPounds(_amount.text) : readAmount(_amount.text, _currency);
 
   Future<void> _save() async {
     setState(() {
@@ -128,7 +136,7 @@ final class _EntryFormState extends State<EntryForm> with Working {
     final writer = Writing.of(context);
     final amountError = switch (_typedAmount) {
       AmountRead() => null,
-      AmountRefused(:final problem) => _explain(problem, strings, writer),
+      AmountRefused(:final problem) => _explain(problem, strings, writer, isOld: _isInOldPounds),
     };
     return AppPage(
       title: strings.newEntry,
@@ -152,8 +160,12 @@ final class _EntryFormState extends State<EntryForm> with Working {
         ),
         AppField(
           key: const ValueKey('entryAmount'),
-          label: strings.entryAmount(writer.symbolOf(_currency)),
-          help: strings.entryAmountHelp(_typed(writer, _example)),
+          label: _isInOldPounds ? strings.entryAmountOldPounds : strings.entryAmount(writer.symbolOf(_currency)),
+          help: strings.entryAmountHelp(_isInOldPounds ? _typedOld(writer, _example) : _typed(writer, _example)),
+          reading: switch (_typedAmount) {
+            AmountRead(:final money) when _isInOldPounds => strings.willBeSavedAs(writer.amount(money)),
+            _ => null,
+          },
           error: _tried ? amountError : null,
           controller: _amount,
           onChanged: _onChanged,
@@ -161,6 +173,16 @@ final class _EntryFormState extends State<EntryForm> with Working {
           keyboard: const TextInputType.numberWithOptions(decimal: true),
           isIdentifier: true,
           action: TextInputAction.done,
+        ),
+        RowGroup(
+          child: SwitchRow(
+            label: strings.amountIsInOldPounds,
+            value: _isInOldPounds,
+            onChanged: (on) {
+              _isInOldPounds = on;
+              _onChanged();
+            },
+          ),
         ),
       ],
     );
@@ -171,12 +193,17 @@ final class _EntryFormState extends State<EntryForm> with Working {
   /// An amount as a person types it. Without a thousands mark it can be read in one way only.
   static String _typed(ValueWriter writer, Money money) => writer.amountDigits(money, grouped: false);
 
-  static String _explain(AmountProblem problem, Strings strings, ValueWriter writer) {
-    final plain = _typed(writer, const Money(150000, Currency.syp));
+  /// The same amount as it stands in a paper ledger.
+  static String _typedOld(ValueWriter writer, Money money) => writer.count(inOldPounds(money), grouped: false);
+
+  static String _explain(AmountProblem problem, Strings strings, ValueWriter writer, {required bool isOld}) {
+    final example = isOld ? _example : const Money(150000, Currency.syp);
+    final plain = isOld ? _typedOld(writer, example) : _typed(writer, example);
     return switch (problem) {
       AmountProblem.empty => strings.amountMissing,
       AmountProblem.notANumber => strings.amountNotANumber(plain),
       AmountProblem.ambiguous => strings.amountAmbiguous(plain),
+      AmountProblem.tooManyDecimals when isOld => strings.oldPoundsWithDecimals(plain),
       AmountProblem.tooManyDecimals => strings.amountTooManyDecimals(_typed(writer, const Money(150050, Currency.syp))),
       AmountProblem.tooLarge => strings.amountTooLarge,
     };
