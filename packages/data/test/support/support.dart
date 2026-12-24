@@ -223,6 +223,21 @@ final class TestDevice {
   }
 }
 
+/// A rate typed as so many piastres for 1 USD: 15750 is 157.50.
+ExchangeRate rateOf(int piastres, [RateKind kind = RateKind.market]) => ExchangeRate(Currency.syp, piastres * 10000, kind);
+
+extension Rates on TestDevice {
+  /// Records a market rate, and an official one with it, and says yes to every question.
+  Future<void> rate(int market, {int? official, Employee? by}) async {
+    final rates = [rateOf(market), if (official != null) rateOf(official, RateKind.official)];
+    try {
+      await shop.currency.record(by: by ?? person, rates: rates);
+    } on RatesInDoubt catch (asked) {
+      await shop.currency.record(by: by ?? person, rates: rates, accepted: asked.doubts);
+    }
+  }
+}
+
 /// A shop on [count] devices, the first of which created it. Everything is closed when the test ends.
 Future<(TestServer, List<TestDevice>)> shopOn(int count, {DateTime Function()? now, Weather Function(int index)? weather}) async {
   final server = TestServer(now: now);

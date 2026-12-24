@@ -51,6 +51,12 @@ sealed class RateDoubt {
 /// Nothing to compare it with.
 final class FirstOfItsKind extends RateDoubt {
   const FirstOfItsKind(super.entered);
+
+  @override
+  bool operator ==(Object other) => other is FirstOfItsKind && other.entered == entered;
+
+  @override
+  int get hashCode => entered.hashCode;
 }
 
 /// More than a tenth away from the latest of its kind.
@@ -66,6 +72,13 @@ final class FarFromLatest extends RateDoubt {
   final Money? inNewPounds;
 
   bool get isHigher => entered.millionths > latest.millionths;
+
+  /// The rest follows from these two.
+  @override
+  bool operator ==(Object other) => other is FarFromLatest && other.entered == entered && other.latest == latest;
+
+  @override
+  int get hashCode => Object.hash(entered, latest);
 }
 
 /// Null: it is saved at once.

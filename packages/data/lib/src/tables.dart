@@ -15,8 +15,17 @@ const syncedTables = <String, Map<String, ColumnKind>>{
     'repair': ColumnKind.number,
     'software': ColumnKind.number,
     'topup': ColumnKind.number,
+    // Format 3.
+    'rate_in_use': ColumnKind.text,
+    'cash_rounding': ColumnKind.text,
+    'show_old_pounds': ColumnKind.number,
   },
-  'branches': {'id': ColumnKind.id, 'name': ColumnKind.text},
+  'branches': {
+    'id': ColumnKind.id,
+    'name': ColumnKind.text,
+    // Format 3.
+    'customer_sees': ColumnKind.text,
+  },
   'employees': {
     'id': ColumnKind.id,
     'branch': ColumnKind.id,
@@ -43,6 +52,15 @@ const syncedTables = <String, Map<String, ColumnKind>>{
   },
   // Format 2.
   'settled_changes': {'id': ColumnKind.id, 'branch': ColumnKind.id, 'employee': ColumnKind.id, 'field_change': ColumnKind.id},
+  // Format 3.
+  'exchange_rates': {
+    'id': ColumnKind.id,
+    'branch': ColumnKind.id,
+    'kind': ColumnKind.text,
+    'currency': ColumnKind.text,
+    'millionths': ColumnKind.number,
+    'recorded_by': ColumnKind.id,
+  },
   'trial_entries': {
     'id': ColumnKind.id,
     'branch': ColumnKind.id,
@@ -67,12 +85,12 @@ const syncedTables = <String, Map<String, ColumnKind>>{
 };
 
 /// The version of what an operation holds. It grows with every new table or column in [syncedTables].
-const bodyFormat = 2;
+const bodyFormat = 3;
 
 /// Fields of synced records that may change after the record was made. Everything else is written once.
 const changeableFields = <String, Set<String>>{
-  'shops': {'name', 'devices', 'used', 'repair', 'software', 'topup'},
-  'branches': {'name'},
+  'shops': {'name', 'devices', 'used', 'repair', 'software', 'topup', 'rate_in_use', 'cash_rounding', 'show_old_pounds'},
+  'branches': {'name', 'customer_sees'},
   'employees': {'name', 'pin_check', 'pin_stopped', 'pin_is_temporary', ...staffFields},
 };
 
@@ -95,10 +113,10 @@ const staffFields = {
 };
 
 /// Synced tables whose rows also keep the operation they came with.
-const tablesWithOrigin = {'trial_entries', 'audit_log', 'settled_changes'};
+const tablesWithOrigin = {'exchange_rates', 'trial_entries', 'audit_log', 'settled_changes'};
 
 /// Triggers refuse every change of these (decision 0006). A correction is a new row.
-const insertOnlyTables = {'operations', 'receipts', 'field_changes', 'trial_entries', 'audit_log', 'settled_changes'};
+const insertOnlyTables = {'operations', 'receipts', 'field_changes', 'exchange_rates', 'trial_entries', 'audit_log', 'settled_changes'};
 
 /// Synced records that hold the latest value of each field; the history is in `field_changes`.
 const currentValueTables = {'shops', 'branches', 'employees'};

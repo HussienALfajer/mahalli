@@ -96,12 +96,18 @@ CREATE TABLE shops (
   used INTEGER NOT NULL DEFAULT 1,
   repair INTEGER NOT NULL DEFAULT 1,
   software INTEGER NOT NULL DEFAULT 1,
-  topup INTEGER NOT NULL DEFAULT 1
+  topup INTEGER NOT NULL DEFAULT 1,
+  -- How the shop handles its currencies (S-002). Each keeps its first value until the owner changes it.
+  rate_in_use TEXT NOT NULL DEFAULT 'market',
+  -- Direction and step in one value, so that a change made on two devices never ends as half of each.
+  cash_rounding TEXT NOT NULL DEFAULT 'nearest:10',
+  show_old_pounds INTEGER NOT NULL DEFAULT 0
 ) STRICT AS ShopRow;
 
 CREATE TABLE branches (
   id BLOB NOT NULL PRIMARY KEY MAPPED BY `const RecordIdConverter()`,
-  name TEXT NOT NULL
+  name TEXT NOT NULL,
+  customer_sees TEXT NOT NULL DEFAULT 'syp'
 ) STRICT AS BranchRow;
 
 CREATE TABLE employees (
@@ -144,6 +150,20 @@ CREATE TABLE settled_changes (
   field_change BLOB NOT NULL MAPPED BY `const RecordIdConverter()`
 ) STRICT AS SettledChangeRow;
 CREATE INDEX settled_changes_by_change ON settled_changes (field_change);
+
+-- What 1 USD was worth, as somebody recorded it. The latest of its kind counts; a mistake is corrected by a new row.
+CREATE TABLE exchange_rates (
+  id BLOB NOT NULL PRIMARY KEY MAPPED BY `const RecordIdConverter()`,
+  branch BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  device BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  operation INTEGER NOT NULL,
+  made INTEGER NOT NULL,
+  made_at INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  currency TEXT NOT NULL,
+  millionths INTEGER NOT NULL CHECK (millionths > 0),
+  recorded_by BLOB NOT NULL MAPPED BY `const RecordIdConverter()`
+) STRICT AS ExchangeRateRow;
 
 -- The trivial record of the walking skeleton: a numbered document with one amount. It is no feature of the catalogue
 -- and leaves with the first real document (milestone M3).
@@ -191,6 +211,23 @@ listEntries: SELECT
     LEFT JOIN receipts r ON r.device = e.device AND r.number = e.operation
     LEFT JOIN employees p ON p.id = e.issued_by
   ORDER BY min(e.made, coalesce(r.received, e.made)) DESC, e.device DESC, e.operation DESC;
+
+-- Every rate of a currency, the one that counts first.
+listRates: SELECT e.id, e.kind, e.currency, e.millionths, e.made_at, r.received, p.name AS recorder
+  FROM exchange_rates e
+    LEFT JOIN receipts r ON r.device = e.device AND r.number = e.operation
+    LEFT JOIN employees p ON p.id = e.recorded_by
+  WHERE e.currency = :currency
+  ORDER BY min(e.made, coalesce(r.received, e.made)) DESC, e.device DESC, e.operation DESC, e.kind;
+
+-- The rate of one kind that counts now.
+latestRate: SELECT e.id, e.kind, e.currency, e.millionths, e.made_at, r.received, p.name AS recorder
+  FROM exchange_rates e
+    LEFT JOIN receipts r ON r.device = e.device AND r.number = e.operation
+    LEFT JOIN employees p ON p.id = e.recorded_by
+  WHERE e.currency = :currency AND e.kind = :kind
+  ORDER BY min(e.made, coalesce(r.received, e.made)) DESC, e.device DESC, e.operation DESC
+  LIMIT 1;
 
 -- The changes of one field, the one that counts first.
 changesOfField: SELECT c.* FROM field_changes c

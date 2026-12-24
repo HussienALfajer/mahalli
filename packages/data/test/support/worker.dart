@@ -12,6 +12,7 @@ import 'support.dart';
 ///     worker.dart issue <folder>      issues, cancels and renames without a pause, and syncs when it is connected
 ///     worker.dart wrong-pin <folder>  tries one wrong PIN, and speaks while the PIN is still being checked
 ///     worker.dart own-pin <folder>    gives the seller a temporary PIN and chooses their own, again and again
+///     worker.dart rates <folder>      records a market and an official rate in one save, again and again
 ///
 /// The folder holds `secrets.json`, the stand-in for the key store. It says `pid <n>` first, as the server does: the
 /// tests end a program by its number.
@@ -44,6 +45,14 @@ Future<void> main(List<String> arguments) async {
       stdout.writeln('temporary ${await shop.people.giveTemporaryPin(by: person, employee: seller.id)}');
       await shop.people.chooseOwnPin(by: seller, pin: '7315');
       stdout.writeln('own');
+    }
+  }
+
+  if (command == 'rates') {
+    for (var i = 1; ; i += 1) {
+      final rates = [for (final kind in RateKind.values) ExchangeRate(Currency.syp, 157500000 + i % 100 * 10000, kind)];
+      await shop.currency.record(by: person, rates: rates, accepted: [for (final rate in rates) FirstOfItsKind(rate)]);
+      stdout.writeln('recorded $i');
     }
   }
 
