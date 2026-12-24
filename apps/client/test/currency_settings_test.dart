@@ -41,6 +41,62 @@ void main() {
     }
   });
 
+  testScreen('a rate in use that is older than today brings the line back', Screen.desktop, (app) async {
+    final owner = await app.startYesterday(market: 15750, official: 13450);
+    await app.inShop((shop) => shop.recordRates(owner, market: 15800));
+    await app.signIn();
+    expect(find.text(strings.nothingWaits), findsOneWidget);
+    expect(find.text(strings.rateNotToday), findsNothing);
+    await app.openSettings(strings.currency);
+    await app.tapText(strings.rateInUse);
+    await app.tapText(strings.officialRate);
+    await app.tapText(strings.putInUse);
+    await app.openPlace(strings.placeHome);
+    expect(find.text(strings.rateNotToday), findsOneWidget);
+    expect(find.textContaining(syp(13450, decimals: true)), findsOneWidget);
+  });
+
+  testScreen('AC-11: a rate that arrives while the question stands makes it ask again, with the new price', Screen.desktop, (app) async {
+    final owner = await app.startYesterday(market: 15750, official: 13450);
+    await app.signIn();
+    await app.openSettings(strings.currency);
+    await app.tapText(strings.rateInUse);
+    await app.tapText(strings.officialRate);
+    await app.inShop((shop) => shop.recordRates(owner, official: 14000));
+    await app.tapText(strings.putInUse);
+    expect(find.text(strings.putInUseBody(hundredDollars, syp(1400000), syp(1575000))), findsOneWidget);
+    expect((await app.inShop((shop) => shop.currency.watch().first)).inUse, RateKind.market);
+    await app.tapText(strings.putInUse);
+    expect((await app.inShop((shop) => shop.currency.watch().first)).inUse, RateKind.official);
+  });
+
+  for (final (name, pin, records) in [('أحمد', ownerPin, true), ('سامر', staffPin, false)]) {
+    testScreen('rates that cannot be read take nothing else away from the home of $name', Screen.phone, (app) async {
+      await app.startYesterday(
+        market: 15750,
+        fill: (shop, owner) async {
+          await shop.addStaff(owner, 'سامر');
+          final mona = await shop.addStaff(owner, 'منى', role: Role.branchManager);
+          final layth = await shop.addStaff(owner, 'ليث', role: Role.technician);
+          await shop.people.change(by: owner, employee: layth.id, switches: {Permission.refund: true});
+          await shop.people.change(by: mona, employee: layth.id, switches: {Permission.refund: false});
+          await shop.forgetOrder(layth);
+        },
+      );
+      await app.signInAs(name, pin);
+      await app.tester.runAsync(() async {
+        final database = app.shop.database;
+        await database.customStatement('ALTER TABLE exchange_rates RENAME TO out_of_reach');
+        database.markTablesUpdated({database.exchangeRates});
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await app.settle();
+      expect(find.text(strings.homeFailedTitle), records ? findsOneWidget : findsNothing);
+      expect(find.text(strings.staffDifferences), records ? findsOneWidget : findsNothing);
+      expect(find.text(strings.nothingWaits), records ? findsNothing : findsOneWidget);
+    });
+  }
+
   testScreen('AC-14: the example follows every choice, and the choice is there after a restart', Screen.phone, (app) async {
     await app.startWithShop();
     await app.signIn();
@@ -139,7 +195,7 @@ void main() {
     expect(find.text(strings.willBeSavedAs(syp(2550050))), findsOneWidget);
     await app.type('entryAmount', '255.5');
     await app.tapText(strings.saveEntry);
-    expect(find.text(strings.oldPoundsWithDecimals(writer.count(150000, grouped: false))), findsOneWidget);
+    expect(find.text(strings.oldPoundsWithDecimals(writer.count(2551000, grouped: false))), findsOneWidget);
     expect(await amounts(), isEmpty);
     await app.type('entryAmount', '2550050');
 

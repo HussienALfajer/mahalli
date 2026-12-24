@@ -35,6 +35,33 @@ void main() {
       }
     });
 
+    test('BR-1: what nobody could type is refused, whoever calls', () async {
+      final (_, [device]) = await shopOn(1, now: () => morning);
+      for (final rate in [
+        ExchangeRate(Currency.syp, 157555555, RateKind.market),
+        ExchangeRate(Currency.syp, 1000000010000, RateKind.market),
+      ]) {
+        await expectLater(
+          device.shop.currency.record(by: device.person, rates: [rate]),
+          throwsArgumentError,
+          reason: '$rate',
+        );
+      }
+      expect(await device.history(), isEmpty);
+    });
+
+    test('AC-25: rates and settings travel in a format that the version of S-001 knows to be newer than its own', () async {
+      // Version 2 was the last one of S-001. It stops at a newer one and asks for an update (sync_test.dart); at an
+      // unknown record in its own format it would report damage instead.
+      final (_, [device]) = await shopOn(1, now: () => morning);
+      await device.rate(15750);
+      await device.shop.currency.showOldPounds(by: device.person, on: true);
+      final formats = await device.rows(
+        "SELECT format FROM operations WHERE body LIKE '%exchange_rate.recorded%' OR body LIKE '%currency.show_old_pounds%'",
+      );
+      expect([for (final row in formats) row['format']], [3, 3]);
+    });
+
     test('AC-3: a rate in doubt is saved only when that doubt was accepted, also when another rate arrived meanwhile', () async {
       final (_, [device]) = await shopOn(1, now: () => morning);
       final book = device.shop.currency;
@@ -362,6 +389,20 @@ void main() {
         }
       });
     }
+
+    test('AC-17: an amount typed in old pounds is the same new one on both', () async {
+      final (_, devices) = await shopOn(2, now: () => morning);
+      final [first, second] = devices;
+      final amount = switch (readOldPounds('2,550,050')) {
+        AmountRead(:final money) => money,
+        AmountRefused() => throw StateError('not read'),
+      };
+      await first.shop.entries.issue(by: first.person, description: 'دين قديم', amount: amount);
+      await syncAll(devices);
+      for (final device in devices) {
+        expect((await device.shop.entries.watch().first).single.amount, pounds(2550050));
+      }
+    });
 
     test('AC-16: the switch for old pounds and what a customer sees arrive on the other device', () async {
       final (_, devices) = await shopOn(2, now: () => morning);

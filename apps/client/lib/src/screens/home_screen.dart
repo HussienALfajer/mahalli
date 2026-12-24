@@ -13,7 +13,6 @@ import '../design/sync_line.dart';
 import '../design/tokens.g.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
-import 'attention.dart';
 import 'exchange_rate_screen.dart';
 import 'form_support.dart';
 import 'words.dart';
@@ -78,7 +77,7 @@ final class _HomeScreenState extends State<HomeScreen> with Working, ConfirmsRat
   /// The rate of today is missing: for whoever may record it (S-002, screen 1).
   LinkRow? _rateLine(Strings strings) {
     final currency = facts.currency;
-    if (currency == null || !person.currencyRights.recordsRates || facts.isRateOfToday) return null;
+    if (currency == null || facts.hasCurrencyFailed || !person.currencyRights.recordsRates || facts.isRateOfToday) return null;
     final writer = Writing.of(context);
     final rate = currency.rateInUse;
     return LinkRow(
@@ -149,10 +148,13 @@ final class _HomeScreenState extends State<HomeScreen> with Working, ConfirmsRat
         ),
       ?_rateLine(strings),
     ];
+    // Without the rates only their line is missing, and only for whoever has one.
+    final lacksRates = person.currencyRights.recordsRates && facts.hasCurrencyFailed;
+    final isLoading = !facts.isLoaded || person.currencyRights.recordsRates && facts.currency == null && !lacksRates;
     final waiting = switch (facts) {
-      ShopFacts(hasFailed: true) ||
-      ShopFacts(hasCurrencyFailed: true) => NoticeBand(title: strings.homeFailedTitle, body: strings.homeFailedBody),
-      ShopFacts(isLoaded: false) || ShopFacts(currency: null) => const LoadingRows(),
+      ShopFacts(hasFailed: true) => const SizedBox.shrink(),
+      _ when isLoading => const LoadingRows(),
+      _ when rows.isEmpty && lacksRates => const SizedBox.shrink(),
       _ when rows.isEmpty => Panel(
         child: EmptyState(
           icon: Icons.check,
@@ -179,19 +181,15 @@ final class _HomeScreenState extends State<HomeScreen> with Working, ConfirmsRat
             spacing: AppSpace.s8,
             children: [
               if (look.isDesk && jobs.isNotEmpty) const SizedBox(height: AppSpace.s8),
-              if (failure case final String failure)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(bottom: AppSpace.s8),
-                  child: FailureBand(title: strings.rateNotSavedTitle, body: failure),
-                ),
               Semantics(header: true, child: Text(strings.waitingToday, style: look.sectionTitle)),
+              if (facts.hasFailed || lacksRates) NoticeBand(title: strings.homeFailedTitle, body: strings.homeFailedBody),
               waiting,
             ],
           ),
         ),
       ),
     );
-    final bands = Attention(refused: wasRefusedByClock ? strings.rateNotSavedTitle : null);
+    final bands = rateAttention(strings, facts);
     if (look.isDesk) {
       return PlacePage(
         title: strings.placeHome,

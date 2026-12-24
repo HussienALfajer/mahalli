@@ -344,6 +344,7 @@ final class _Choices extends StatelessWidget {
         'لا يُختار الآن',
         const OptionTile(title: 'السعر الرسمي', about: '134.50 ل.س', isChosen: false, onTap: null, whyNot: 'سجّل هذا السعر أولًا.'),
       ),
+      ('المعتمد ولا سعر له بعد', const OptionTile(title: 'سعر السوق', isChosen: true, onTap: null, whyNot: 'سجّل هذا السعر أولًا.')),
     ]);
   }
 }

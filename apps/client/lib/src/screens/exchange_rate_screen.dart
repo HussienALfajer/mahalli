@@ -41,22 +41,40 @@ String examplePrice(ValueWriter writer, ExchangeRate rate) => writer.amount(conv
 /// «The rate has not changed», on the home and on the page of the rate.
 mixin ConfirmsRate<T extends StatefulWidget> on Working<T> {
   /// Whether the last press was refused because of the clock.
-  bool wasRefusedByClock = false;
+  bool _wasRefusedByClock = false;
+
+  /// The rates at the last press. Whatever was recorded since, here or elsewhere, is newer than what became of it.
+  Object? _ratesThen;
+
+  Object _ratesOf(ShopFacts facts) => (facts.currency?.latest[RateKind.market]?.id, facts.currency?.latest[RateKind.official]?.id);
 
   Future<void> confirmRate(Employee person) async {
     final currency = ShopScope.of(context).shop.currency;
     final strings = Strings.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final device = thisDevice(strings, isDesk: Look.of(context).isDesk);
-    wasRefusedByClock = false;
+    _wasRefusedByClock = false;
+    _ratesThen = _ratesOf(ShopScope.of(context).facts);
     await work(() async {
       try {
         // A rate for today that arrived a moment ago is enough, and then nothing is recorded.
         if (await currency.confirm(by: person)) showMessage(messenger, strings.rateUnchangedSaved);
       } on WrongClock {
-        wasRefusedByClock = true;
+        _wasRefusedByClock = true;
       }
     }, explain: (error) => explainRate(strings, error, device));
+  }
+
+  /// The bands of the page, with what became of the last press: always in the same place, whatever the reason.
+  Widget rateAttention(Strings strings, ShopFacts facts) {
+    final counts = _ratesThen == _ratesOf(facts);
+    return Attention(
+      refused: counts && _wasRefusedByClock ? strings.rateNotSavedTitle : null,
+      failure: switch (failure) {
+        final String why when counts => FailureBand(title: strings.rateNotSavedTitle, body: why),
+        _ => null,
+      },
+    );
   }
 }
 
@@ -85,14 +103,16 @@ final class _ExchangeRateScreenState extends State<ExchangeRateScreen> with Work
       final rights = person.currencyRights;
       final strings = Strings.of(context);
       if (!rights.seesRates) return NoPermission(body: strings.needsPermissionBody);
+      // While the rates cannot be read, nobody is invited to record them again.
+      final records = rights.recordsRates && facts.currency != null && !facts.hasCurrencyFailed;
       final page = PlacePage(
         title: strings.exchangeRate,
         sync: const SyncLine(),
-        bands: Attention(refused: wasRefusedByClock ? strings.rateNotSavedTitle : null),
-        main: rights.recordsRates ? AppButton(strings.newRate, icon: Icons.add, shortcut: 'F3', onPressed: _open) : null,
+        bands: rateAttention(strings, facts),
+        main: records ? AppButton(strings.newRate, icon: Icons.add, shortcut: 'F3', onPressed: _open) : null,
         child: StreamBuilder(stream: _history, builder: (context, history) => _content(context, person, facts, history)),
       );
-      return rights.recordsRates ? OnKey(LogicalKeyboardKey.f3, onPressed: _open, child: page) : page;
+      return records ? OnKey(LogicalKeyboardKey.f3, onPressed: _open, child: page) : page;
     },
   );
 
@@ -112,24 +132,17 @@ final class _ExchangeRateScreenState extends State<ExchangeRateScreen> with Work
     if (rates.isEmpty) {
       return EmptyState(icon: Icons.swap_horiz, title: strings.noRateYet, body: records ? strings.firstRateBody : strings.firstRateByOwner);
     }
-    final present = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpace.s12,
-      children: [
-        if (failure case final String failure) FailureBand(title: strings.rateNotSavedTitle, body: failure),
-        _PresentRate(
-          currency: currency,
-          unchanged: records && currency.rateInUse != null && !facts.isRateOfToday
-              ? AppButton(
-                  strings.rateUnchanged,
-                  kind: ButtonKind.outlined,
-                  busy: working,
-                  busyLabel: strings.saving,
-                  onPressed: () => confirmRate(person),
-                )
-              : null,
-        ),
-      ],
+    final present = _PresentRate(
+      currency: currency,
+      unchanged: records && currency.rateInUse != null && !facts.isRateOfToday
+          ? AppButton(
+              strings.rateUnchanged,
+              kind: ButtonKind.outlined,
+              busy: working,
+              busyLabel: strings.saving,
+              onPressed: () => confirmRate(person),
+            )
+          : null,
     );
     final about = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

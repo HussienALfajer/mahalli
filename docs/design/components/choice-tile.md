@@ -49,7 +49,7 @@ Code: `ChoiceTile`, `OptionTile` in `apps/client/lib/src/design/controls.dart`.
 | Pressed | `selected`, with the usual edge |
 | Keyboard | The black ring |
 | Chosen | `selected` and a black edge of 2. The edge is what tells it on a poor screen; an `OptionTile` has a check mark too |
-| Cannot be chosen now | The title is muted, and the second line says what is missing: «سجّل هذا السعر أولًا.» |
+| Cannot be chosen now | The title is muted, and the second line says what is missing: «سجّل هذا السعر أولًا.» When it is the value that counts, its title stays black |
 
 ## Words
 

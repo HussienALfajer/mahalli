@@ -12,8 +12,9 @@ import 'package:mahalli_sync/mahalli_sync.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// The journey through every layer, on the real application: the walking skeleton, and AC-22 of spec S-001. `node scripts/e2e.mjs` runs this file on Windows and on
-/// an Android emulator at the same time; each is once the first work device of a shop and once the one that joins.
+/// The journey through every layer, on the real application: the walking skeleton, AC-22 of spec S-001 and AC-23 of spec
+/// S-002. `node scripts/e2e.mjs` runs this file on Windows and on an Android emulator at the same time; each is once the
+/// first work device of a shop and once the one that joins.
 const _control = String.fromEnvironment('CONTROL');
 const _pin = '482751';
 
@@ -109,6 +110,28 @@ final class _Journey {
     await _seesEntry('A-000003', 'واقي شاشة', '300');
     await _seesEntry('B-000002', 'سماعة', '99');
 
+    await _ask('$round no rate on the other');
+    await _say('down');
+    await _sees(_strings.syncOffline);
+    await _openPlace(_strings.placeHome);
+    await _sees(_strings.noRateYet);
+    await _tap(_strings.exchangeRate);
+    await _tap(_strings.newRate);
+    await _type('rate-market', '157.50');
+    await _tap(_strings.saveRate);
+    await _sees(_strings.rateDoubtful);
+    await _tap(_strings.saveRate);
+    final since = find.byWidgetPredicate(
+      (widget) => widget is RichText && _plain(widget).startsWith('منذ ') && _plain(widget).contains('أحمد'),
+    );
+    await _sees('who recorded the rate, and when', by: since);
+    await _sees('157.50');
+    await _note('recorded a rate with no connection');
+    final recorded = _plain(tester.widget<RichText>(since.first));
+    await _say('up');
+    await _say('tell', {'name': '$round rate', 'value': recorded});
+    await _ask('$round rate is there');
+
     await _say('down');
     await _sees(_strings.syncOffline);
     await _openSettings(_strings.staff);
@@ -160,6 +183,19 @@ final class _Journey {
     await _note('started again, signed in and saved with the server down');
     await _say('up');
 
+    await _openPlace(_strings.placeHome);
+    await _sees(_strings.noRateYet);
+    await _say('tell', {'name': '$round no rate on the other', 'value': true});
+    final recorded = (await _ask('$round rate'))! as String;
+    await _sees(_strings.nothingWaits);
+    expect(_text(_strings.noRateYet), findsNothing);
+    await _tap(_strings.exchangeRate);
+    await _sees(_strings.rateInUseMark);
+    await _sees('157.50');
+    await _sees(recorded);
+    await _note('sees the rate of the other work device in use: $recorded');
+    await _say('tell', {'name': '$round rate is there', 'value': true});
+
     final temporary = (await _ask('$round temporary PIN'))! as String;
     await _signOut();
     await _sees('سامر');
@@ -185,7 +221,8 @@ final class _Journey {
     for (final key in ['database_key', 'device_token', 'joining_device', 'removed']) {
       await SystemKeyStore(prefix: '$name-').delete(key);
     }
-    _folder.deleteSync(recursive: true);
+    // After an early failure there is none, and a second error would hide the first.
+    if (_folder.existsSync()) _folder.deleteSync(recursive: true);
   }
 
   /// Starts the application as `main` does. A second time is a restart.

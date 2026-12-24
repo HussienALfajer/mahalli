@@ -24,6 +24,14 @@ void testCurrencyScreens(Screen screen) {
     if (row != null) await app.tapText(row);
   }
 
+  /// Pressing something here scrolls to it first; the picture then begins where the page does.
+  Future<void> backToTop(TestApp app) async {
+    for (final scrollable in app.tester.stateList<ScrollableState>(find.byType(Scrollable))) {
+      scrollable.position.jumpTo(0);
+    }
+    await app.settle();
+  }
+
   /// Opens a shop with a few days of rates, the last ones of yesterday.
   Future<void> startWithRates(TestApp app, {Future<void> Function(Shop shop, Employee owner)? fill}) async {
     final now = app.now;
@@ -52,6 +60,34 @@ void testCurrencyScreens(Screen screen) {
     await app.forgetMessages();
     await openRate(app);
     await app.matches('rate-today');
+  });
+
+  testScreen('only the rate in use is there', screen, (app) async {
+    await app.startWithShop(fill: (shop, owner) => shop.recordRates(owner, market: 15750));
+    await app.signIn();
+    await openRate(app);
+    await app.matches('rate-other-missing');
+  });
+
+  testScreen('the settings of the currency before the first rate', screen, (app) async {
+    await app.startWithShop();
+    await app.signIn();
+    await openCurrency(app, strings.rateInUse);
+    await app.matches('rate-in-use-no-rates');
+    await app.tap(find.byTooltip(strings.back));
+    await app.tapText(strings.customerSees);
+    await app.matches('customer-sees-no-rate');
+    await app.tap(find.byTooltip(strings.back));
+    await app.tapText(strings.cashRounding);
+    await app.tapText(strings.roundUp);
+    await app.forgetMessages();
+    await app.tap(find.byTooltip(strings.back));
+    await app.matches('currency-rounding-up');
+    await app.tapText(strings.cashRounding);
+    await app.tapText(strings.roundDown);
+    await app.forgetMessages();
+    await app.tap(find.byTooltip(strings.back));
+    await app.matches('currency-rounding-down');
   });
 
   testScreen('the line on the home while only the other rate is there', screen, (app) async {
@@ -167,6 +203,7 @@ void testCurrencyScreens(Screen screen) {
     await app.matches('home-rate-clock');
     await openRate(app);
     await app.tapText(strings.rateUnchanged);
+    await backToTop(app);
     await app.matches('rate-clock');
     await app.tapText(strings.newRate);
     await app.type('rate-market', '158');
@@ -182,6 +219,7 @@ void testCurrencyScreens(Screen screen) {
     await app.matches('home-rate-failed');
     await openRate(app);
     await app.tapText(strings.rateUnchanged);
+    await backToTop(app);
     await app.matches('rate-failed');
     await app.tapText(strings.newRate);
     await app.type('rate-market', '158');
@@ -282,6 +320,9 @@ void testCurrencyScreens(Screen screen) {
 
     await show('rate-loading', const Frame());
     await show('currency-loading', const CurrencyScreen());
+    await show('rate-in-use-loading', const RateInUseScreen());
+    await show('customer-sees-loading', const CustomerSeesScreen());
+    await show('cash-rounding-loading', const CashRoundingScreen());
     await app.tester.runAsync(() async {
       release.complete();
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -300,6 +341,16 @@ void testCurrencyScreens(Screen screen) {
     await app.matches('rate-not-read');
     await openCurrency(app);
     await app.matches('currency-not-read');
+    for (final (image, page) in [
+      ('rate-in-use-not-read', const RateInUseScreen()),
+      ('customer-sees-not-read', const CustomerSeesScreen()),
+      ('cash-rounding-not-read', const CashRoundingScreen()),
+    ]) {
+      unawaited(app.tester.state<NavigatorState>(find.byType(Navigator).last).push(MaterialPageRoute<void>(builder: (_) => page)));
+      await app.settle();
+      await app.matches(image);
+      await app.tap(find.byTooltip(strings.back));
+    }
   });
 
   testScreen('Arabic-Indic digits', screen, (app) async {

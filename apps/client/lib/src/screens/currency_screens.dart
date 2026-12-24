@@ -130,22 +130,31 @@ final class RateInUseScreen extends StatelessWidget {
     builder: (context, person, currency, save) {
       final strings = Strings.of(context);
       final writer = Writing.of(context);
-      Future<void> choose(RateKind kind, RecordedRate rate) async {
+      Future<void> choose(RateKind kind) async {
         if (kind == currency.inUse) return;
+        final facts = ShopScope.of(context).facts;
         final base = writer.amount(exampleBase);
-        final price = examplePrice(writer, rate.rate);
-        final isSure = await askFirst(
-          context,
-          QuestionDialog(
+        String question() {
+          final now = facts.currency ?? currency;
+          final price = examplePrice(writer, now.latest[kind]!.rate);
+          return switch (now.rateInUse) {
+            null => strings.putInUseFirstBody(base, price),
+            final RecordedRate before => strings.putInUseBody(base, price, examplePrice(writer, before.rate)),
+          };
+        }
+
+        String asked;
+        do {
+          asked = question();
+          final dialog = QuestionDialog(
             question: strings.putInUseQuestion(strings.rateKind(kind)),
-            explanation: switch (currency.rateInUse) {
-              null => strings.putInUseFirstBody(base, price),
-              final RecordedRate before => strings.putInUseBody(base, price, examplePrice(writer, before.rate)),
-            },
+            explanation: asked,
             yes: strings.putInUse,
-          ),
-        );
-        if (isSure) await save((book) => book.putInUse(by: person, kind: kind));
+          );
+          if (!await askFirst(context, dialog) || !context.mounted) return;
+          // A rate that arrived while the question stood makes it another one.
+        } while (question() != asked);
+        await save((book) => book.putInUse(by: person, kind: kind));
       }
 
       return [
@@ -161,7 +170,7 @@ final class RateInUseScreen extends StatelessWidget {
               isChosen: kind == currency.inUse,
               onTap: switch (currency.latest[kind]) {
                 null => null,
-                final RecordedRate rate => () => choose(kind, rate),
+                _ => () => choose(kind),
               },
               whyNot: strings.recordRateFirst,
             ),

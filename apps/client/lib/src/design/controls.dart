@@ -232,7 +232,8 @@ final class OptionTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: canChoose ? look.strong : look.strong.muted),
+                  // The one that counts now is never pale, even when nothing can be done with it yet.
+                  Text(title, style: canChoose || isChosen ? look.strong : look.strong.muted),
                   if (second != null) Text(second, style: look.small.muted),
                 ],
               ),

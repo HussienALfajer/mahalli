@@ -97,6 +97,7 @@ final class _NewRateScreenState extends State<NewRateScreen> with Working {
         explanation: [for (final doubt in doubts) ..._sentences(doubt)].join('\n'),
         yes: strings.saveRate,
         no: strings.editRate,
+        isLikelyMistake: doubts.any((doubt) => doubt is FarFromLatest && doubt.inNewPounds != null),
       ),
     );
   }

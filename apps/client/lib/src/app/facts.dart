@@ -7,14 +7,17 @@ import 'package:mahalli_sync/mahalli_sync.dart';
 
 /// What the frame, the home, the staff screens and those of the currency show, kept up to date while the shop is open.
 final class ShopFacts extends ChangeNotifier {
-  ShopFacts(this._shop) {
+  ShopFacts(this._shop) : _today = _shop.zone.dateOf(_shop.clock.now()) {
     void onFailure() => hasFailed = true;
     _watch(_shop.watchName(), (name) => shopName = name, onFailure);
     _watch(_shop.people.watch(), (people) => _people = people, onFailure);
     _watch(_shop.people.watchDifferences(), (differences) => _differences = differences, onFailure);
     _watch(_shop.watchFeatures(), (features) => this.features = features, onFailure);
     _watch(_shop.watchSignOutAfter(), (minutes) => signOutAfter = minutes, onFailure);
-    _watch(_shop.currency.watch(), (currency) => this.currency = currency, () => hasCurrencyFailed = true);
+    _watch(_shop.currency.watch(), (currency) {
+      this.currency = currency;
+      hasCurrencyFailed = false;
+    }, () => hasCurrencyFailed = true);
     _dayWatch = Timer.periodic(const Duration(seconds: 20), (_) => _lookAtDay());
   }
 
@@ -42,7 +45,8 @@ final class ShopFacts extends ChangeNotifier {
   /// Whether the rate that prices goods was recorded today, or confirmed.
   bool get isRateOfToday => currency?.rateInUse?.isOfToday(_shop.clock.now(), _shop.zone) ?? false;
 
-  late BusinessDate _today = _shop.zone.dateOf(_shop.clock.now());
+  /// The day that was drawn last.
+  BusinessDate _today;
 
   /// Midnight passes without anything happening in the shop, and what waits today is then something else.
   void _lookAtDay() {

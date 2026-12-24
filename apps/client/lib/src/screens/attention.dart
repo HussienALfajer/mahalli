@@ -10,10 +10,13 @@ import 'clock_screen.dart';
 
 /// What somebody has to do before all is well again: a clock that is wrong, or a sync that stopped. Nothing otherwise.
 final class Attention extends StatelessWidget {
-  const Attention({this.refused, super.key});
+  const Attention({this.refused, this.failure, super.key});
 
   /// What was just not done on this page because of the clock.
   final String? refused;
+
+  /// What was just not saved on this page for another reason.
+  final Widget? failure;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +27,7 @@ final class Attention extends StatelessWidget {
       initialData: shop.sync.state,
       builder: (context, state) {
         final bands = [
+          ?failure,
           if (shop.clock.problem case final ClockProblem problem) ClockBand(problem: problem, refused: refused, offersClock: true),
           if (state.requireData.stop case final SyncStop stop)
             NoticeBand(

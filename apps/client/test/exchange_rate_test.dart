@@ -209,32 +209,33 @@ void main() {
     });
   }
 
-  testScreen('AC-6: the line comes at midnight, and one press answers it once', Screen.phone, (app) async {
-    // 23:59 in Damascus.
-    app.now = DateTime.utc(2026, 12, 23, 20, 59);
-    late Employee owner;
-    await app.startWithShop(
-      fill: (shop, by) async {
-        owner = by;
-        await shop.recordRates(owner, market: 15750);
-        await shop.addStaff(owner, 'سامر');
-      },
-    );
-    await app.signInAs('سامر');
-    app.now = app.now.add(const Duration(minutes: 2));
-    await app.tester.pump(const Duration(seconds: 25));
-    await app.settle();
-    expect(find.text(strings.rateNotToday), findsNothing, reason: 'a seller records no rate');
-    await app.signOut();
+  for (final (name, pin, records) in [('أحمد', ownerPin, true), ('سامر', staffPin, false)]) {
+    testScreen('AC-6: midnight a moment after signing in brings the line, to $name: $records', Screen.phone, (app) async {
+      // 23:59:50 in Damascus.
+      app.now = DateTime.utc(2026, 12, 23, 20, 59, 50);
+      await app.startWithShop(
+        fill: (shop, owner) async {
+          await shop.recordRates(owner, market: 15750);
+          await shop.addStaff(owner, 'سامر');
+        },
+      );
+      await app.signInAs(name, pin);
+      expect(find.text(strings.nothingWaits), findsOneWidget);
+      app.now = app.now.add(const Duration(seconds: 15));
+      await app.tester.pump(const Duration(seconds: 25));
+      await app.settle();
+      expect(find.text(strings.rateNotToday), records ? findsOneWidget : findsNothing);
+      expect(
+        find.text(strings.lastRate(syp(15750, decimals: true), writer.date(const BusinessDate(2026, 12, 23)))),
+        records ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
-    app.now = app.now.subtract(const Duration(minutes: 2));
-    await app.signInAs('أحمد', ownerPin);
-    expect(find.text(strings.nothingWaits), findsOneWidget);
-    app.now = app.now.add(const Duration(minutes: 2));
-    await app.tester.pump(const Duration(seconds: 25));
-    await app.settle();
+  testScreen('AC-6: one press answers the line once, and the other rate does not answer it', Screen.phone, (app) async {
+    final owner = await app.startYesterday(market: 15750);
+    await app.signIn();
     expect(find.text(strings.rateNotToday), findsOneWidget);
-    expect(find.text(strings.lastRate(syp(15750, decimals: true), writer.date(const BusinessDate(2026, 12, 23)))), findsOneWidget);
 
     // The other rate does not answer it.
     await app.inShop((shop) => shop.recordRates(owner, official: 13450));
@@ -304,6 +305,34 @@ void main() {
     await app.tapText(strings.setClock);
     expect(find.text(strings.rateSaved), findsOneWidget);
     expect(app.largeNumber, 15800);
+  });
+
+  testScreen('AC-8: what was not saved is no longer said once a rate is recorded another way', Screen.desktop, (app) async {
+    final owner = await app.startYesterday(market: 15750);
+    await app.signIn();
+    await app.fill();
+    await app.tapText(strings.rateUnchanged);
+    expect(find.text(strings.rateNotSavedTitle), findsOneWidget);
+    await app.makeRoom();
+    await app.tapText(strings.exchangeRate);
+    await app.tapText(strings.newRate);
+    await app.type('rate-market', '158');
+    await app.tapText(strings.saveRate);
+    expect(find.text(strings.rateSaved), findsOneWidget);
+    await app.tap(find.byTooltip(strings.back));
+    expect(find.text(strings.rateNotToday), findsNothing);
+    expect(find.text(strings.rateNotSavedTitle), findsNothing);
+
+    // The same on the page of the rate, when the next day's rate comes from another device.
+    app.now = app.now.add(const Duration(days: 1));
+    await app.tapText(strings.exchangeRate);
+    await app.fill();
+    await app.tapText(strings.rateUnchanged);
+    expect(find.text(strings.rateNotSavedTitle), findsOneWidget);
+    await app.makeRoom();
+    await app.inShop((shop) => shop.recordRates(owner, market: 15900));
+    expect(app.largeNumber, 15900);
+    expect(find.text(strings.rateNotSavedTitle), findsNothing);
   });
 
   testScreen('AC-8: on a full disk every way says that the rate was not saved', Screen.desktop, (app) async {

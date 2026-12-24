@@ -215,8 +215,11 @@ final class CurrencyBook {
     ],
   );
 
+  /// What a person may type (BR-1), whoever calls: in pounds, not too large, and with at most two decimals.
   static bool _isPossible(ExchangeRate rate) =>
-      rate.currency == _pounds && BigInt.from(rate.millionths) <= BigInt.from(largestRate) * millionth;
+      rate.currency == _pounds &&
+      BigInt.from(rate.millionths) <= BigInt.from(largestRate) * millionth &&
+      BigInt.from(rate.millionths) % (millionth ~/ BigInt.from(100)) == BigInt.zero;
 
   Future<CurrencyRights> _rights(Employee by) async {
     final now = await _people.present(by);

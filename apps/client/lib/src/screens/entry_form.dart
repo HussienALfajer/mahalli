@@ -197,7 +197,7 @@ final class _EntryFormState extends State<EntryForm> with Working {
   static String _typedOld(ValueWriter writer, Money money) => writer.count(inOldPounds(money), grouped: false);
 
   static String _explain(AmountProblem problem, Strings strings, ValueWriter writer, {required bool isOld}) {
-    const example = Money(150000, Currency.syp);
+    final example = isOld ? _example : const Money(150000, Currency.syp);
     final plain = isOld ? _typedOld(writer, example) : _typed(writer, example);
     return switch (problem) {
       AmountProblem.empty => strings.amountMissing,

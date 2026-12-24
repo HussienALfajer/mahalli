@@ -224,7 +224,8 @@ final class SwitchRow extends StatelessWidget {
   /// Null: the value stands there as a word.
   final ValueChanged<bool>? onChanged;
 
-  /// Below the label: why it cannot be changed.
+  /// Below the label: why it cannot be changed, or what it does. The label of one that can be changed is then as strong as
+  /// the title of a [LinkRow] with two lines.
   final String? note;
 
   @override
@@ -244,7 +245,7 @@ final class SwitchRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: look.body),
+                  Text(label, style: note != null && change != null ? look.strong : look.body),
                   if (note case final String note) Text(note, style: look.small.muted),
                 ],
               ),
