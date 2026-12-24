@@ -2,6 +2,17 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-24 S-001 built and verified: staff, sign-in, permissions and the frame
+
+- Decision by the owner: measure on the connected Galaxy A56, which is no low-end phone, and build. The gate of 0003 is postponed to before M2, not passed (0017, with all figures). Found by the measurement and corrected: a hidden progress mark redrew every form about 120 times a second.
+- Done: the rules in `packages/rules`, the database with its first migration in `packages/data`, and in the client the side menu, the bar, going back, the keys, the home, the settings and the screens of the staff. Four new component pages; the menu behind «المزيد» of the walking skeleton is gone, and its component with it.
+- Reviewed by a `critic` and a `spec-reviewer`, one round each, twelve findings each. What was corrected and what was not, with reasons, is in the "Verification record" of the spec. The gravest: a branch manager could make the owner's notice about two different changes disappear by switching the value back.
+- Found by the journey: the arrow back stayed on a place that was drawn again under an open page, and pressing it did nothing. Found by looking at the images: a message that something was not saved stood out of sight when the form was scrolled down.
+- Tried and rejected: letting the journey use an emulator that is already running. One was, and it belonged to other work; the journey now starts its own.
+- Verified by: `node scripts/verify.mjs`: OK, 323 tests and 3 builds. `node scripts/e2e.mjs`: OK in 373 seconds, both directions, with AC-22; it stood still for a while because its Windows window was minimised. Both release builds were used by hand, on Windows and on an emulator.
+- Not verified: a real cheap phone, daylight, a screen reader, a person from a shop. The underline of a text button crosses the letters below the line; that is the look of 0014 and was left.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-24 First slice of M1 specified (S-001)
 
 - Done: `docs/specs/S-001-staff-sign-in.md`, approved by the owner the same day and now `ready`, for F-EMP-001 to F-EMP-003 with the menu, the bar, the home and the switches of 0015 and 0016. 25 acceptance checks. The three features are `specified`.

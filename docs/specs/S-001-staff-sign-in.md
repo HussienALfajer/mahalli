@@ -1,6 +1,6 @@
 # S-001 Staff, sign-in, permissions, and the frame of the application
 
-- Status: in_progress
+- Status: verified
 - Approved: 2026-12-24
 - Milestone: M1
 - Delivers: F-EMP-001, F-EMP-002, F-EMP-003
@@ -356,8 +356,48 @@ Not checked by this slice: a real cheap phone (the gate of 0003 comes before the
 
 ## Verification record
 
-Filled in at close.
+Run on 2026-12-24 on the branch `feat/s-001-staff-sign-in`. Tests are named after the check they prove; the whole suite ran with `node scripts/verify.mjs`.
+
+| Command | Result |
+|---|---|
+| `node scripts/verify.mjs` | OK: 323 tests (rules 62, sync 14, data 72, server 15, client 160), format, analysis, and the builds of the server, Windows and Android. Before the slice there were 173, and none was taken away |
+| `node scripts/e2e.mjs --avd Medium_Phone_API_36.1` | "OK: the journey passed on Windows and on Android, each as the first and as the second work device", 373 seconds, of which about 110 its Windows window was minimised. After it only the band of a failed save changed (its place on the form), which the client's tests cover |
+| Release builds in use | `docs/specs/evidence/S-001/`: `windows-new-seller.png`, `windows-staff.png`, `android-choose-pin.png`, `android-home-seller.png`, opened and judged |
+
+| Check | Evidence | Result |
+|---|---|---|
+| AC-1, AC-5, AC-8 | `packages/data/test/staff_test.dart`, `packages/rules/test/staff_test.dart` | passed |
+| AC-2, AC-3, AC-4, AC-6, AC-7 | the same data tests, and through the screens in `apps/client/test/staff_test.dart` | passed |
+| AC-9, AC-11, AC-12 | `apps/client/test/pin_and_sign_in_test.dart`, `packages/data/test/staff_test.dart` | passed |
+| AC-10 | `packages/data/test/kill_sign_in_test.dart`: a program killed 12 times or more at random moments | passed |
+| AC-13 | `packages/data/test/sync_test.dart` searches the operations and the log of the server. `apps/client/build/e2e/*.log`, the output of both applications in the journey: the owner's PIN and the seller's own appear in neither. `scripts/source-rules.mjs` forbids printing | passed |
+| AC-14, AC-15 | `packages/rules/test/staff_test.dart`, on the functions that the menu and the bar use | passed |
+| AC-16, AC-18, AC-19 | `apps/client/test/frame_test.dart` | passed |
+| AC-17, AC-21 | `apps/client/test/staff_screens_{phone,desktop,small,window}_test.dart`; images under `apps/client/test/approved/`, each opened | passed |
+| AC-20 | `apps/client/test/frame_test.dart`, `packages/data/test/staff_test.dart`, `scripts/feature-switches.mjs` | passed |
+| AC-22 | the journey: "added a seller with no connection", "the seller came in with the temporary PIN and chose their own, with no network", "the seller signed in with the PIN chosen on the other work device", in both directions | passed |
+| AC-23 | `apps/client/test/pin_and_sign_in_test.dart`; the change is made below the interface of the same device, and that a change arrives by sync is AC-24 and AC-22 | passed |
+| AC-24 | `packages/data/test/staff_test.dart`, in both orders, and through the screens in `pin_and_sign_in_test.dart` | passed |
+| AC-25 | `packages/data/test/earlier_version_test.dart`, on a database written by the walking skeleton. The device "with the previous version" is this version given a record of a later format, not the old program | passed |
+
+Reviews, one round each. The `critic` had twelve findings on the rendered screens. Corrected: the main button of a long form was out of sight on Windows; the page jumped when permissions appeared; how many digits a PIN has was said only after a mistake, and signing out stood before saving for the keyboard; the short message covered the button; giving a temporary PIN stood below twelve permissions; the arrow of signing out pointed the wrong way; «تسجيل الخروج» under «المزيد» was no row; the answers of a question changed places on a phone; the differences ran together; the sync line changed sides; two images did not show the real screen. Not taken over:
+
+- The name under «المزيد» does not open «حسابي»: the row below it does, as section 1 says.
+- «المعمول به» is not set in bold: the sentence is one string of this spec.
+- The underline of a text button crosses letters: that is the look of 0014 for every screen, not of this slice.
+- On the sign-in screen of a phone a short message covers the sync line for four seconds: higher up it would cover the digit 0.
+
+The `spec-reviewer` had twelve findings. Corrected, each with a test: a manager could take the owner's notice of BR-28 away by switching the value back; a temporary PIN could be kept as an own one by somebody who was signed in when it was given; closing the application during the tenth wrong attempt avoided the stop; a question with a name stayed after the role was taken away; a suspension during the PIN check was missed; the owner's name had no limit when the shop was created; «اطّلعت» settled a difference that was not shown; the cursor could jump in the field of the name; AC-5 did not try a forbidden permission together with an allowed change; the states "not saved", "connected" and "name too long" had no image. Bringing somebody back whose name was taken meanwhile is under "As-built notes".
+
+The journey found one more: the arrow back stayed on a place that was drawn again while a page stood on it.
+
+Not checked: a real cheap phone (0017), daylight, a screen reader, a person from a shop.
 
 ## As-built notes
 
-Filled in at close.
+- On a phone only the first page of a place has the bar. So "choosing another place" with something unsaved can happen on Windows only.
+- Bringing somebody back whose name another employee has meanwhile is allowed: both then stand in the list, each with their role, and one can be renamed. The spec does not name the case, and refusing it would leave no way back.
+- When a branch manager changes a value again that the owner has yet to look at, the notice stays and its last sentence names the value that counts now.
+- A manager who changed the same thing twice without a connection, ending with the same value as the owner, also leaves a notice.
+- The trial entries keep their screens, but stand in the frame of a place.
+- On Windows a form that is opened inside a place starts at the top of the window, no longer in the middle, and its main button stays in sight. This changed the approved images of older forms too.
