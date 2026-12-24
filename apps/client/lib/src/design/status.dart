@@ -16,7 +16,16 @@ enum StatusKind {
   done,
 
   /// Late, missing, cancelled.
-  bad,
+  bad;
+
+  /// The colour of its words and its icon.
+  Color get ink => switch (this) {
+    quiet => AppColor.textMuted,
+    work => AppColor.text,
+    waiting => AppColor.warn,
+    done => AppColor.ok,
+    bad => AppColor.bad,
+  };
 }
 
 /// A status in one or two words. It is never told by its colour alone: the icon and the word say it too.
@@ -31,12 +40,13 @@ final class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (ink, fill, edge, usual) = switch (kind) {
-      StatusKind.quiet => (AppColor.textMuted, null, null, Icons.circle_outlined),
-      StatusKind.work => (AppColor.text, AppColor.surface, AppColor.text, Icons.build_outlined),
-      StatusKind.waiting => (AppColor.warn, AppColor.warnSoft, AppColor.warnSoft, Icons.schedule_outlined),
-      StatusKind.done => (AppColor.ok, AppColor.okSoft, AppColor.okSoft, Icons.check),
-      StatusKind.bad => (AppColor.bad, AppColor.badSoft, AppColor.badSoft, Icons.error_outline),
+    final ink = kind.ink;
+    final (fill, edge, usual) = switch (kind) {
+      StatusKind.quiet => (null, null, Icons.circle_outlined),
+      StatusKind.work => (AppColor.surface, AppColor.text, Icons.build_outlined),
+      StatusKind.waiting => (AppColor.warnSoft, AppColor.warnSoft, Icons.schedule_outlined),
+      StatusKind.done => (AppColor.okSoft, AppColor.okSoft, Icons.check),
+      StatusKind.bad => (AppColor.badSoft, AppColor.badSoft, Icons.error_outline),
     };
     return Container(
       padding: edge == null ? null : const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s8, vertical: 2),

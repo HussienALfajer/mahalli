@@ -9,7 +9,6 @@ import '../app/scope.dart';
 import '../design/controls.dart';
 import '../design/look.dart';
 import '../design/page.dart';
-import '../design/states.dart';
 import '../design/values.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
@@ -140,7 +139,7 @@ final class _EntryFormState extends State<EntryForm> with Working {
         onPressed: _clockProblem == null ? _save : _setClock,
       ),
       children: [
-        if (failure case final String failure) NoticeBand(title: strings.entryNotSavedTitle, body: failure),
+        if (failure case final String failure) FailureBand(title: strings.entryNotSavedTitle, body: failure),
         if (_clockProblem case final ClockProblem problem) ClockBand(problem: problem, refused: strings.entryNotSavedTitle),
         AppField(
           key: const ValueKey('entryDescription'),

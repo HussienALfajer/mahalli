@@ -67,7 +67,7 @@ In parallel and outside the code, the owner collects the field answers that `doc
 
 ### M1 Platform base (16 features)
 
-What every later slice stands on: staff, permissions, the audit log, the currency engine, the offline base and the two modes. It starts only after the low-end phone gate of decision 0003 has passed and the decisions that `docs/decisions/README.md` places before M1 have accepted records (they do: feature switches in 0015, navigation and the home screen in 0016). From here on every optional screen asks its feature switch (decision 0005), although switching a shop's features by code or from the control panel arrives in M7.
+What every later slice stands on: staff, permissions, the audit log, the currency engine, the offline base and the two modes. The low-end phone gate of decision 0003 is due before M2 (0017). It starts only after the decisions that `docs/decisions/README.md` places before M1 have accepted records (they do: feature switches in 0015, navigation and the home screen in 0016). From here on every optional screen asks its feature switch (decision 0005), although switching a shop's features by code or from the control panel arrives in M7.
 
 - F-OFF-001 to F-OFF-005, F-BRN-001, F-LIC-001, F-LIC-009
 - F-EMP-001 to F-EMP-004
@@ -75,7 +75,7 @@ What every later slice stands on: staff, permissions, the audit log, the currenc
 
 ### M2 Stock and purchasing (18 features)
 
-Stock enters through purchases; devices by IMEI, accessories and parts by quantity.
+Stock enters through purchases; devices by IMEI, accessories and parts by quantity. It starts only after the low-end phone gate of 0003 has passed on a phone with 2 to 3 GB of memory (0017).
 
 - F-NEW-001 to F-NEW-005, F-NEW-007, F-NEW-008
 - F-ACC-001 to F-ACC-005

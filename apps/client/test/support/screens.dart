@@ -53,7 +53,7 @@ void testScreens(Screen screen) {
     await app.startWithShop(
       fill: (shop, owner) async {
         for (final name in ['سامر', 'ليث', 'عبد الرحمن', 'هبة']) {
-          await shop.people.add(by: owner, name: name, pinOwner: PinOwner.staff, pin: '4826');
+          await shop.addStaff(owner, name);
         }
       },
     );
@@ -74,6 +74,7 @@ void testScreens(Screen screen) {
   testScreen('an empty list, then a refused form', screen, (app) async {
     await app.startWithShop();
     await app.signIn();
+    await app.openEntries();
     await app.matches('entries-empty');
     await app.tapText(strings.newEntry);
     await app.type('entryDescription', 'شاحن سريع 25W');
@@ -85,6 +86,7 @@ void testScreens(Screen screen) {
   testScreen('a filled list, and a new entry on top of it', screen, (app) async {
     await app.startWithShop(fill: _fill);
     await app.signIn();
+    await app.openEntries();
     await app.matches('entries-local');
     await app.tapText(strings.newEntry);
     await app.type('entryDescription', 'شاحن سريع 25W');
@@ -97,17 +99,15 @@ void testScreens(Screen screen) {
   testScreen('connecting, adding a work device, losing the connection', screen, (app) async {
     await app.startWithShop(fill: _fill);
     await app.signIn();
-    await app.tap(find.byTooltip(strings.menu));
-    await app.matches('menu');
-    await app.tapText(strings.connectShop);
+    await app.openSettings(strings.connectShop);
     await app.type('serverAddress', 'sync.example.com');
     await app.type('joiningCode', 'K7QM4XRD');
     await app.matches('connect');
     await app.tapText(strings.connect);
     await app.forgetMessages();
+    await app.openEntries();
     await app.matches('entries-connected');
-    await app.tap(find.byTooltip(strings.menu));
-    await app.tapText(strings.addWorkDevice);
+    await app.openSettings(strings.addWorkDevice);
     await app.matches('joining-code');
   });
 
@@ -147,6 +147,7 @@ void testScreens(Screen screen) {
   testScreen('a clock behind the shop\'s own records', screen, (app) async {
     await app.startWithShop(fill: _fill);
     await app.signIn();
+    await app.openEntries();
     // An empty battery: the clock starts again years ago, before the first date the picker offers.
     app.now = DateTime.utc(2020, 1, 1, 0, 3);
     await app.tapText(strings.newEntry);
@@ -220,8 +221,7 @@ void testScreens(Screen screen) {
     await app.signIn();
     await app.connect();
     app.server.isDown = true;
-    await app.tap(find.byTooltip(strings.menu));
-    await app.tapText(strings.addWorkDevice);
+    await app.openSettings(strings.addWorkDevice);
     await app.matches('joining-code-failed');
     app.server.isDown = false;
     await app.tapText(strings.tryAgain);
@@ -236,8 +236,7 @@ void testScreens(Screen screen) {
   testScreen('a PIN that stopped', screen, (app) async {
     await app.startWithShop(
       fill: (shop, owner) async {
-        await shop.people.add(by: owner, name: 'سامر', pinOwner: PinOwner.staff, pin: '4826');
-        final staff = (await shop.people.watch().first).last;
+        final staff = await shop.addStaff(owner, 'سامر');
         for (var i = 0; i < 9; i += 1) {
           await shop.people.signIn(staff.id, '0000');
           app.now = app.now.add(const Duration(hours: 1));

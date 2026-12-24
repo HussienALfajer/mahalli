@@ -41,19 +41,21 @@ void main() {
 
   test('somebody added elsewhere signs in here with the network switched off', () async {
     final (_, [first, second]) = await shopOn(2);
-    final employee = await first.shop.people.add(by: first.person, name: 'سامر', pinOwner: PinOwner.staff, pin: '4826');
+    final (added, pin) = await first.addStaff('سامر');
+    final employee = added.id;
     await first.shop.sync.run();
     await second.shop.sync.run();
     second.weather.isDown = true;
     await second.restart();
-    final result = await second.shop.people.signIn(employee, '٤٨٢٦');
+    final result = await second.shop.people.signIn(employee, [for (final digit in pin.split('')) '٠١٢٣٤٥٦٧٨٩'[int.parse(digit)]].join());
     expect(result, isA<SignedIn>().having((r) => r.employee.name, 'name', 'سامر'));
   });
 
-  test('wrong attempts wait longer and longer, and a staff PIN stops everywhere until somebody sets a new one', () async {
+  test('wrong attempts wait longer and longer, and a staff PIN stops everywhere until somebody gives a new one', () async {
     var time = DateTime.utc(2026, 12, 23, 8);
     final (_, [first, second]) = await shopOn(2, now: () => time);
-    final employee = await first.shop.people.add(by: first.person, name: 'سامر', pinOwner: PinOwner.staff, pin: '4826');
+    final (added, pin) = await first.addStaff('سامر');
+    final employee = added.id;
     final waits = <int>[];
     SignInResult result;
     do {
@@ -62,7 +64,7 @@ void main() {
       if (result case WrongPin(:final wait) when wait > Duration.zero) {
         // Not even the right PIN is looked at, and closing the application changes nothing.
         await first.restart();
-        expect(await first.shop.people.signIn(employee, '4826'), isA<MustWait>().having((r) => r.left, 'left', wait));
+        expect(await first.shop.people.signIn(employee, pin), isA<MustWait>().having((r) => r.left, 'left', wait));
         time = time.subtract(const Duration(days: 1));
         expect(await first.shop.people.waitLeft(employee), wait, reason: 'a clock set back does not make the wait longer');
         time = time.add(const Duration(days: 1) + wait);
@@ -72,13 +74,13 @@ void main() {
 
     await first.shop.sync.run();
     await second.shop.sync.run();
-    expect(await second.shop.people.signIn(employee, '4826'), isA<PinStopped>());
-    await second.shop.people.setPin(by: second.person, employee: employee, pin: '7315');
+    expect(await second.shop.people.signIn(employee, pin), isA<PinStopped>());
+    final next = await second.shop.people.giveTemporaryPin(by: second.person, employee: employee);
     await second.shop.sync.run();
     await first.shop.sync.run();
-    expect(await first.shop.people.signIn(employee, '7315'), isA<SignedIn>());
+    expect(await first.shop.people.signIn(employee, next), isA<SignedIn>());
     final events = [for (final row in await second.rows('SELECT event FROM audit_log ORDER BY made')) row['event']];
-    expect(events, containsAllInOrder(['sign_in.must_wait', 'sign_in.stopped', 'employee.pin_set']));
+    expect(events, containsAllInOrder(['sign_in.must_wait', 'sign_in.stopped', 'employee.pin_given']));
   });
 
   test('the right PIN sets the count back to zero', () async {
@@ -92,8 +94,7 @@ void main() {
 
   test('a draft belongs to its person and lasts until the entry is issued', () async {
     final (_, [device]) = await shopOn(1);
-    final id = await device.shop.people.add(by: device.person, name: 'سامر', pinOwner: PinOwner.staff, pin: '4826');
-    final other = (await device.shop.people.watch().first).firstWhere((employee) => employee.id == id);
+    final (other, _) = await device.addStaff('سامر');
     await device.shop.entries.saveDraft(device.person, 'نصف عملية');
     await device.restart();
     expect(await device.shop.entries.draft(device.person), 'نصف عملية');

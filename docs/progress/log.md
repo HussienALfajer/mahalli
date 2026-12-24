@@ -2,6 +2,27 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-24 S-001 built and verified: staff, sign-in, permissions and the frame
+
+- Decision by the owner: measure on the connected Galaxy A56, which is no low-end phone, and build. The gate of 0003 is postponed to before M2, not passed (0017, with all figures). Found by the measurement and corrected: a hidden progress mark redrew every form about 120 times a second.
+- Done: the rules in `packages/rules`, the database with its first migration in `packages/data`, and in the client the side menu, the bar, going back, the keys, the home, the settings and the screens of the staff. Four new component pages; the menu behind «المزيد» of the walking skeleton is gone, and its component with it.
+- Reviewed by a `critic` and a `spec-reviewer`, one round each, twelve findings each. What was corrected and what was not, with reasons, is in the "Verification record" of the spec. The gravest: a branch manager could make the owner's notice about two different changes disappear by switching the value back.
+- Found by the journey: the arrow back stayed on a place that was drawn again under an open page, and pressing it did nothing. Found by looking at the images: a message that something was not saved stood out of sight when the form was scrolled down.
+- Tried and rejected: letting the journey use an emulator that is already running. One was, and it belonged to other work; the journey now starts its own.
+- Verified by: `node scripts/verify.mjs`: OK, 323 tests and 3 builds. `node scripts/e2e.mjs`: OK in 373 seconds, both directions, with AC-22; it stood still for a while because its Windows window was minimised. Both release builds were used by hand, on Windows and on an emulator.
+- Not verified: a real cheap phone, daylight, a screen reader, a person from a shop. The underline of a text button crosses the letters below the line; that is the look of 0014 and was left.
+- Next: see `docs/progress/STATUS.md`.
+
+## 2026-12-24 First slice of M1 specified (S-001)
+
+- Done: `docs/specs/S-001-staff-sign-in.md`, approved by the owner the same day and now `ready`, for F-EMP-001 to F-EMP-003 with the menu, the bar, the home and the switches of 0015 and 0016. 25 acceptance checks. The three features are `specified`.
+- Decisions by the owner, eight questions: a place that is not built is absent; the owner and, within limits, a branch manager manage the staff; permissions for each employee, starting from the role; the cautious usual values; a manager who adds a technician leaves «رؤية رموز القفل» off until the owner grants it; one owner for now; the application makes the temporary PIN; work places follow the role and money places a permission.
+- Found while writing: two answers contradicted each other (a technician sees passcodes by default, a manager may not grant what they do not hold), so the owner was asked again. A manager can still give a technician a temporary PIN and sign in with it; the spec names it, and only the audit log shows it.
+- Left out on purpose, with their place in the spec: the way back in for an owner who forgot the PIN (the recovery password of 0011 needs D-12), a list of work devices, longer PINs on request.
+- Not verified: nobody from a shop was asked about the roles and their usual values. No product code was written.
+- Verified by: `node scripts/verify.mjs`: OK, 173 tests and 3 builds.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-24 Feature switches and navigation decided (D-15 first part, D-16)
 
 - Decisions by the owner: device stock is a switch like the other four of release 1; the rest of the list and the rules of switching off as proposed; alternative A for navigation (bar on the phone, side menu on Windows, a home for each role); today's figures hidden until asked for. Records 0015 and 0016. The owner answered four questions; the rules around them (scan, unfinished invoice, back, keys, what is not permitted) stood on the page they chose from and were not asked one by one.

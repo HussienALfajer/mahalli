@@ -466,16 +466,28 @@
       "slice": null
     },
     "F-EMP-001": {
-      "status": "not_started",
-      "slice": null
+      "status": "verified",
+      "slice": "S-001",
+      "verified": {
+        "date": "2026-12-24",
+        "evidence": "docs/specs/S-001-staff-sign-in.md, AC-1, AC-3, AC-14 to AC-17"
+      }
     },
     "F-EMP-002": {
-      "status": "not_started",
-      "slice": null
+      "status": "verified",
+      "slice": "S-001",
+      "verified": {
+        "date": "2026-12-24",
+        "evidence": "docs/specs/S-001-staff-sign-in.md, AC-2 to AC-5, AC-15, AC-20, AC-23, AC-24"
+      }
     },
     "F-EMP-003": {
-      "status": "not_started",
-      "slice": null
+      "status": "verified",
+      "slice": "S-001",
+      "verified": {
+        "date": "2026-12-24",
+        "evidence": "docs/specs/S-001-staff-sign-in.md, AC-6 to AC-13, AC-18, AC-19, AC-21, AC-22, AC-25"
+      }
     },
     "F-EMP-004": {
       "status": "not_started",

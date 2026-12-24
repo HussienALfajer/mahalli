@@ -30,6 +30,7 @@ final class AppButton extends StatelessWidget {
     this.busy = false,
     this.busyLabel,
     this.whyNot,
+    this.shortcut,
     this.states,
     super.key,
   });
@@ -44,6 +45,9 @@ final class AppButton extends StatelessWidget {
   /// What is missing before it can be pressed. It stands below the button for as long as [onPressed] is null.
   final String? whyNot;
 
+  /// The key of a keyboard that does the same. It is shown on Windows only, and the screen listens for it.
+  final String? shortcut;
+
   /// Lets the component sheet show a state without a pointer or a keyboard.
   final WidgetStatesController? states;
 
@@ -53,8 +57,8 @@ final class AppButton extends StatelessWidget {
     final child = Stack(
       alignment: AlignmentDirectional.center,
       children: [
-        _face(!busy, icon == null ? null : Icon(icon, size: AppSpace.s24), label),
-        if (busyLabel case final String busyLabel) _face(busy, const _Turning(), busyLabel),
+        _face(!busy, icon == null ? null : Icon(icon, size: AppSpace.s24), label, look.isDesk ? shortcut : null),
+        if (busyLabel case final String busyLabel) _face(busy, const _Turning(), busyLabel, null),
       ],
     );
     // Busy is not disabled: it keeps its colours, and a press does nothing.
@@ -113,20 +117,47 @@ final class AppButton extends StatelessWidget {
     return button;
   }
 
-  static Widget _face(bool shown, Widget? mark, String text) => Visibility(
+  static Widget _face(bool shown, Widget? mark, String text, String? key) => Visibility(
     visible: shown,
     maintainSize: true,
     maintainAnimation: true,
     maintainState: true,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: AppSpace.s8,
-      children: [
-        ?mark,
-        Flexible(child: Text(text, textAlign: TextAlign.center)),
-      ],
+    // The hidden face keeps its size and stands still: a turning mark that nobody sees would redraw the screen for ever.
+    child: TickerMode(
+      enabled: shown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpace.s8,
+        children: [
+          ?mark,
+          Flexible(child: Text(text, textAlign: TextAlign.center)),
+          if (key != null) _Key(key),
+        ],
+      ),
     ),
   );
+}
+
+/// The name of a key, in an outline of the colour around it.
+final class _Key extends StatelessWidget {
+  const _Key(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = DefaultTextStyle.of(context).style.color!;
+    return ExcludeSemantics(
+      child: Container(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s4),
+        decoration: BoxDecoration(
+          border: Border.all(color: ink),
+          borderRadius: BorderRadius.circular(AppRadius.chip),
+        ),
+        child: Text(name, style: Look.of(context).small.colored(ink)),
+      ),
+    );
+  }
 }
 
 final class _Turning extends StatelessWidget {

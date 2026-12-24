@@ -1,3 +1,5 @@
+import 'dart:math';
+
 /// Who a PIN belongs to. The owner's is longer and is never stopped for good (decision 0011).
 enum PinOwner {
   staff(length: 4),
@@ -13,6 +15,14 @@ enum PinProblem { wrongLength, tooEasy }
 PinProblem? checkNewPin(String pin, PinOwner owner) {
   if (pin.length < owner.length || !RegExp(r'^[0-9]+$').hasMatch(pin)) return PinProblem.wrongLength;
   return _isEasy(pin) ? PinProblem.tooEasy : null;
+}
+
+/// A PIN the application makes for somebody who then chooses their own. Any that passes the rules may come.
+String makeTemporaryPin(Random random) {
+  while (true) {
+    final pin = [for (var i = 0; i < PinOwner.staff.length; i += 1) random.nextInt(10)].join();
+    if (checkNewPin(pin, PinOwner.staff) == null) return pin;
+  }
 }
 
 bool _isEasy(String pin) {

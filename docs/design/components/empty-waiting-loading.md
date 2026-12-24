@@ -26,7 +26,7 @@ Code: `EmptyState`, `WaitingState`, `LoadingRows` in `apps/client/lib/src/design
 |---|---|
 | `icon` | What the entries are |
 | `title` | That there are none yet |
-| `body` | How the first one comes |
+| `body` | How the first one comes. May be left out when nothing is to be done |
 
 `WaitingState`
 

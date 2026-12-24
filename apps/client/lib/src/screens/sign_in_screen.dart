@@ -13,6 +13,8 @@ import '../design/sync_line.dart';
 import '../design/tokens.g.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
+import 'form_support.dart';
+import 'words.dart';
 
 /// Choose a name, type the PIN. It works without a connection, always.
 final class SignInScreen extends StatefulWidget {
@@ -22,7 +24,7 @@ final class SignInScreen extends StatefulWidget {
   State<SignInScreen> createState() => _SignInScreenState();
 }
 
-final class _SignInScreenState extends State<SignInScreen> {
+final class _SignInScreenState extends State<SignInScreen> with PinWait {
   late final _shop = ShopScope.of(context).shop;
   late final Stream<String?> _shopName = _shop.watchName();
   late final StreamSubscription<List<Employee>> _watching;
@@ -33,10 +35,6 @@ final class _SignInScreenState extends State<SignInScreen> {
   var _pin = '';
   var _checking = false;
   String? _message;
-
-  /// When the wait after too many wrong attempts ends.
-  Timer? _waiting;
-  Duration _left = Duration.zero;
 
   @override
   void initState() {
@@ -49,11 +47,14 @@ final class _SignInScreenState extends State<SignInScreen> {
   void dispose() {
     unawaited(_watching.cancel());
     HardwareKeyboard.instance.removeHandler(_onKey);
-    _waiting?.cancel();
     super.dispose();
   }
 
-  void _onPeople(List<Employee> people) {
+  void _onPeople(List<Employee> everybody) {
+    final people = [
+      for (final person in everybody)
+        if (!person.isSuspended) person,
+    ];
     // Somebody may be renamed or stopped while the screen is open.
     final chosen = people.where((person) => person.id == _chosen?.id).firstOrNull;
     setState(() {
@@ -76,34 +77,22 @@ final class _SignInScreenState extends State<SignInScreen> {
     return true;
   }
 
-  bool get _isOpen => _chosen != null && !_chosen!.isStopped && !_checking && _left == Duration.zero;
+  bool get _isOpen => _chosen != null && !_chosen!.isStopped && !_checking && waitLeft == Duration.zero;
 
   void _choose(Employee person) {
     if (_checking) return;
-    _waiting?.cancel();
+    endWait();
     setState(() {
       _chosen = person;
       _pin = '';
       _message = null;
-      _left = Duration.zero;
     });
     unawaited(_lookAtWait(person));
   }
 
   Future<void> _lookAtWait(Employee person) async {
     final left = await _shop.people.waitLeft(person.id);
-    if (mounted && _chosen?.id == person.id && left > Duration.zero) _wait(left);
-  }
-
-  void _wait(Duration left) {
-    _waiting?.cancel();
-    setState(() => _left = left);
-    _waiting = Timer.periodic(const Duration(seconds: 1), (timer) {
-      setState(() => _left -= const Duration(seconds: 1));
-      if (_left > Duration.zero) return;
-      timer.cancel();
-      setState(() => _left = Duration.zero);
-    });
+    if (mounted && _chosen?.id == person.id && left > Duration.zero) startWait(left);
   }
 
   void _type(String digit) {
@@ -139,15 +128,17 @@ final class _SignInScreenState extends State<SignInScreen> {
         SignedIn() || MustWait() => null,
         WrongPin(:final wait) => wait == Duration.zero ? strings.pinWrong : null,
         PinStopped() => strings.pinStopped,
+        // Their name leaves the screen by itself.
+        Suspended() => null,
       };
     });
     switch (result) {
       case SignedIn(:final employee):
         session.signIn(employee);
       case WrongPin(:final wait) when wait > Duration.zero:
-        _wait(wait);
+        startWait(wait);
       case MustWait(:final left):
-        _wait(left);
+        startWait(left);
       case _:
     }
   }
@@ -170,7 +161,7 @@ final class _SignInScreenState extends State<SignInScreen> {
     final ((icon, color), message) = switch (chosen) {
       null => (usual, strings.choosePerson),
       Employee(isStopped: true) => (problem, strings.pinStopped),
-      _ when _left > Duration.zero => ((Icons.schedule_outlined, AppColor.warn), strings.pinWait(writer.countdown(_left))),
+      _ when waitLeft > Duration.zero => ((Icons.schedule_outlined, AppColor.warn), strings.pinWait(writer.countdown(waitLeft))),
       _ when _checking => (usual, strings.pinChecking),
       _ => (problem, _message),
     };
@@ -288,7 +279,7 @@ final class _Name extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(person.name, style: look.strong, maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text(person.isOwner ? strings.roleOwner : strings.roleStaff, style: look.small.muted),
+            Text(strings.role(person.role), style: look.small.muted, maxLines: 1, overflow: TextOverflow.ellipsis),
           ],
         ),
       ),

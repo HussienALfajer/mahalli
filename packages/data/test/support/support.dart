@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:mahalli_data/mahalli_data.dart';
+import 'package:mahalli_rules/mahalli_rules.dart';
 import 'package:mahalli_server/mahalli_server.dart';
 import 'package:mahalli_sync/mahalli_sync.dart';
 import 'package:shelf/shelf.dart';
@@ -190,6 +191,21 @@ final class TestDevice {
   }
 
   Future<void> _meet() async => person = (await shop.people.watch().first).firstWhere((employee) => employee.isOwner);
+
+  /// Adds somebody, by the owner unless [by] says otherwise, and returns them with their temporary PIN.
+  Future<(Employee, String)> addStaff(
+    String name, {
+    Role role = Role.seller,
+    Map<Permission, bool> switches = const {},
+    Employee? by,
+  }) async {
+    final before = {for (final employee in await shop.people.watch().first) employee.id};
+    final pin = await shop.people.add(by: by ?? person, name: name, role: role, switches: switches);
+    return ((await shop.people.watch().first).firstWhere((employee) => !before.contains(employee.id)), pin);
+  }
+
+  /// What this device knows about somebody at this moment.
+  Future<Employee> staff(RecordId id) async => (await shop.people.watch().first).firstWhere((employee) => employee.id == id);
 
   Future<Opening> restart() async {
     await _shop?.close();

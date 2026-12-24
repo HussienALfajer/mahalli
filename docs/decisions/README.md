@@ -24,6 +24,7 @@ Write a record with the template `docs/decisions/_template.md`. Number records i
 | 0014 | [Black and white for the interface, colour only for status](0014-black-and-white-with-colour-for-status.md) | accepted | 2026-12-23 |
 | 0015 | [Five feature switches in release 1, and a core that is never switched off](0015-feature-switches.md) | accepted | 2026-12-24 |
 | 0016 | [A bar on the phone, a side menu on Windows, and a home that says what to do now](0016-navigation-and-home-screen.md) | accepted | 2026-12-24 |
+| 0017 | [The low-end phone gate of 0003 is due before M2, not before M1](0017-low-end-phone-gate-before-m2.md) | accepted | 2026-12-24 |
 
 ## Decisions to make before product code
 

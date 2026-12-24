@@ -4,7 +4,8 @@
 //
 // Usage: node scripts/e2e.mjs [--avd <name>]
 //
-// It uses the emulator that is running, or starts one without a window and without writing to it, and stops it again.
+// It starts an emulator of its own, without a window and without writing to it, and stops it again. One that is running
+// already belongs to somebody else's work, and the journey switches the network of its device off and on.
 // It never uses a real phone: Flutter uninstalls the application after such a test, and with it a shop's data.
 // The two clients meet through the small HTTP service below, which also switches the sync server on and off.
 
@@ -94,8 +95,15 @@ const requests = {
   note: ({ who, text }) => say(`${who}: ${text}`),
   tell: ({ name, value }) => tell(name, value),
   ask: async ({ name }) => ({ value: await ask(name) }),
-  up: serverUp,
-  down: serverDown,
+  up: async ({ who }) => {
+    if (who === 'android') network(true);
+    await serverUp();
+  },
+  // A phone that names itself also loses its network. What the two clients tell each other here goes through the cable.
+  down: ({ who }) => {
+    if (who === 'android') network(false);
+    serverDown();
+  },
   code: () => ({ code: joiningCode() }),
 };
 
@@ -121,22 +129,24 @@ const tool = (...parts) => [join(sdk, ...parts), join(sdk, ...parts) + '.exe'].f
 const adb = (...args) => spawnSync(tool('platform-tools', 'adb'), args, { encoding: 'utf8' }).stdout?.trim() ?? '';
 const emulators = () => [...adb('devices').matchAll(/^(emulator-\d+)\s+device$/gm)].map(([, serial]) => serial);
 let ownEmulator;
+let serial;
+
+function network(on) {
+  for (const what of ['wifi', 'data']) adb('-s', serial, 'shell', 'svc', what, on ? 'enable' : 'disable');
+}
 
 async function emulator() {
-  const [running] = emulators();
-  if (running) return running;
   const wanted = process.argv.indexOf('--avd');
   const known = spawnSync(tool('emulator', 'emulator'), ['-list-avds'], { encoding: 'utf8' }).stdout.split(/\r?\n/).filter((name) => /^[\w.-]+$/.test(name));
   const avd = wanted > 0 ? process.argv[wanted + 1] : known[0];
   if (!avd) throw new Error('No Android emulator is set up on this machine.');
   say(`starting the emulator ${avd}`);
-  spawn(tool('emulator', 'emulator'), ['-avd', avd, '-read-only', '-no-snapshot-save', '-no-window', '-no-audio', '-no-boot-anim'], { stdio: 'ignore' });
+  const taken = [...adb('devices').matchAll(/^emulator-(\d+)/gm)].map(([, port]) => Number(port));
+  const port = [5590, 5592, 5594, 5596, 5598].find((free) => !taken.includes(free));
+  spawn(tool('emulator', 'emulator'), ['-avd', avd, '-port', String(port), '-read-only', '-no-snapshot-save', '-no-window', '-no-audio', '-no-boot-anim'], { stdio: 'ignore' });
+  ownEmulator = `emulator-${port}`;
   for (const end = Date.now() + 4 * MINUTE; Date.now() < end; await pause(1000)) {
-    const [serial] = emulators();
-    if (serial && adb('-s', serial, 'shell', 'getprop', 'sys.boot_completed') === '1') {
-      ownEmulator = serial;
-      return serial;
-    }
+    if (emulators().includes(ownEmulator) && adb('-s', ownEmulator, 'shell', 'getprop', 'sys.boot_completed') === '1') return ownEmulator;
   }
   throw new Error(`The emulator ${avd} did not start within four minutes.`);
 }
@@ -182,7 +192,7 @@ try {
   android.catch(() => {});
   const onWindows = client('windows', 'windows');
   await Promise.race([ask('started windows'), onWindows]);
-  const serial = await android;
+  serial = await android;
   for (const port of [serverPort, controlPort]) adb('-s', serial, 'reverse', `tcp:${port}`, `tcp:${port}`);
   const onAndroid = client('android', serial);
   const late = pause(12 * MINUTE).then(() => {
@@ -197,6 +207,7 @@ try {
 } finally {
   for (const { pid, exitCode } of clients) if (exitCode === null) kill(pid);
   serverDown();
+  if (serial) network(true);
   control.closeAllConnections();
   control.close();
   if (ownEmulator) adb('-s', ownEmulator, 'emu', 'kill');

@@ -40,7 +40,7 @@ Code: `Identifier`, `ShownValue`, `copyIdentifier` in `apps/client/lib/src/desig
 | State | Looks and behaves |
 |---|---|
 | Usual | Left to right in an Arabic line, Western digits whatever the shop's digits are |
-| Pressed for long | Copied, and a [short message](short-message.md) says so. Where copying matters, an [icon button](icon-button-and-menu.md) stands beside it |
+| Pressed for long | Copied, and a [short message](short-message.md) says so. Where copying matters, an [icon button](icon-button.md) stands beside it |
 
 ## Words
 

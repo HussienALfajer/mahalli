@@ -18,7 +18,7 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 |---|---|---|
 | Mahalli | محلّي | The product. The name is one configuration value (Q-11). |
 | Shop | محل | The business that uses the system; also a warranty type (the shop's own warranty, as opposed to the agent's). In code: `Shop`. |
-| Owner | المالك | The person who owns the shop and holds every permission. In code: `Employee.isOwner`, `PinOwner.owner`. |
+| Owner | المالك | The person who owns the shop and holds every permission. In code: `Role.owner`, `PinOwner.owner`. |
 | Agent | وكيل | Three uses, always qualified: brand agent (agent warranty), reseller agent (sells activation codes), agent line (خط وكيل, an operator SIM for selling balance). |
 | Trader | تاجر | A customer type that buys at the trader price. |
 | Supplier | المورد | Whoever the shop buys stock from. |
@@ -164,6 +164,15 @@ Contents: Product and people · Devices and stock · Used devices · Repair · S
 | English term | Arabic | Meaning |
 |---|---|---|
 | Employee | موظف | Somebody who signs in, the owner included; the interface calls the owner «المالك». In code: `Employee`. |
+| Role | الدور | One of five for each employee; it sets the usual permissions and the work places (F-EMP-001). In code: `Role`. |
+| Branch manager | مدير فرع | Runs the work and, within limits, the staff. In code: `Role.branchManager`. |
+| Seller | بائع | Sells and receives repairs. In code: `Role.seller`. |
+| Technician | فني | Repairs devices. In code: `Role.technician`. |
+| Accountant | محاسب | Cash boxes and accounts. In code: `Role.accountant`. |
+| Permission | صلاحية | One of twelve things an employee may or may not do (F-EMP-002). In code: `Permission`. |
+| Suspended | موقوف | Of an employee who no longer works here. A PIN that stopped is «متوقف». In code: `Employee.isSuspended`, `isStopped`. |
+| Temporary PIN | رمز دخول مؤقت | Four digits the application makes; the first sign-in with it asks for one's own. In code: `pinIsTemporary`. |
+| Automatic sign-out | الخروج الآلي | After a time without use that is set for each work device. In code: `signOutAfter`. |
 | PIN | رمز الدخول | The number an employee signs in with (F-EMP-003). Never only «رمز». In code: `pin`. |
 | Audit log | سجل العمليات | The append-only record of sensitive actions (F-EMP-004). In code: the table `audit_log`. |
 | Price override | تجاوزات السعر | Selling at a price other than the listed one. |
@@ -208,5 +217,6 @@ The main places, their order and the home of each role are in decision 0016; the
 - **Device warranty** covers a sold device (agent or shop); **repair warranty (ضمان الصيانة)** covers a repair; **inspection warranty (ضمان فحص)** covers a used device for a short period.
 - **Consignment (أمانة)** is someone else's device sold by the shop; **trade-in (التبديل)** makes the device the shop's own.
 - **Return** means a customer returning goods; **return rate (نسبة الرجوع)** means repairs that come back; **purchase return** means goods sent back to a supplier. Qualify the word every time.
+- **Seller (بائع)** is an employee's role. Whoever sells their used device to the shop is described in full in documents and code, never as "seller" alone.
 - **Agent (وكيل)** always needs its qualifier: brand agent, reseller agent, agent line.
 - **Serial number** is not IMEI. Competitors say "serial"; Mahalli validates and tracks IMEI and stores the serial number as a separate field.

@@ -25,7 +25,7 @@ Code: `NoticeBand`, `BandKind` in `apps/client/lib/src/design/states.dart`.
 | Property | What it does |
 |---|---|
 | `title` | What happened |
-| `body` | Why, and what to do now |
+| `body` | Why, and what to do now. Several things that happened are lines, with a small space between them |
 | `kind` | `bad` or `warn` |
 | `action`, `onAction` | The button that does it, outlined |
 | `busy`, `busyLabel` | While that runs |
@@ -35,6 +35,7 @@ Code: `NoticeBand`, `BandKind` in `apps/client/lib/src/design/states.dart`.
 | State | Looks and behaves |
 |---|---|
 | Error | Pale red, a red icon, a red title, dark text |
+| Something was not saved | The form scrolls up to the band: it stands first on the page, and whoever pressed save may be far below it |
 | Attention | Amber, with a triangle |
 | Trying again | The button shows progress and keeps its width |
 

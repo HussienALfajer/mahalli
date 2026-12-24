@@ -13,6 +13,7 @@ void main() {
   testScreen('after a while in the background nobody is signed in, and what was typed is still there', Screen.phone, (app) async {
     await app.startWithShop();
     await app.signIn();
+    await app.openEntries();
     await app.tapText(strings.newEntry);
     await app.type('entryDescription', 'شاحن سريع');
     await app.type('entryAmount', '1260');
@@ -31,9 +32,18 @@ void main() {
     expect(find.text('شاحن سريع'), findsNothing);
 
     await app.signIn();
+    await app.openEntries();
     await app.tapText(strings.newEntry);
     expect(find.text('شاحن سريع'), findsOneWidget);
     expect(find.text('1260'), findsOneWidget);
+  });
+
+  testScreen('a form that nobody touches draws nothing, so that it does not empty the battery of the phone', Screen.phone, (app) async {
+    await app.startWithShop();
+    await app.signIn();
+    await app.openEntries();
+    await app.tapText(strings.newEntry);
+    expect(app.tester.binding.transientCallbackCount, 0);
   });
 
   testScreen('the main button is never covered: not by the keyboard, and not by the message about the last entry', Screen.phone, (
@@ -41,6 +51,7 @@ void main() {
   ) async {
     await app.startWithShop();
     await app.signIn();
+    await app.openEntries();
     for (final number in ['A-000001', 'A-000002']) {
       await app.tapText(strings.newEntry);
       app.tester.view.viewInsets = const FakeViewPadding(bottom: 600);
@@ -58,6 +69,7 @@ void main() {
   testScreen('the amount saved is the amount typed, also when Enter follows before the screen is drawn again', Screen.desktop, (app) async {
     await app.startWithShop();
     await app.signIn();
+    await app.openEntries();
     await app.tapText(strings.newEntry);
     await app.type('entryDescription', 'شاحن');
     await app.type('entryAmount', '126');
@@ -71,6 +83,7 @@ void main() {
   testScreen('entries saved one right after another: the message names the last one', Screen.phone, (app) async {
     await app.startWithShop();
     await app.signIn();
+    await app.openEntries();
 
     /// Taps, then waits only until the form is open or closed.
     Future<void> tapUntil(String button, {required bool formIsOpen}) async {
@@ -98,6 +111,7 @@ void main() {
   testScreen('touching and typing keep somebody signed in; doing nothing does not', Screen.phone, (app) async {
     await app.startWithShop();
     await app.signIn();
+    await app.openEntries();
     await app.tapText(strings.newEntry);
     for (final letters in ['ش', 'شا', 'شاح']) {
       app.uptime += const Duration(minutes: 4);
@@ -113,7 +127,7 @@ void main() {
   testScreen('every start asks for the PIN, and the keys of a keyboard type it', Screen.desktop, (app) async {
     await app.startWithShop();
     await app.signIn();
-    expect(find.text(strings.entries), findsOneWidget);
+    expect(find.text(strings.waitingToday), findsOneWidget);
     await app.open();
     expect(find.text(strings.whoIsWorking), findsOneWidget);
     for (final key in [
@@ -129,12 +143,13 @@ void main() {
       await app.tester.sendKeyEvent(key, character: key == LogicalKeyboardKey.backspace ? null : key.keyLabel);
     }
     await app.settle();
-    expect(find.text(strings.entries), findsOneWidget);
+    expect(find.text(strings.waitingToday), findsOneWidget);
   });
 
   testScreen('two quick presses save one entry', Screen.phone, (app) async {
     await app.startWithShop();
     await app.signIn();
+    await app.openEntries();
     await app.tapText(strings.newEntry);
     await app.type('entryDescription', 'شاحن');
     await app.type('entryAmount', '٧٥٠');

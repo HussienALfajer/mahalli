@@ -3,6 +3,7 @@ import 'package:mahalli/src/design/controls.dart';
 import 'package:mahalli/src/design/dialog.dart';
 import 'package:mahalli/src/design/look.dart';
 import 'package:mahalli/src/design/page.dart';
+import 'package:mahalli/src/design/places.dart';
 import 'package:mahalli/src/design/rows.dart';
 import 'package:mahalli/src/design/states.dart';
 import 'package:mahalli/src/design/status.dart';
@@ -99,9 +100,13 @@ final class _Sheet {
 
 final _sheets = <String, _Sheet>{
   'button': const _Sheet(_Buttons(), width: 960),
-  'icon-button-and-menu': _Sheet(const _IconButtons(), least: 540, open: (tester) => tester.tap(find.byTooltip('المزيد'))),
+  'icon-button': const _Sheet(_IconButtons()),
   'choice-tile': const _Sheet(_Choices()),
   'text-field': const _Sheet(_Fields()),
+  'side-menu': const _Sheet(_Menu()),
+  'place-bar': const _Sheet(_Bars()),
+  'link-row': const _Sheet(_Links()),
+  'switch-row': const _Sheet(_Switches()),
   'digit-pad': _Sheet(
     _States([
       ('عادية', DigitPad(onDigit: (_) {}, onDelete: () {})),
@@ -268,6 +273,10 @@ final class _Buttons extends StatelessWidget {
               ),
           ],
         ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: AppButton('إضافة موظف', icon: Icons.add, shortcut: 'F3', onPressed: () {}),
+        ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: AppSpace.s24,
@@ -295,18 +304,6 @@ final class _IconButtons extends StatelessWidget {
     for (final (name, states) in _held)
       (name, IconButton(onPressed: () {}, statesController: WidgetStatesController(states), icon: const Icon(Icons.copy_outlined))),
     ('معطّل', const IconButton(onPressed: null, icon: Icon(Icons.copy_outlined))),
-    (
-      'قائمة مفتوحة',
-      PopupMenuButton<int>(
-        tooltip: 'المزيد',
-        icon: const Icon(Icons.more_vert),
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: 1, child: Text('إضافة جهاز عمل')),
-          PopupMenuItem(value: 2, child: Text('تراخيص البرمجيات')),
-          PopupMenuItem(value: 3, child: Text('تسجيل الخروج')),
-        ],
-      ),
-    ),
   ]);
 }
 
@@ -466,4 +463,137 @@ final class _Page extends StatelessWidget {
     main: AppButton('حفظ الحركة', onPressed: () {}),
     children: [AppField(label: 'الوصف', controller: _name, help: 'مثل: شاحن سريع 25W')],
   );
+}
+
+PlaceEntry _place(String label, IconData icon, {bool isOpen = false}) => PlaceEntry(label: label, icon: icon, isOpen: isOpen, onTap: () {});
+
+final class _Menu extends StatelessWidget {
+  const _Menu();
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: AppSpace.s32,
+    children: [
+      // The second is too low for its places: they scroll, and the person stays.
+      for (final height in [620.0, 320.0])
+        SizedBox(
+          height: height,
+          child: SideMenu(
+            shopName: 'النور للموبايل',
+            entries: [
+              _place('الرئيسية', Icons.home_outlined, isOpen: true),
+              _place('البيع', Icons.receipt_long_outlined),
+              _place('الصيانة', Icons.build_outlined),
+              _place('المخزون', Icons.smartphone_outlined),
+              _place('الشحن', Icons.sim_card_outlined),
+              _place('الزبائن', Icons.menu_book_outlined),
+              _place('الإعدادات', Icons.settings_outlined),
+            ],
+            person: 'أحمد',
+            role: 'المالك',
+            onPerson: () {},
+            onSignOut: () {},
+            sync: Text('آخر مزامنة: الآن', style: Look.of(context).small.muted),
+          ),
+        ),
+    ],
+  );
+}
+
+final class _Bars extends StatelessWidget {
+  const _Bars();
+
+  @override
+  Widget build(BuildContext context) => _States([
+    (
+      'خمسة',
+      PlaceBar(
+        entries: [
+          _place('الرئيسية', Icons.home_outlined, isOpen: true),
+          _place('البيع', Icons.receipt_long_outlined),
+          _place('الصيانة', Icons.build_outlined),
+          _place('المخزون', Icons.smartphone_outlined),
+          _place('المزيد', Icons.more_horiz),
+        ],
+      ),
+    ),
+    ('اثنان', PlaceBar(entries: [_place('الرئيسية', Icons.home_outlined), _place('المزيد', Icons.more_horiz, isOpen: true)])),
+  ], width: 360);
+}
+
+final class _Links extends StatelessWidget {
+  const _Links();
+
+  @override
+  Widget build(BuildContext context) => _States([
+    for (final (name, states) in _held)
+      (
+        name,
+        Panel(
+          child: LinkRow(
+            title: 'رموز دخول متوقفة',
+            icon: Icons.lock_outline,
+            kind: StatusKind.bad,
+            about: 'سامر وغيره',
+            count: '2',
+            states: WidgetStatesController(states),
+            onTap: () {},
+          ),
+        ),
+      ),
+    (
+      'اسم فقط',
+      Panel(
+        child: LinkRow(title: 'تراخيص البرمجيات', icon: Icons.description_outlined, onTap: () {}),
+      ),
+    ),
+    (
+      'يفعل شيئًا فورًا',
+      Panel(
+        child: LinkRow(title: 'تسجيل الخروج', icon: signOutIcon, isAction: true, onTap: () {}),
+      ),
+    ),
+    (
+      'فيه حالة',
+      Panel(
+        child: LinkRow(
+          title: 'سامر',
+          about: 'بائع',
+          chips: const [
+            StatusChip('رمز الدخول متوقف', kind: StatusKind.bad),
+            StatusChip('راجع الصلاحيات', kind: StatusKind.waiting),
+          ],
+          onTap: () {},
+        ),
+      ),
+    ),
+  ], width: 460);
+}
+
+final class _Switches extends StatelessWidget {
+  const _Switches();
+
+  @override
+  Widget build(BuildContext context) => _States([
+    (
+      'مُطفأ',
+      Panel(
+        child: SwitchRow(label: 'الاسترجاع', value: false, onChanged: (_) {}),
+      ),
+    ),
+    (
+      'مُشغّل',
+      Panel(
+        child: SwitchRow(label: 'رؤية الديون', value: true, onChanged: (_) {}),
+      ),
+    ),
+    (
+      'لا يغيّره هذا الشخص',
+      const Panel(
+        child: SwitchRow(label: 'رؤية رموز القفل', value: false, onChanged: null, note: 'يمنحها المالك فقط'),
+      ),
+    ),
+    ('للقراءة', const Panel(child: SwitchRow(label: 'رؤية الكلفة والربح', value: true, onChanged: null))),
+  ], width: 460);
 }

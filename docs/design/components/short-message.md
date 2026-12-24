@@ -23,6 +23,7 @@ Code: `showMessage` in `apps/client/lib/src/design/values.dart`; the look is in 
 |---|---|
 | `messenger` | Taken before the work starts, because the screen may be gone when it ends |
 | `text` | One line |
+| `isNotice` | It tells what happened to the person, not what they did: an information mark instead of the green check |
 
 ## States
 
