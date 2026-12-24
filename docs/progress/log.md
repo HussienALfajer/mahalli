@@ -2,6 +2,17 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-24 Spec S-003 written: the audit log
+
+- Done: `docs/specs/S-003-audit-log.md`, status `draft`, 22 acceptance checks, no open marker. Branch `feat/s-003-audit-log`. F-EMP-004 is `specified`. No product code.
+- Decisions by the owner: only the owner reads the log; F-EMP-004 is `implemented` with S-003 and `verified` in M4 with the passcode reveal, the last of its eight actions, so the roadmap lists it under M4; Q-13 (b) means both, the price of an item and the exchange rate; a work device is named by its letter and its kind.
+- Found while writing: an entry holds the identifier of its work device, but no device knows the letter of another. S-003 adds a small synced record for it.
+- Chosen by the session and waiting for the owner's approval: points 5 to 15 under "Assumptions and clarifications" of the spec.
+- Reviewed by a fresh reader before approval: twelve defects, all corrected in the spec. The gravest: the order of the rows and the time they show were one thing in the draft and are two in the code, which goes wrong after a clock ran ahead; an action of the walking skeleton had no words; and closing the application in the middle of a wrong attempt leaves no audit entry today, which S-003 corrects.
+- Left out, because the feature row does not name it: entries for a work device that joins and for connecting the shop. The owner is asked in STATUS.
+- Verified by: `node scripts/verify.mjs`: OK, 457 tests and 3 builds.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-24 S-002 built and verified: the exchange rate and the currency engine
 
 - Done: the rules in `packages/rules` (reading a rate, the question before a doubtful one, USD to pounds, cash rounding, old pounds, what a customer reads); the rates and the settings of the currency in the shop's database, with its second migration and format 3 of the log; in the client the page of the rate, its form, the line on the home, the settings of the currency and the option for old pounds in an amount field.

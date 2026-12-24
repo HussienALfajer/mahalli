@@ -4,13 +4,15 @@ The first file a session reads. It is overwritten at the end of every session th
 
 - Updated: 2026-12-24
 - Milestone: M1 Platform base, two slices of it verified (see `docs/roadmap/roadmap.md`)
-- Slice: none in progress. S-002 (the exchange rate and the currency engine) is verified and merged
+- Slice: S-003 (the audit log), spec `docs/specs/S-003-audit-log.md`, status `draft`, branch `feat/s-003-audit-log`. Nothing of it is built
 - Product code: five roles with twelve permissions for each employee, the temporary PIN, automatic sign-out, the feature switches in the database, the side menu on Windows and the bar on a phone, الرئيسية and الإعدادات; the exchange rate with its history, the settings of the currency and the calculation from USD to pounds; and the trial record of the walking skeleton, now under الإعدادات. Decided: 0003 to 0012 and 0014 to 0017 (`docs/decisions/README.md`); the rest of the stack is not chosen.
 - Features: 6 of 179 verified; 6 of 112 in release 1 (`node scripts/catalogue.mjs stats`)
 - Last verified slice: S-002, 2026-12-24
 - Repository check: `node scripts/verify.mjs` passes
 
 ## Now
+
+S-003 is specified and waits for the owner's approval. It gives the owner a page that shows who did what, when and on which work device, for everything S-001 and S-002 already write. F-EMP-004 will be `implemented` with it and `verified` in M4, with the passcode reveal, by the owner's decision of 2026-12-24.
 
 S-002 is finished. Whoever may do so records the rate of the day in a few seconds or confirms it with one press, the history cannot be changed, and the owner decides which rate prices goods, how cash is rounded and what a customer sees. F-CSH-002 to F-CSH-004 are verified. F-CSH-001 is `implemented`: its calculation is tested, and the first invoice in M3 completes it (the owner, 2026-12-24). Nothing has a price yet, so no screen of a sale uses any of this.
 
@@ -22,12 +24,14 @@ S-001 is finished. An owner adds employees without a connection, gives each a ro
 
 ## Next
 
-1. **Specify S-003, the audit log** (F-EMP-004), with `/write-spec` in a new session. S-001 and S-002 already write its entries, and nobody can read them yet. Opus 5.6 at `high`: it is a spec, and it settles Q-13 (b) with the owner.
+1. **Build S-003** from `docs/specs/S-003-audit-log.md` on its branch, in a new session, once the owner has approved it. Opus 5.6 at `high`: a new synced record, a migration, and entries that must never be lost.
 2. The rest of M1 after it: F-OFF-001 to F-OFF-005, F-BRN-001, F-LIC-001, F-LIC-009. Much of it is built and not yet proven against its feature rows.
 3. The low-end phone gate, before any slice of M2.
 
 ## Waiting on the owner
 
+- **The approval of the spec S-003.** Points 5 to 15 under its "Assumptions and clarifications" are the session's choices, not the owner's.
+- Whether the audit log should also say that a work device joined, and that the shop was connected to the server. The feature row does not name it, so S-003 leaves it out.
 - S-002, wording and screens that a reviewer questioned and the approved spec fixes: whether the page of the rate should say that its rate is not of today, whether a confirmed rate should be told from a changed one, and whether a first rate that is far too large deserves a question of its own ("Verification record" of the spec).
 - A read of `docs/product/open-questions.md`: confirm or change the working assumptions, especially Q-02 (SYP circular), Q-03 (top-up business model), Q-11 (product name availability), Q-12 (intended competitor) and Q-13 (wording ambiguities).
 - A ruling on each row of "Tensions inside the approved scope" in the roadmap, when its slice comes up; and a yes or a change to the build order M0 to M7, which now has a first pilot shop after M3.

@@ -65,12 +65,12 @@ M0 is done when all three hold: every decision that "When each decision is neede
 
 In parallel and outside the code, the owner collects the field answers that `docs/product/open-questions.md` asks for. None of them blocks M0.
 
-### M1 Platform base (15 features)
+### M1 Platform base (14 features)
 
-What every later slice stands on: staff, permissions, the audit log, the currency engine, the offline base and the two modes. The low-end phone gate of decision 0003 is due before M2 (0017). It starts only after the decisions that `docs/decisions/README.md` places before M1 have accepted records (they do: feature switches in 0015, navigation and the home screen in 0016). From here on every optional screen asks its feature switch (decision 0005), although switching a shop's features by code or from the control panel arrives in M7.
+What every later slice stands on: staff, permissions, the audit log, the currency engine, the offline base and the two modes. The audit log is built here with S-003; its feature is completed in M4, with the last of the eight actions it names (the owner, 2026-12-24). The low-end phone gate of decision 0003 is due before M2 (0017). It starts only after the decisions that `docs/decisions/README.md` places before M1 have accepted records (they do: feature switches in 0015, navigation and the home screen in 0016). From here on every optional screen asks its feature switch (decision 0005), although switching a shop's features by code or from the control panel arrives in M7.
 
 - F-OFF-001 to F-OFF-005, F-BRN-001, F-LIC-001, F-LIC-009
-- F-EMP-001 to F-EMP-004
+- F-EMP-001 to F-EMP-003
 - F-CSH-002 to F-CSH-004
 
 ### M2 Stock and purchasing (18 features)
@@ -94,11 +94,14 @@ The invoice, the money it moves, the customer who pays later, and the safety a r
 
 **First pilot.** When M3 is verified, one friendly shop that mostly sells tries the product with real data, in local mode, beside its paper ledger. What it teaches may reorder M4 to M7. No shop uses real data before backup and restore are verified.
 
-### M4 Repair and software services (21 features)
+### M4 Repair and software services (22 features)
+
+The audit log of S-003 is completed here, with the entry for every passcode reveal.
 
 - F-REP-001 to F-REP-015
 - F-SWS-001 to F-SWS-004
 - F-CRM-002, F-CRM-003
+- F-EMP-004
 
 ### M5 Used devices and trade-in (7 features)
 
