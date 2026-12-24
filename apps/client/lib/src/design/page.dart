@@ -19,24 +19,7 @@ final class AppPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = Look.of(context);
-    final heading = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: look.density.smallestTarget),
-      child: Row(
-        spacing: AppSpace.s4,
-        children: [
-          if (Navigator.of(context).canPop())
-            IconButton(
-              onPressed: () => Navigator.of(context).maybePop(),
-              // The arrow turns by itself in a right-to-left screen.
-              icon: const Icon(Icons.arrow_back),
-              tooltip: Strings.of(context).back,
-            ),
-          Expanded(
-            child: Semantics(header: true, child: Text(title, style: look.screenTitle)),
-          ),
-        ],
-      ),
-    );
+    final heading = _Heading(title);
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpace.s16,
@@ -84,6 +67,127 @@ final class AppPage extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: main == null ? null : MainBar(child: main!),
+    );
+  }
+}
+
+/// The frame of a place, or of a list that is opened from one. The content scrolls by itself.
+final class PlacePage extends StatelessWidget {
+  const PlacePage({required this.title, required this.child, this.about, this.sync, this.bands, this.main, this.bar, super.key});
+
+  final String title;
+
+  /// Below the title.
+  final Widget? about;
+
+  /// The sync line. On Windows the side menu has it.
+  final Widget? sync;
+
+  /// What needs attention, above the content.
+  final Widget? bands;
+  final Widget child;
+
+  /// The main button: beside the title on Windows, at the bottom of a phone.
+  final Widget? main;
+
+  /// The bar of the places, on a phone.
+  final Widget? bar;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    if (look.isDesk) {
+      return Scaffold(
+        body: Padding(
+          padding: const EdgeInsetsDirectional.all(AppSpace.s24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                spacing: AppSpace.s8,
+                children: [
+                  Expanded(child: _Heading(title)),
+                  ?main,
+                ],
+              ),
+              ?about,
+              ?bands,
+              const SizedBox(height: AppSpace.s16),
+              Expanded(child: child),
+            ],
+          ),
+        ),
+      );
+    }
+    final foot = [
+      // The bar keeps clear of the edge of the phone for both.
+      if (main case final Widget main)
+        MediaQuery.removePadding(
+          context: context,
+          removeBottom: bar != null,
+          child: MainBar(child: main),
+        ),
+      ?bar,
+    ];
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Bar(
+              padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpace.s16, vertical: AppSpace.s8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Heading(title),
+                  if (about != null || sync != null)
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpace.s12,
+                      children: [?about, ?sync],
+                    ),
+                ],
+              ),
+            ),
+            ?bands,
+            Expanded(child: child),
+          ],
+        ),
+      ),
+      bottomNavigationBar: foot.isEmpty
+          ? null
+          : Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: foot),
+    );
+  }
+}
+
+/// The title of a screen, after an arrow that goes back when there is something behind it.
+final class _Heading extends StatelessWidget {
+  const _Heading(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: look.density.smallestTarget),
+      child: Row(
+        spacing: AppSpace.s4,
+        children: [
+          if (Navigator.of(context).canPop())
+            IconButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              // The arrow turns by itself in a right-to-left screen.
+              icon: const Icon(Icons.arrow_back),
+              tooltip: Strings.of(context).back,
+            ),
+          Expanded(
+            child: Semantics(header: true, child: Text(title, style: look.screenTitle)),
+          ),
+        ],
+      ),
     );
   }
 }

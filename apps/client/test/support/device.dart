@@ -6,15 +6,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mahalli/src/app/app.dart';
+import 'package:mahalli/src/app/scope.dart';
+import 'package:mahalli/src/design/places.dart';
 import 'package:mahalli/src/design/tokens.g.dart';
 import 'package:mahalli/src/design/writing.dart';
 import 'package:mahalli/src/l10n/generated/strings.dart';
+import 'package:mahalli/src/screens/frame.dart';
 import 'package:mahalli_data/mahalli_data.dart';
 import 'package:mahalli_rules/mahalli_rules.dart';
 import 'package:mahalli_sync/mahalli_sync.dart';
 
 const ownerPin = '482751';
+
+/// The PIN that everybody else in the tests chose for themselves.
+const staffPin = '4826';
 final strings = lookupStrings(const Locale('ar'));
+
+/// A number as the screens write it, with its invisible marks.
+final count = writerFrom(strings).count;
 
 /// The two sizes every screen is looked at in.
 enum Screen {
@@ -119,6 +128,9 @@ final class TestApp {
   final Screen screen;
   final DigitSet digits;
   final secrets = MemorySecrets();
+
+  /// Places, lines and jobs that later milestones bring.
+  FrameContent content = const FrameContent();
   final folder = Directory.systemTemp.createTempSync('mahalli-client-');
 
   /// 23 December 2026, 10:42 in Damascus.
@@ -151,7 +163,15 @@ final class TestApp {
   /// Opens the application anew, as after a restart.
   Future<void> open() async {
     await tester.pumpWidget(
-      MahalliApp(key: UniqueKey(), store: store, strings: strings, uptime: () => uptime, density: screen.density, digits: digits),
+      MahalliApp(
+        key: UniqueKey(),
+        store: store,
+        strings: strings,
+        uptime: () => uptime,
+        density: screen.density,
+        digits: digits,
+        content: content,
+      ),
     );
     await settle();
   }
@@ -196,14 +216,53 @@ final class TestApp {
     await settle();
   }
 
-  /// Moves the shop to connected mode through the screens.
+  /// Chooses a name on the sign-in screen and types the PIN.
+  Future<void> signInAs(String name, [String pin = staffPin]) async {
+    await tapText(name);
+    await signIn(pin);
+  }
+
+  /// What stands behind the screens. A change made on it reaches them like one that arrived by sync.
+  Shop get shop => ShopScope.of(tester.element(find.byType(Navigator).first)).shop;
+
+  Future<T> behind<T>(Future<T> Function(People people) work) async {
+    final result = await tester.runAsync(() => work(shop.people));
+    await settle();
+    return result as T;
+  }
+
+  Finder get places => screen.density == Density.desk ? find.byType(SideMenu) : find.byType(PlaceBar);
+
+  /// On a phone only the first page of a place has the bar, so this goes back to it.
+  Future<void> openPlace(String name) async {
+    while (places.evaluate().isEmpty && screen.density == Density.touch) {
+      await tap(find.byTooltip(strings.back));
+    }
+    await tap(find.descendant(of: places, matching: find.text(name)));
+  }
+
+  Future<void> openSettings(String row) async {
+    await openPlace(strings.placeSettings);
+    await tapText(row);
+  }
+
+  Future<void> openEntries() => openSettings(strings.entries);
+
+  /// The digits on the page of the temporary PIN.
+  String get shownPin {
+    final digits = find.byWidgetPredicate((widget) => widget is Text && RegExp(r'^\d \d \d \d$').hasMatch(widget.data ?? ''));
+    return tester.widget<Text>(digits).data!.replaceAll(' ', '');
+  }
+
+  /// Moves the shop to connected mode through the screens, and ends at the trial entries.
   Future<void> connect() async {
-    await tap(find.byTooltip(strings.menu));
+    await openPlace(strings.placeSettings);
     await tapText(strings.connectShop);
     await type('serverAddress', 'sync.example.com');
     await type('joiningCode', 'K7QM4XRD');
     await tapText(strings.connect);
     await forgetMessages();
+    await openEntries();
   }
 
   /// Waits until short messages have gone.
@@ -254,10 +313,49 @@ Future<void> loadFonts() async {
 }
 
 /// A test of one screen in one size.
-void testScreen(String description, Screen screen, Future<void> Function(TestApp app) body, {DigitSet digits = DigitSet.western}) {
+void testScreen(
+  String description,
+  Screen screen,
+  Future<void> Function(TestApp app) body, {
+  DigitSet digits = DigitSet.western,
+  TargetPlatform? platform,
+}) {
   testWidgets('$description (${screen.name})', (tester) async {
     final app = TestApp(tester, screen, digits: digits);
     await body(app);
     await app.close();
-  });
+  }, variant: platform == null ? const DefaultTestVariant() : TargetPlatformVariant.only(platform));
+}
+
+extension StaffForTests on Shop {
+  /// Somebody who works here, with a PIN of their own unless [isNew].
+  Future<Employee> addStaff(
+    Employee by,
+    String name, {
+    Role role = Role.seller,
+    Map<Permission, bool> switches = const {},
+    bool isNew = false,
+  }) async {
+    await people.add(by: by, name: name, role: role, switches: switches);
+    Future<Employee> added() async => (await people.watch().first).firstWhere((employee) => employee.name == name);
+    if (!isNew) await people.chooseOwnPin(by: await added(), pin: staffPin);
+    return added();
+  }
+
+  Future<void> stopPin(Employee employee, void Function(Duration) pass) async {
+    for (var i = 0; i < 10; i += 1) {
+      await people.signIn(employee.id, '0000');
+      pass(const Duration(hours: 1));
+    }
+  }
+
+  /// Makes the changes of [employee] look as if nobody had seen those of the others, as after a sync.
+  Future<void> forgetOrder(Employee employee) async {
+    // The table lets nobody change it, which is what the application needs and this does not.
+    for (final guard
+        in await database.customSelect("SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'field_changes'").get()) {
+      await database.customStatement('DROP TRIGGER "${guard.data['name']}"');
+    }
+    await database.customStatement('UPDATE field_changes SET replaces = NULL WHERE record = ?', [employee.id.bytes]);
+  }
 }

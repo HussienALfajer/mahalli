@@ -176,6 +176,13 @@ ThemeData appTheme(Density density) {
       errorBorder: _edge(AppColor.bad, 2),
       focusedErrorBorder: _edge(AppColor.bad, 2),
     ),
+    // Black is on, white is off; the knob stands on the other side too.
+    switchTheme: SwitchThemeData(
+      thumbColor: _chosenDay(AppColor.lineStrong, AppColor.onPrimary),
+      trackColor: _chosenDay(AppColor.surface, AppColor.primary),
+      trackOutlineColor: _chosenDay(AppColor.lineStrong, AppColor.primary),
+      overlayColor: noFilm,
+    ),
     popupMenuTheme: PopupMenuThemeData(
       color: AppColor.surface,
       shape: RoundedRectangleBorder(

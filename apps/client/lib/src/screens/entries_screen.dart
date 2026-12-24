@@ -17,10 +17,8 @@ import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
 import 'attention.dart';
 import 'entry_form.dart';
-import 'joining_code_screen.dart';
-import 'start_screen.dart';
 
-/// The list of trial entries: the main screen of the walking skeleton. It settles no navigation (decision D-16).
+/// The list of trial entries of the walking skeleton. It leaves with the first real document (milestone M3).
 final class EntriesScreen extends StatefulWidget {
   const EntriesScreen({super.key});
 
@@ -39,7 +37,6 @@ final class _EntriesScreenState extends State<EntriesScreen> {
     final strings = Strings.of(context);
     final scope = ShopScope.of(context);
     final newEntry = AppButton(strings.newEntry, icon: Icons.add, onPressed: () => _open(const EntryForm()));
-    final title = Semantics(header: true, child: Text(strings.entries, style: look.screenTitle));
     final today = scope.shop.zone.dateOf(scope.shop.clock.now());
     final who = Text('\u2068${scope.person.name}\u2069 · ${Writing.of(context).date(today)}', style: look.small.muted);
     final list = StreamBuilder(
@@ -62,67 +59,13 @@ final class _EntriesScreenState extends State<EntriesScreen> {
       },
     );
 
-    if (look.isDesk) {
-      return Scaffold(
-        body: Padding(
-          padding: const EdgeInsetsDirectional.all(AppSpace.s24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                spacing: AppSpace.s8,
-                children: [
-                  Expanded(child: title),
-                  const _Menu(),
-                  newEntry,
-                ],
-              ),
-              Row(
-                spacing: AppSpace.s24,
-                children: [
-                  who,
-                  const Flexible(child: SyncLine()),
-                ],
-              ),
-              const Attention(),
-              const SizedBox(height: AppSpace.s16),
-              Expanded(child: Panel(child: list)),
-            ],
-          ),
-        ),
-      );
-    }
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Bar(
-              padding: const EdgeInsetsDirectional.fromSTEB(AppSpace.s16, AppSpace.s4, AppSpace.s4, AppSpace.s12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: title),
-                      const _Menu(),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: AppSpace.s12),
-                    child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: AppSpace.s12, children: [who, const SyncLine()]),
-                  ),
-                ],
-              ),
-            ),
-            const Attention(),
-            Expanded(
-              child: ColoredBox(color: AppColor.surface, child: list),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: MainBar(child: newEntry),
+    return PlacePage(
+      title: strings.entries,
+      about: who,
+      sync: const SyncLine(),
+      bands: const Attention(),
+      main: newEntry,
+      child: look.isDesk ? Panel(child: list) : ColoredBox(color: AppColor.surface, child: list),
     );
   }
 }
@@ -275,43 +218,5 @@ final class _EntryList extends StatelessWidget {
     painter.dispose();
     // Digits of equal width may be a little wider than the ones measured.
     return width + AppSpace.s4;
-  }
-}
-
-enum _MenuChoice { connect, addWorkDevice, licences, signOut }
-
-final class _Menu extends StatelessWidget {
-  const _Menu();
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final scope = ShopScope.of(context);
-    return PopupMenuButton<_MenuChoice>(
-      tooltip: strings.menu,
-      icon: const Icon(Icons.more_vert),
-      onSelected: (choice) {
-        void open(Widget screen) => unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen)));
-        switch (choice) {
-          case _MenuChoice.connect:
-            open(const ConnectScreen());
-          case _MenuChoice.addWorkDevice:
-            open(const JoiningCodeScreen());
-          case _MenuChoice.licences:
-            showLicensePage(context: context, applicationName: strings.appName);
-          case _MenuChoice.signOut:
-            scope.session.signOut();
-        }
-      },
-      itemBuilder: (_) => [
-        // Who may do these belongs to the permissions of F-EMP-002; until then only the owner sees them.
-        if (scope.person.isOwner)
-          scope.shop.sync.state.isConnected
-              ? PopupMenuItem(value: _MenuChoice.addWorkDevice, child: Text(strings.addWorkDevice))
-              : PopupMenuItem(value: _MenuChoice.connect, child: Text(strings.connectShop)),
-        PopupMenuItem(value: _MenuChoice.licences, child: Text(strings.licences)),
-        PopupMenuItem(value: _MenuChoice.signOut, child: Text(strings.signOut)),
-      ],
-    );
   }
 }

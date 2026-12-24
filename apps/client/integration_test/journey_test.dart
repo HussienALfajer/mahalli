@@ -12,10 +12,13 @@ import 'package:mahalli_sync/mahalli_sync.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// The journey of the walking skeleton, on the real application. `node scripts/e2e.mjs` runs this file on Windows and on
+/// The journey through every layer, on the real application: the walking skeleton, and AC-22 of spec S-001. `node scripts/e2e.mjs` runs this file on Windows and on
 /// an Android emulator at the same time; each is once the first work device of a shop and once the one that joins.
 const _control = String.fromEnvironment('CONTROL');
 const _pin = '482751';
+
+/// The one the seller chooses.
+const _ownPin = '7391';
 
 final _strings = lookupStrings(const Locale('ar'));
 final _me = Platform.isWindows ? 'windows' : 'android';
@@ -68,6 +71,8 @@ final class _Journey {
     await _type('ownerPinAgain', _pin);
     await _tap(_strings.createShop);
 
+    await _sees(_strings.waitingToday);
+    await _openSettings(_strings.entries);
     await _sees(_strings.entriesEmptyTitle);
     expect(Directionality.of(tester.element(_text(_strings.entriesEmptyTitle))), TextDirection.rtl);
     await _newEntry('شاحن سريع 25W', '1260');
@@ -76,7 +81,7 @@ final class _Journey {
 
     await _say('up');
     final code = (await _say('code'))['code']! as String;
-    await _tapMenu(_strings.connectShop);
+    await _openSettings(_strings.connectShop);
     await _type('serverAddress', _server);
     await _type('joiningCode', code);
     await _tap(_strings.connect);
@@ -84,6 +89,7 @@ final class _Journey {
     await _note('the shop is connected');
 
     await _say('down');
+    await _openSettings(_strings.entries);
     await _newEntry('Samsung Galaxy A15 128GB', '24255.26');
     await _seesEntry('A-000002', 'Samsung Galaxy A15 128GB', '24,255.26');
     await _sees(_strings.syncOffline);
@@ -91,17 +97,36 @@ final class _Journey {
 
     await _say('up');
     await _sees(_strings.syncNow);
-    await _tapMenu(_strings.addWorkDevice);
+    await _openSettings(_strings.addWorkDevice);
     final shown = find.byWidgetPredicate((widget) => widget is RichText && JoiningCode.read(_plain(widget)) != null);
     await _sees('a joining code', by: shown);
     await _say('tell', {'name': '$round code', 'value': _plain(tester.widget<RichText>(shown.first))});
-    await _back();
+    await _openSettings(_strings.entries);
 
     await _seesEntry('B-000001', 'كفر سيليكون', '750.50');
     await _note('sees the entry of the other work device');
     await _newEntry('واقي شاشة', '٣٠٠');
     await _seesEntry('A-000003', 'واقي شاشة', '300');
     await _seesEntry('B-000002', 'سماعة', '99');
+
+    await _say('down');
+    await _sees(_strings.syncOffline);
+    await _openSettings(_strings.staff);
+    await _tap(_strings.addEmployee);
+    await _type('employeeName', 'سامر');
+    await _tap(_strings.roleSeller);
+    await _tap(_strings.addTheEmployee);
+    final shownPin = find.byWidgetPredicate((widget) => widget is RichText && RegExp(r'^\d \d \d \d$').hasMatch(_plain(widget)));
+    await _sees('a temporary PIN', by: shownPin);
+    final temporary = _plain(tester.widget<RichText>(shownPin)).replaceAll(' ', '');
+    await _tap(_strings.done);
+    await _note('added a seller with no connection');
+    await _say('up');
+    await _say('tell', {'name': '$round temporary PIN', 'value': temporary});
+    await _ask('$round own PIN is there');
+    await _signOut();
+    await _signIn(name: 'سامر', pin: _ownPin);
+    await _note('the seller signed in with the PIN chosen on the other work device');
     await _say('tell', {'name': '$round first done', 'value': true});
     await _ask('$round second done');
     await _fileIsClosedToOthers(['شاحن', 'Samsung', 'أحمد', 'النور']);
@@ -116,6 +141,7 @@ final class _Journey {
     await _tap(_strings.join);
     await _sees(_strings.whoIsWorking);
     await _signIn();
+    await _openSettings(_strings.entries);
     await _seesEntry('A-000001', 'شاحن سريع 25W', '1,260');
     await _seesEntry('A-000002', 'Samsung Galaxy A15 128GB', '24,255.26');
     await _note('joined, signed in with a PIN set on the other work device, and sees its entries');
@@ -127,13 +153,28 @@ final class _Journey {
     await _say('down');
     await _open();
     await _signIn();
+    await _openSettings(_strings.entries);
     await _seesEntry('B-000001', 'كفر سيليكون', '750.50');
     await _sees(_strings.syncOffline);
     await _newEntry('سماعة', '99');
     await _note('started again, signed in and saved with the server down');
     await _say('up');
-    await _ask('$round first done');
+
+    final temporary = (await _ask('$round temporary PIN'))! as String;
+    await _signOut();
+    await _sees('سامر');
+    await _say('down', {'who': _me});
+    await _sees(_strings.syncOffline);
+    await _signIn(name: 'سامر', pin: temporary, then: _strings.chooseOwnPin);
+    await _type('newPin', _ownPin);
+    await _type('newPinAgain', _ownPin);
+    await _tap(_strings.savePinAndEnter);
+    await _sees(_strings.waitingToday);
+    await _note('the seller came in with the temporary PIN and chose their own, with no network');
+    await _say('up', {'who': _me});
     await _sees(_strings.syncNow);
+    await _say('tell', {'name': '$round own PIN is there', 'value': true});
+    await _ask('$round first done');
     await _fileIsClosedToOthers(['شاحن', 'Samsung', 'أحمد', 'النور']);
     await _say('tell', {'name': '$round second done', 'value': true});
   }
@@ -153,12 +194,37 @@ final class _Journey {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  Future<void> _signIn() async {
+  Future<void> _signIn({String? name, String pin = _pin, String? then}) async {
     await _sees(_strings.whoIsWorking);
-    for (final digit in _pin.split('')) {
+    if (name != null) await _tap(name);
+    for (final digit in pin.split('')) {
       await _tap(digit);
     }
-    await _sees(_strings.newEntry);
+    await _sees(then ?? _strings.waitingToday);
+  }
+
+  /// On a phone the bar stands on the first page of a place only.
+  Future<void> _openPlace(String place) async {
+    final back = find.byTooltip(_strings.back);
+    while (!Platform.isWindows && back.evaluate().isNotEmpty) {
+      await _back();
+    }
+    await _tap(place);
+  }
+
+  Future<void> _openSettings(String row) async {
+    await _openPlace(_strings.placeSettings);
+    await _tap(row);
+  }
+
+  Future<void> _signOut() async {
+    if (Platform.isWindows) {
+      await tester.tap(find.byTooltip(_strings.signOut));
+      await tester.pump(const Duration(milliseconds: 500));
+    } else {
+      await _openPlace(_strings.more);
+      await _tap(_strings.signOut);
+    }
   }
 
   Future<void> _newEntry(String description, String amount) async {
@@ -166,19 +232,15 @@ final class _Journey {
     await _type('entryDescription', description);
     await _type('entryAmount', amount);
     await _tap(_strings.saveEntry);
-    await _sees(_strings.menu, by: find.byTooltip(_strings.menu));
+    while (_text(_strings.saveEntry).evaluate().isNotEmpty) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 
   Future<void> _seesEntry(String number, String description, String amount) async {
     await _sees(number);
     await _sees(description);
     await _sees(amount);
-  }
-
-  Future<void> _tapMenu(String item) async {
-    await _sees(_strings.menu, by: find.byTooltip(_strings.menu));
-    await tester.tap(find.byTooltip(_strings.menu));
-    await _tap(item);
   }
 
   Future<void> _tap(String text) async {

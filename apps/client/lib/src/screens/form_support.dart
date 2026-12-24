@@ -1,8 +1,13 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mahalli_data/mahalli_data.dart';
+import 'package:mahalli_rules/mahalli_rules.dart';
 import 'package:mahalli_sync/mahalli_sync.dart';
 
 import '../app/scope.dart';
+import '../design/controls.dart';
 import '../design/look.dart';
 import '../l10n/generated/strings.dart';
 
@@ -49,4 +54,69 @@ String explainServer(BuildContext context, Object error, {required bool bringsSh
     ServerProblem() || FormatException() || MalformedMessage() || TypeError() => strings.serverAnsweredWrongly(strings.appName),
     _ => strings.notSaved(thisDevice(strings, isDesk: Look.of(context).isDesk)),
   };
+}
+
+/// Why a change of the staff was not saved.
+String explainStaff(Strings strings, Object error, String device) => switch (error) {
+  NotAllowed() => strings.noPermissionBody,
+  NameRefused(problem: NameProblem.taken) => strings.employeeNameTaken,
+  _ => strings.notSaved(device),
+};
+
+/// Digits only, in any of the three sets, and no more than the PIN has.
+List<TextInputFormatter> pinFormatters(PinOwner owner) => [
+  FilteringTextInputFormatter.allow(RegExp('[0-9\u0660-\u0669\u06F0-\u06F9]')),
+  LengthLimitingTextInputFormatter(owner.length),
+];
+
+AppField pinField({
+  required String key,
+  required String label,
+  required TextEditingController controller,
+  required PinOwner owner,
+  required VoidCallback onChanged,
+  VoidCallback? onDone,
+  String? error,
+  bool autofocus = false,
+}) => AppField(
+  key: ValueKey(key),
+  label: label,
+  controller: controller,
+  error: error,
+  onChanged: (_) => onChanged(),
+  onSubmitted: onDone == null ? null : (_) => onDone(),
+  keyboard: TextInputType.number,
+  formatters: pinFormatters(owner),
+  isIdentifier: true,
+  isSecret: true,
+  autofocus: autofocus,
+  action: onDone == null ? TextInputAction.next : TextInputAction.done,
+);
+
+/// The wait after too many wrong PINs, counted down on the screen.
+mixin PinWait<T extends StatefulWidget> on State<T> {
+  Timer? _waiting;
+  Duration waitLeft = Duration.zero;
+
+  @override
+  void dispose() {
+    _waiting?.cancel();
+    super.dispose();
+  }
+
+  void startWait(Duration left) {
+    _waiting?.cancel();
+    setState(() => waitLeft = left);
+    _waiting = Timer.periodic(const Duration(seconds: 1), (timer) {
+      setState(() => waitLeft -= const Duration(seconds: 1));
+      if (waitLeft > Duration.zero) return;
+      timer.cancel();
+      setState(() => waitLeft = Duration.zero);
+    });
+  }
+
+  void endWait() {
+    _waiting?.cancel();
+    setState(() => waitLeft = Duration.zero);
+  }
 }

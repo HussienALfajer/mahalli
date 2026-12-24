@@ -7,12 +7,16 @@ import 'package:material_ui/material_ui.dart';
 import '../design/look.dart';
 import '../design/states.dart';
 import '../design/tokens.g.dart';
+import '../design/values.dart';
 import '../design/writing.dart';
 import '../l10n/generated/strings.dart';
-import '../screens/entries_screen.dart';
+import '../screens/account_screen.dart';
+import '../screens/frame.dart';
 import '../screens/locked_screens.dart';
 import '../screens/sign_in_screen.dart';
 import '../screens/start_screen.dart';
+import '../screens/words.dart';
+import 'facts.dart';
 import 'scope.dart';
 import 'session.dart';
 
@@ -24,6 +28,7 @@ final class MahalliApp extends StatefulWidget {
     required this.uptime,
     required this.density,
     this.digits = DigitSet.western,
+    this.content = const FrameContent(),
     super.key,
   });
 
@@ -33,18 +38,23 @@ final class MahalliApp extends StatefulWidget {
   final Density density;
   final DigitSet digits;
 
+  /// Other than usual only for the images of what later milestones bring.
+  final FrameContent content;
+
   @override
   State<MahalliApp> createState() => _MahalliAppState();
 }
 
 final class _MahalliAppState extends State<MahalliApp> {
   final _navigator = GlobalKey<NavigatorState>();
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final _session = Session(uptime: widget.uptime);
   late final ValueWriter _writer = writerFrom(widget.strings, digits: widget.digits);
 
   Opening? _opening;
   var _failed = false;
   StreamSubscription<SyncState>? _syncStates;
+  ShopFacts? _facts;
 
   Shop? get _shop => switch (_opening) {
     ShopReady(:final shop) => shop,
@@ -60,6 +70,7 @@ final class _MahalliAppState extends State<MahalliApp> {
 
   @override
   void dispose() {
+    _facts?.dispose();
     _session.dispose();
     unawaited(_syncStates?.cancel());
     unawaited(_shop?.close());
@@ -80,15 +91,31 @@ final class _MahalliAppState extends State<MahalliApp> {
 
   Future<void> _show(Opening opening, {Employee? person}) async {
     if (opening case ShopReady(:final shop)) {
-      _session.limit = await shop.signOutAfter();
+      _session.limit = Duration(minutes: await shop.watchSignOutAfter().first);
       await _syncStates?.cancel();
       _syncStates = shop.sync.states.listen(_onSync);
       shop.sync.start();
     }
     if (!mounted) return;
+    _facts?.dispose();
+    _facts = opening is ShopReady ? (ShopFacts(opening.shop)..addListener(_onFacts)) : null;
     setState(() => _opening = opening);
     _backToFirst();
     if (person != null) _session.signIn(person);
+  }
+
+  /// Somebody else may change what the person who works here is or may do, and end their work.
+  void _onFacts() {
+    final facts = _facts!;
+    if (facts.signOutAfter case final int minutes) _session.limit = Duration(minutes: minutes);
+    final person = _session.person;
+    final now = person == null ? null : facts.personOf(person.id);
+    if (now == null) return;
+    if (!now.isSuspended) return _session.update(now);
+    _session.signOut();
+    if (_messenger.currentState case final ScaffoldMessengerState messenger) {
+      showMessage(messenger, widget.strings.suspendedWhileWorking(named(now.name)), isNotice: true);
+    }
   }
 
   void _onSession() {
@@ -125,6 +152,7 @@ final class _MahalliAppState extends State<MahalliApp> {
   @override
   Widget build(BuildContext context) => MaterialApp(
     navigatorKey: _navigator,
+    scaffoldMessengerKey: _messenger,
     title: widget.strings.appName,
     debugShowCheckedModeBanner: false,
     // Arabic always, whatever the language of the phone (decision 0012).
@@ -138,7 +166,7 @@ final class _MahalliAppState extends State<MahalliApp> {
         writer: _writer,
         child: SessionWatch(
           session: _session,
-          child: shop == null ? navigator! : ShopScope(shop: shop, session: _session, child: navigator!),
+          child: shop == null ? navigator! : ShopScope(shop: shop, session: _session, facts: _facts!, child: navigator!),
         ),
       );
     },
@@ -157,7 +185,8 @@ final class _MahalliAppState extends State<MahalliApp> {
       RemovedDevice() => RemovedScreen(state: null, onStartAfresh: _startAfresh),
       ShopReady(:final shop) when shop.sync.state.isRemoved => RemovedScreen(state: shop.sync.state, onStartAfresh: _startAfresh),
       ShopReady() when _session.person == null => const SignInScreen(),
-      ShopReady() => const EntriesScreen(),
+      ShopReady() when _session.mustChoosePin => const ChoosePinScreen(),
+      ShopReady() => Frame(key: ValueKey(_session.person!.id), content: widget.content),
     };
   }
 }

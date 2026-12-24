@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:mahalli_data/mahalli_data.dart';
 import 'package:mahalli_rules/mahalli_rules.dart';
 import 'package:mahalli_sync/mahalli_sync.dart';
@@ -142,10 +141,7 @@ final class _CreateShopScreenState extends State<CreateShopScreen> with Working 
     }
 
     void changed(String _) => setState(() {});
-    final pinFormat = [
-      FilteringTextInputFormatter.allow(RegExp('[0-9\u0660-\u0669\u06F0-\u06F9]')),
-      LengthLimitingTextInputFormatter(PinOwner.owner.length),
-    ];
+    final pinFormat = pinFormatters(PinOwner.owner);
     return AppPage(
       title: strings.createShop,
       main: AppButton(strings.createShop, busy: working, busyLabel: strings.creatingShop, onPressed: create),
@@ -276,7 +272,7 @@ final class _JoinShopScreenState extends State<JoinShopScreen> with Working, Ser
       main: AppButton(strings.join, busy: working, busyLabel: strings.joining, onPressed: _join),
       children: [
         if (failure case final String failure) NoticeBand(title: strings.joinFailedTitle, body: failure),
-        Text(strings.joinShopSteps(strings.addWorkDevice, strings.connectShop), style: Look.of(context).body),
+        Text(strings.joinShopSteps(strings.placeSettings, strings.addWorkDevice, strings.connectShop), style: Look.of(context).body),
         ...serverFields(context, onDone: _join),
       ],
     );

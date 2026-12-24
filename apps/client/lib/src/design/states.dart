@@ -75,11 +75,11 @@ final class NoticeBand extends StatelessWidget {
 
 /// A place with nothing in it yet: what will appear here, and how to make the first one.
 final class EmptyState extends StatelessWidget {
-  const EmptyState({required this.icon, required this.title, required this.body, super.key});
+  const EmptyState({required this.icon, required this.title, this.body, super.key});
 
   final IconData icon;
   final String title;
-  final String body;
+  final String? body;
 
   @override
   Widget build(BuildContext context) => _Middle(
@@ -111,7 +111,7 @@ final class _Middle extends StatelessWidget {
 
   final Widget mark;
   final String title;
-  final String body;
+  final String? body;
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +125,7 @@ final class _Middle extends StatelessWidget {
             mark,
             const SizedBox(height: AppSpace.s12),
             Text(title, style: look.sectionTitle, textAlign: TextAlign.center),
-            Text(body, style: look.body.muted, textAlign: TextAlign.center),
+            if (body case final String body) Text(body, style: look.body.muted, textAlign: TextAlign.center),
           ],
         ),
       ),

@@ -112,14 +112,16 @@ Future<void> copyIdentifier(BuildContext context, String value) async {
 
 /// A short message about what has just been done. It takes the place of the one before it: messages that wait for each other
 /// would name an earlier entry while the last one is already in the list.
-void showMessage(ScaffoldMessengerState messenger, String text) => messenger
+///
+/// [isNotice]: something happened to the person that they did not do.
+void showMessage(ScaffoldMessengerState messenger, String text, {bool isNotice = false}) => messenger
   ..clearSnackBars()
   ..showSnackBar(
     SnackBar(
       content: Row(
         spacing: AppSpace.s12,
         children: [
-          const Icon(Icons.check, color: AppColor.ok),
+          if (isNotice) const Icon(Icons.info_outline) else const Icon(Icons.check, color: AppColor.ok),
           Expanded(child: Text(text)),
         ],
       ),

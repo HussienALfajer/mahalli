@@ -16,9 +16,27 @@ final class Session extends ChangeNotifier {
 
   Employee? get person => _person;
 
+  /// They came in with a temporary PIN, so nothing opens before they have chosen their own. A temporary PIN given while
+  /// somebody works asks for that the next time.
+  bool get mustChoosePin => _mustChoosePin;
+  var _mustChoosePin = false;
+
   void signIn(Employee person) {
     _person = person;
+    _mustChoosePin = person.pinIsTemporary;
     _lastTouch = uptime();
+    notifyListeners();
+  }
+
+  void ownPinChosen() {
+    _mustChoosePin = false;
+    notifyListeners();
+  }
+
+  /// What the shop knows about the person now: their name, role and permissions may change while they work.
+  void update(Employee person) {
+    if (_person?.id != person.id) return;
+    _person = person;
     notifyListeners();
   }
 
