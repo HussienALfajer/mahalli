@@ -4,7 +4,7 @@ The first file a session reads. It is overwritten at the end of every session th
 
 - Updated: 2026-12-24
 - Milestone: M1 Platform base, first slice specified; M0 is finished (see `docs/roadmap/roadmap.md`)
-- Slice: S-001 staff, sign-in, permissions and the frame of the application (F-EMP-001 to F-EMP-003). Spec `docs/specs/S-001-staff-sign-in.md`, status `draft`, branch `feat/s-001-staff-sign-in`. No code of it exists
+- Slice: S-001 staff, sign-in, permissions and the frame of the application (F-EMP-001 to F-EMP-003). Spec `docs/specs/S-001-staff-sign-in.md`, status `ready`, branch `feat/s-001-staff-sign-in`. No code of it exists
 - Product code: the walking skeleton. One trial record, created on either client without a connection, reaches the other through the server; behind a PIN, in encrypted databases, with one SYP amount in the money type. No catalogue feature. Decided: 0003 to 0012, 0014, which replaced 0013, 0015 and 0016 (`docs/decisions/README.md`); the rest of the stack is not chosen.
 - Features: 0 of 179 verified; 0 of 112 in release 1 (`node scripts/catalogue.mjs stats`)
 - Last verified slice: none
@@ -12,7 +12,7 @@ The first file a session reads. It is overwritten at the end of every session th
 
 ## Now
 
-The spec of S-001 is written and waits for the owner's approval. It has 25 acceptance checks and no open marker; the owner answered eight questions for it, listed at its end. It brings the menu, the bar, the home and the switches of 0015 and 0016 into the code. After it, only الرئيسية and الإعدادات are visible, because a place appears with its first real screen.
+The owner approved the spec of S-001 on 2026-12-24, so its acceptance checks are frozen. It has 25 acceptance checks and no open marker; the owner answered eight questions for it, listed at its end. It brings the menu, the bar, the home and the switches of 0015 and 0016 into the code. After it, only الرئيسية and الإعدادات are visible, because a place appears with its first real screen.
 
 M0 is finished: every decision the skeleton needed has an accepted record, the skeleton runs on Windows, on an Android emulator and with a real server, and one command checks everything.
 
@@ -22,12 +22,10 @@ M0 is finished: every decision the skeleton needed has an accepted record, the s
 
 ## Next
 
-1. **The owner approves S-001**, or says what to change. Then its status becomes `ready`. Opus 5.6 at `low`: a small correction.
-2. **Build S-001** in a new session, from its spec and on its branch. It waits for the gate of 0003 on a real low-end phone. Opus 5.6 at `high`: it changes what syncs, adds conflict rules and converts existing records.
+1. **Build S-001** in a new session, from its spec and on its branch. It waits for the gate of 0003 on a real low-end phone. Opus 5.6 at `high`: it changes what syncs, adds conflict rules and converts existing records.
 
 ## Waiting on the owner
 
-- Approval of `docs/specs/S-001-staff-sign-in.md`.
 - A read of `docs/product/open-questions.md`: confirm or change the working assumptions, especially Q-02 (SYP circular), Q-03 (top-up business model), Q-11 (product name availability), Q-12 (intended competitor) and Q-13 (wording ambiguities).
 - A ruling on each row of "Tensions inside the approved scope" in the roadmap, when its slice comes up; and a yes or a change to the build order M0 to M7, which now has a first pilot shop after M3.
 - A real low-end Android phone (2 to 3 GB of memory) for the gate in 0003, before M1; a thermal printer and a USB scanner before M2; one friendly shop for the first pilot after M3.

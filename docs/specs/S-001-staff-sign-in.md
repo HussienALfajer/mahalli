@@ -1,7 +1,7 @@
 # S-001 Staff, sign-in, permissions, and the frame of the application
 
-- Status: draft
-- Approved:
+- Status: ready
+- Approved: 2026-12-24
 - Milestone: M1
 - Delivers: F-EMP-001, F-EMP-002, F-EMP-003
 - Depends on: decision records 0004, 0005, 0009, 0011, 0012, 0014, 0015, 0016; constraints C-02, C-08; the walking skeleton
@@ -330,7 +330,7 @@ Decided by the owner on 2026-12-24, in the session that wrote this spec:
 6. The application makes the temporary PIN (BR-15).
 7. Work places follow the role, money places follow a permission (BR-22).
 
-Chosen by the session, and approved together with this spec:
+Chosen by the session, and approved by the owner together with this spec on 2026-12-24:
 
 8. The ruling that the roadmap asks for on F-EMP-003 and F-POS-013: phase 1 signs in and out by PIN; the fast switch that keeps an invoice open is phase 2.
 9. Suspending instead of deleting, and a new temporary PIN after bringing back (BR-13).

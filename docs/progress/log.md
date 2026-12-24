@@ -4,7 +4,7 @@ Append-only, newest first. One entry per working session, five to ten points: wh
 
 ## 2026-12-24 First slice of M1 specified (S-001)
 
-- Done: `docs/specs/S-001-staff-sign-in.md`, status `draft`, for F-EMP-001 to F-EMP-003 with the menu, the bar, the home and the switches of 0015 and 0016. 25 acceptance checks. The three features are `specified`.
+- Done: `docs/specs/S-001-staff-sign-in.md`, approved by the owner the same day and now `ready`, for F-EMP-001 to F-EMP-003 with the menu, the bar, the home and the switches of 0015 and 0016. 25 acceptance checks. The three features are `specified`.
 - Decisions by the owner, eight questions: a place that is not built is absent; the owner and, within limits, a branch manager manage the staff; permissions for each employee, starting from the role; the cautious usual values; a manager who adds a technician leaves «رؤية رموز القفل» off until the owner grants it; one owner for now; the application makes the temporary PIN; work places follow the role and money places a permission.
 - Found while writing: two answers contradicted each other (a technician sees passcodes by default, a manager may not grant what they do not hold), so the owner was asked again. A manager can still give a technician a temporary PIN and sign in with it; the spec names it, and only the audit log shows it.
 - Left out on purpose, with their place in the spec: the way back in for an owner who forgot the PIN (the recovery password of 0011 needs D-12), a list of work devices, longer PINs on request.
