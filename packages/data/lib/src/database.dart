@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:isolate';
 
 import 'package:drift/drift.dart';
@@ -25,29 +26,93 @@ final class ShopDatabase extends _$ShopDatabase {
     return ShopDatabase._(await isolate.connect(singleClientMode: true));
   }
 
-  /// Throws what keeps the file from opening, in its own type, which [openInBackground] would lose.
-  static void tryKey(String path, DatabaseKey key) => openEncryptedDatabase(path, key).close();
+  static const _version = 2;
+
+  /// What an earlier version of the application left is copied here, under the same key, before it is changed.
+  static const copySuffix = '.before-update';
+
+  /// Throws what keeps the file from opening, in its own type, which [openInBackground] would lose. A file of an earlier
+  /// version is copied first (decision 0006).
+  static void prepare(String path, DatabaseKey key) {
+    final db = openEncryptedDatabase(path, key);
+    try {
+      final version = db.select('PRAGMA user_version').single.values.single! as int;
+      if (version == 0 || version >= _version) return;
+      // One that is there already is from an earlier update, or from one that was cut off.
+      final copy = File('$path$copySuffix');
+      if (copy.existsSync()) copy.deleteSync();
+      db.execute('VACUUM INTO ?', [copy.path]);
+    } finally {
+      db.close();
+    }
+  }
 
   /// The same on an isolate of its own: a busy file is waited for, and the screen must not stand still meanwhile.
-  static Future<void> tryKeyInBackground(String path, DatabaseKey key) => Isolate.run(() => tryKey(path, key));
+  static Future<void> prepareInBackground(String path, DatabaseKey key) => Isolate.run(() => prepare(path, key));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => _version;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
       for (final table in insertOnlyTables) {
-        for (final change in ['UPDATE', 'DELETE']) {
-          await customStatement(
-            'CREATE TRIGGER ${table}_no_${change.toLowerCase()} BEFORE $change ON $table '
-            "BEGIN SELECT raise(ABORT, '$table is insert-only'); END",
-          );
-        }
+        await _guard(table);
       }
     },
     // Forward only, numbered, and never edited after a release. An encrypted copy of the file is taken before a step runs.
-    onUpgrade: (migrator, from, to) => throw StateError('No migration from schema version $from to $to'),
+    // Each step is one transaction together with its number, so that a power cut leaves a whole version.
+    onUpgrade: (migrator, from, to) async {
+      if (from < 1 || from > to) throw StateError('No migration from schema version $from to $to');
+      for (var step = from + 1; step <= to; step += 1) {
+        await transaction(() async {
+          switch (step) {
+            case 2:
+              await _toVersion2(migrator);
+          }
+          await customStatement('PRAGMA user_version = $step');
+        });
+      }
+    },
   );
+
+  /// Staff, permissions and feature switches (S-001). Rows that are there get the defaults of the schema.
+  Future<void> _toVersion2(Migrator migrator) async {
+    for (final column in [shops.devices, shops.used, shops.repair, shops.software, shops.topup]) {
+      await migrator.addColumn(shops, column);
+    }
+    for (final column in [
+      employees.role,
+      employees.isSuspended,
+      employees.pinIsTemporary,
+      employees.seeCost,
+      employees.sellBelowPrice,
+      employees.discountAboveLimit,
+      employees.changeInvoice,
+      employees.refund,
+      employees.adjustQuantity,
+      employees.useCashBox,
+      employees.seeOthersSales,
+      employees.seeDebts,
+      employees.changeExchangeRate,
+      employees.seePasscodes,
+      employees.exportData,
+    ]) {
+      await migrator.addColumn(employees, column);
+    }
+    await migrator.createTable(settledChanges);
+    await migrator.createIndex(settledChangesByChange);
+    await migrator.createIndex(fieldChangesByReplaced);
+    await _guard('settled_changes');
+  }
+
+  Future<void> _guard(String table) async {
+    for (final change in ['UPDATE', 'DELETE']) {
+      await customStatement(
+        'CREATE TRIGGER ${table}_no_${change.toLowerCase()} BEFORE $change ON $table '
+        "BEGIN SELECT raise(ABORT, '$table is insert-only'); END",
+      );
+    }
+  }
 }

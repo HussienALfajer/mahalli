@@ -1,0 +1,72 @@
+{
+ "about": "Written on 2026-12-24 by the walking skeleton (commit d9794c9), before S-001: its database, the key of that database, and its operations. Invented data. Never written again.",
+ "secrets": {
+  "database_key": "fbb753e4f9547167c2e38e8f05acec428842971d081bbf416542ea43f4bf72fb",
+  "device_token": "yc0ho4UIea6powraXV_szl9-5-JQEI55VNp5Qo-D8PI"
+ },
+ "operations": [
+  {
+   "device": "01a2a56dba437835b5457e76225854e6",
+   "number": 1,
+   "format": 1,
+   "made": 117838430963957760,
+   "made_at": 1798071761511470,
+   "body": "{\"kind\":\"shop.created\",\"by\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"rows\":[[\"shops\",{\"id\":\"01a2a56d-ba65-77bc-82d4-7348ee47fc8b\",\"name\":\"محل النور للموبايل\",\"time_zone\":\"Asia/Damascus\"}],[\"branches\",{\"id\":\"01a2a56d-ba43-70c4-b20f-c8ba6f367505\",\"name\":\"محل النور للموبايل\"}],[\"employees\",{\"id\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"branch\":\"01a2a56d-ba43-70c4-b20f-c8ba6f367505\",\"name\":\"أحمد\",\"is_owner\":\"1\",\"pin_check\":\"$argon2id$v=19$m=64,t=1,p=1$Q/tsCl8xlZXXl1U6d/TL/A$BGD+ZetRnYFw86mYXbPkAlf4E4X5WHhY4L6WtvnxQfE\",\"pin_stopped\":\"0\"}],[\"audit_log\",{\"id\":\"01a2a56d-ba66-77d1-a20c-6faf1dc1671b\",\"branch\":\"01a2a56d-ba43-70c4-b20f-c8ba6f367505\",\"employee\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"event\":\"shop.created\",\"record\":null,\"old_value\":null,\"new_value\":\"محل النور للموبايل\"}]],\"changes\":[]}",
+   "fingerprint": "d9064a7730b080dd5a17f55827bd42dac77abda96e72cf24472d438097b3e23b"
+  },
+  {
+   "device": "01a2a56dba437835b5457e76225854e6",
+   "number": 2,
+   "format": 1,
+   "made": 117838430990893056,
+   "made_at": 1798071761946239,
+   "body": "{\"kind\":\"employee.added\",\"by\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"rows\":[[\"employees\",{\"id\":\"01a2a56d-bc14-737a-9510-7e9c530cab38\",\"branch\":\"01a2a56d-ba43-70c4-b20f-c8ba6f367505\",\"name\":\"سامر\",\"is_owner\":\"0\",\"pin_check\":\"$argon2id$v=19$m=64,t=1,p=1$PoSTdh/oNdwVqUl2OACVSw$kMBasQzSmD5OnUUHzOlrkvujrzDBXJuAdeJxb03Ssyo\",\"pin_stopped\":\"0\"}],[\"audit_log\",{\"id\":\"01a2a56d-bc1a-77d5-a5b6-f7aac3488e1f\",\"branch\":\"01a2a56d-ba43-70c4-b20f-c8ba6f367505\",\"employee\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"event\":\"employee.added\",\"record\":\"01a2a56d-bc14-737a-9510-7e9c530cab38\",\"old_value\":null,\"new_value\":\"سامر\"}]],\"changes\":[]}",
+   "fingerprint": "36b022656da6e01ddfb815adb074004f53cdd46f7b69f8a4a6b0e48185caf625"
+  },
+  {
+   "device": "01a2a56dba437835b5457e76225854e6",
+   "number": 3,
+   "format": 1,
+   "made": 117838430991876096,
+   "made_at": 1798071761960174,
+   "body": "{\"kind\":\"trial_entry.issued\",\"by\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"rows\":[[\"trial_entries\",{\"id\":\"01a2a56d-bc25-7715-a9d8-97667aa7a9c7\",\"branch\":\"01a2a56d-ba43-70c4-b20f-c8ba6f367505\",\"series\":\"A\",\"counter\":\"1\",\"description\":\"شاحن سريع 25W\",\"amount\":\"126000\",\"currency\":\"SYP\",\"business_date\":\"2026-12-24\",\"issued_by\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"reverses\":null}]],\"changes\":[]}",
+   "fingerprint": "2e654fd9bb505379354fb6e826c224332c0c9520b531bb398f142ec57d373c29"
+  },
+  {
+   "device": "01a2a56dba437835b5457e76225854e6",
+   "number": 4,
+   "format": 1,
+   "made": 117838430992531456,
+   "made_at": 1798071761970755,
+   "body": "{\"kind\":\"trial_entry.issued\",\"by\":\"01a2a56d-bc14-737a-9510-7e9c530cab38\",\"rows\":[[\"trial_entries\",{\"id\":\"01a2a56d-bc32-7a48-a0e7-264f46d0d743\",\"branch\":\"01a2a56d-ba43-70c4-b20f-c8ba6f367505\",\"series\":\"A\",\"counter\":\"2\",\"description\":\"كفر\",\"amount\":\"75050\",\"currency\":\"SYP\",\"business_date\":\"2026-12-24\",\"issued_by\":\"01a2a56d-bc14-737a-9510-7e9c530cab38\",\"reverses\":null}]],\"changes\":[]}",
+   "fingerprint": "22d6e0a12a16714ceb866dd80e17e96a39af3e4cbef6d73c127b140c8dce0e4a"
+  },
+  {
+   "device": "01a2a56dba437835b5457e76225854e6",
+   "number": 5,
+   "format": 1,
+   "made": 117838430994104320,
+   "made_at": 1798071761995282,
+   "body": "{\"kind\":\"trial_entry.reversed\",\"by\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"rows\":[[\"trial_entries\",{\"id\":\"01a2a56d-bc4b-7c79-8ecf-63c4e2e7f227\",\"branch\":\"01a2a56d-ba43-70c4-b20f-c8ba6f367505\",\"series\":\"A\",\"counter\":\"3\",\"description\":\"كفر\",\"amount\":\"-75050\",\"currency\":\"SYP\",\"business_date\":\"2026-12-24\",\"issued_by\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"reverses\":\"01a2a56d-bc32-7a48-a0e7-264f46d0d743\"}]],\"changes\":[]}",
+   "fingerprint": "a80d0e3690cfd1673933a878b813419525cca56aea82c8e7f1c6a3c542808a55"
+  },
+  {
+   "device": "01a2a56dba437835b5457e76225854e6",
+   "number": 6,
+   "format": 1,
+   "made": 117838430995152896,
+   "made_at": 1798071762010529,
+   "body": "{\"kind\":\"employee.pin_set\",\"by\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"rows\":[[\"audit_log\",{\"id\":\"01a2a56d-bc57-75ec-9499-b32297a97613\",\"branch\":\"01a2a56d-ba43-70c4-b20f-c8ba6f367505\",\"employee\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"event\":\"employee.pin_set\",\"record\":\"01a2a56d-bc14-737a-9510-7e9c530cab38\",\"old_value\":null,\"new_value\":null}]],\"changes\":[[\"01a2a56d-bc5a-7f96-b096-3b3dd61c8ede\",\"employees\",\"01a2a56d-bc14-737a-9510-7e9c530cab38\",\"pin_check\",\"$argon2id$v=19$m=64,t=1,p=1$ktPsWUGnR+OZ21+uqSIONA$pScFHlxIXWLOA77PX1H1q9UO49HQTYBiMVjYp4c8xoc\",null]]}",
+   "fingerprint": "c74ec1595fc5c3b6265a25c22fee66068adb404e699cd6dfbf3d5af04d128242"
+  },
+  {
+   "device": "01a2a56dbb7776f693356328aecbe79e",
+   "number": 1,
+   "format": 1,
+   "made": 117838431000199168,
+   "made_at": 1798071762087397,
+   "body": "{\"kind\":\"trial_entry.issued\",\"by\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"rows\":[[\"trial_entries\",{\"id\":\"01a2a56d-bca7-7fe3-a5eb-61db23f3a9b8\",\"branch\":\"01a2a56d-ba43-70c4-b20f-c8ba6f367505\",\"series\":\"B\",\"counter\":\"1\",\"description\":\"سماعة\",\"amount\":\"9900\",\"currency\":\"SYP\",\"business_date\":\"2026-12-24\",\"issued_by\":\"01a2a56d-ba43-7ef4-a3d1-cd02c387cd95\",\"reverses\":null}]],\"changes\":[]}",
+   "fingerprint": "51325adb042e0f5de2a407eb7e0cfe43d9de4fecda5c507059f15615bb47a5d1"
+  }
+ ]
+}

@@ -2799,8 +2799,71 @@ class Shops extends Table with TableInfo<Shops, ShopRow> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  static const VerificationMeta _devicesMeta = const VerificationMeta(
+    'devices',
+  );
+  late final GeneratedColumn<int> devices = GeneratedColumn<int>(
+    'devices',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 1',
+    defaultValue: const CustomExpression('1'),
+  );
+  static const VerificationMeta _usedMeta = const VerificationMeta('used');
+  late final GeneratedColumn<int> used = GeneratedColumn<int>(
+    'used',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 1',
+    defaultValue: const CustomExpression('1'),
+  );
+  static const VerificationMeta _repairMeta = const VerificationMeta('repair');
+  late final GeneratedColumn<int> repair = GeneratedColumn<int>(
+    'repair',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 1',
+    defaultValue: const CustomExpression('1'),
+  );
+  static const VerificationMeta _softwareMeta = const VerificationMeta(
+    'software',
+  );
+  late final GeneratedColumn<int> software = GeneratedColumn<int>(
+    'software',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 1',
+    defaultValue: const CustomExpression('1'),
+  );
+  static const VerificationMeta _topupMeta = const VerificationMeta('topup');
+  late final GeneratedColumn<int> topup = GeneratedColumn<int>(
+    'topup',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 1',
+    defaultValue: const CustomExpression('1'),
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, timeZone];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    timeZone,
+    devices,
+    used,
+    repair,
+    software,
+    topup,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2829,6 +2892,36 @@ class Shops extends Table with TableInfo<Shops, ShopRow> {
     } else if (isInserting) {
       context.missing(_timeZoneMeta);
     }
+    if (data.containsKey('devices')) {
+      context.handle(
+        _devicesMeta,
+        devices.isAcceptableOrUnknown(data['devices']!, _devicesMeta),
+      );
+    }
+    if (data.containsKey('used')) {
+      context.handle(
+        _usedMeta,
+        used.isAcceptableOrUnknown(data['used']!, _usedMeta),
+      );
+    }
+    if (data.containsKey('repair')) {
+      context.handle(
+        _repairMeta,
+        repair.isAcceptableOrUnknown(data['repair']!, _repairMeta),
+      );
+    }
+    if (data.containsKey('software')) {
+      context.handle(
+        _softwareMeta,
+        software.isAcceptableOrUnknown(data['software']!, _softwareMeta),
+      );
+    }
+    if (data.containsKey('topup')) {
+      context.handle(
+        _topupMeta,
+        topup.isAcceptableOrUnknown(data['topup']!, _topupMeta),
+      );
+    }
     return context;
   }
 
@@ -2852,6 +2945,26 @@ class Shops extends Table with TableInfo<Shops, ShopRow> {
         DriftSqlType.string,
         data['${effectivePrefix}time_zone'],
       )!,
+      devices: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}devices'],
+      )!,
+      used: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}used'],
+      )!,
+      repair: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repair'],
+      )!,
+      software: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}software'],
+      )!,
+      topup: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}topup'],
+      )!,
     );
   }
 
@@ -2872,7 +2985,23 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
   final RecordId id;
   final String name;
   final String timeZone;
-  const ShopRow({required this.id, required this.name, required this.timeZone});
+
+  /// The feature switches of release 1 (decision 0015), named by their keys. A shop has everything until told otherwise.
+  final int devices;
+  final int used;
+  final int repair;
+  final int software;
+  final int topup;
+  const ShopRow({
+    required this.id,
+    required this.name,
+    required this.timeZone,
+    required this.devices,
+    required this.used,
+    required this.repair,
+    required this.software,
+    required this.topup,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2881,6 +3010,11 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
     }
     map['name'] = Variable<String>(name);
     map['time_zone'] = Variable<String>(timeZone);
+    map['devices'] = Variable<int>(devices);
+    map['used'] = Variable<int>(used);
+    map['repair'] = Variable<int>(repair);
+    map['software'] = Variable<int>(software);
+    map['topup'] = Variable<int>(topup);
     return map;
   }
 
@@ -2889,6 +3023,11 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       id: Value(id),
       name: Value(name),
       timeZone: Value(timeZone),
+      devices: Value(devices),
+      used: Value(used),
+      repair: Value(repair),
+      software: Value(software),
+      topup: Value(topup),
     );
   }
 
@@ -2901,6 +3040,11 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       id: serializer.fromJson<RecordId>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       timeZone: serializer.fromJson<String>(json['time_zone']),
+      devices: serializer.fromJson<int>(json['devices']),
+      used: serializer.fromJson<int>(json['used']),
+      repair: serializer.fromJson<int>(json['repair']),
+      software: serializer.fromJson<int>(json['software']),
+      topup: serializer.fromJson<int>(json['topup']),
     );
   }
   @override
@@ -2910,19 +3054,43 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
       'id': serializer.toJson<RecordId>(id),
       'name': serializer.toJson<String>(name),
       'time_zone': serializer.toJson<String>(timeZone),
+      'devices': serializer.toJson<int>(devices),
+      'used': serializer.toJson<int>(used),
+      'repair': serializer.toJson<int>(repair),
+      'software': serializer.toJson<int>(software),
+      'topup': serializer.toJson<int>(topup),
     };
   }
 
-  ShopRow copyWith({RecordId? id, String? name, String? timeZone}) => ShopRow(
+  ShopRow copyWith({
+    RecordId? id,
+    String? name,
+    String? timeZone,
+    int? devices,
+    int? used,
+    int? repair,
+    int? software,
+    int? topup,
+  }) => ShopRow(
     id: id ?? this.id,
     name: name ?? this.name,
     timeZone: timeZone ?? this.timeZone,
+    devices: devices ?? this.devices,
+    used: used ?? this.used,
+    repair: repair ?? this.repair,
+    software: software ?? this.software,
+    topup: topup ?? this.topup,
   );
   ShopRow copyWithCompanion(ShopsCompanion data) {
     return ShopRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       timeZone: data.timeZone.present ? data.timeZone.value : this.timeZone,
+      devices: data.devices.present ? data.devices.value : this.devices,
+      used: data.used.present ? data.used.value : this.used,
+      repair: data.repair.present ? data.repair.value : this.repair,
+      software: data.software.present ? data.software.value : this.software,
+      topup: data.topup.present ? data.topup.value : this.topup,
     );
   }
 
@@ -2931,37 +3099,63 @@ class ShopRow extends DataClass implements Insertable<ShopRow> {
     return (StringBuffer('ShopRow(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('timeZone: $timeZone')
+          ..write('timeZone: $timeZone, ')
+          ..write('devices: $devices, ')
+          ..write('used: $used, ')
+          ..write('repair: $repair, ')
+          ..write('software: $software, ')
+          ..write('topup: $topup')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, timeZone);
+  int get hashCode =>
+      Object.hash(id, name, timeZone, devices, used, repair, software, topup);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ShopRow &&
           other.id == this.id &&
           other.name == this.name &&
-          other.timeZone == this.timeZone);
+          other.timeZone == this.timeZone &&
+          other.devices == this.devices &&
+          other.used == this.used &&
+          other.repair == this.repair &&
+          other.software == this.software &&
+          other.topup == this.topup);
 }
 
 class ShopsCompanion extends UpdateCompanion<ShopRow> {
   final Value<RecordId> id;
   final Value<String> name;
   final Value<String> timeZone;
+  final Value<int> devices;
+  final Value<int> used;
+  final Value<int> repair;
+  final Value<int> software;
+  final Value<int> topup;
   final Value<int> rowid;
   const ShopsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.timeZone = const Value.absent(),
+    this.devices = const Value.absent(),
+    this.used = const Value.absent(),
+    this.repair = const Value.absent(),
+    this.software = const Value.absent(),
+    this.topup = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ShopsCompanion.insert({
     required RecordId id,
     required String name,
     required String timeZone,
+    this.devices = const Value.absent(),
+    this.used = const Value.absent(),
+    this.repair = const Value.absent(),
+    this.software = const Value.absent(),
+    this.topup = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -2970,12 +3164,22 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     Expression<Uint8List>? id,
     Expression<String>? name,
     Expression<String>? timeZone,
+    Expression<int>? devices,
+    Expression<int>? used,
+    Expression<int>? repair,
+    Expression<int>? software,
+    Expression<int>? topup,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (timeZone != null) 'time_zone': timeZone,
+      if (devices != null) 'devices': devices,
+      if (used != null) 'used': used,
+      if (repair != null) 'repair': repair,
+      if (software != null) 'software': software,
+      if (topup != null) 'topup': topup,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2984,12 +3188,22 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     Value<RecordId>? id,
     Value<String>? name,
     Value<String>? timeZone,
+    Value<int>? devices,
+    Value<int>? used,
+    Value<int>? repair,
+    Value<int>? software,
+    Value<int>? topup,
     Value<int>? rowid,
   }) {
     return ShopsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       timeZone: timeZone ?? this.timeZone,
+      devices: devices ?? this.devices,
+      used: used ?? this.used,
+      repair: repair ?? this.repair,
+      software: software ?? this.software,
+      topup: topup ?? this.topup,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3006,6 +3220,21 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
     if (timeZone.present) {
       map['time_zone'] = Variable<String>(timeZone.value);
     }
+    if (devices.present) {
+      map['devices'] = Variable<int>(devices.value);
+    }
+    if (used.present) {
+      map['used'] = Variable<int>(used.value);
+    }
+    if (repair.present) {
+      map['repair'] = Variable<int>(repair.value);
+    }
+    if (software.present) {
+      map['software'] = Variable<int>(software.value);
+    }
+    if (topup.present) {
+      map['topup'] = Variable<int>(topup.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3018,6 +3247,11 @@ class ShopsCompanion extends UpdateCompanion<ShopRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('timeZone: $timeZone, ')
+          ..write('devices: $devices, ')
+          ..write('used: $used, ')
+          ..write('repair: $repair, ')
+          ..write('software: $software, ')
+          ..write('topup: $topup, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3298,6 +3532,180 @@ class Employees extends Table with TableInfo<Employees, EmployeeRow> {
     $customConstraints: 'NOT NULL DEFAULT 0',
     defaultValue: const CustomExpression('0'),
   );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'seller\'',
+    defaultValue: const CustomExpression('\'seller\''),
+  );
+  static const VerificationMeta _isSuspendedMeta = const VerificationMeta(
+    'isSuspended',
+  );
+  late final GeneratedColumn<int> isSuspended = GeneratedColumn<int>(
+    'is_suspended',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _pinIsTemporaryMeta = const VerificationMeta(
+    'pinIsTemporary',
+  );
+  late final GeneratedColumn<int> pinIsTemporary = GeneratedColumn<int>(
+    'pin_is_temporary',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _seeCostMeta = const VerificationMeta(
+    'seeCost',
+  );
+  late final GeneratedColumn<int> seeCost = GeneratedColumn<int>(
+    'see_cost',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _sellBelowPriceMeta = const VerificationMeta(
+    'sellBelowPrice',
+  );
+  late final GeneratedColumn<int> sellBelowPrice = GeneratedColumn<int>(
+    'sell_below_price',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _discountAboveLimitMeta =
+      const VerificationMeta('discountAboveLimit');
+  late final GeneratedColumn<int> discountAboveLimit = GeneratedColumn<int>(
+    'discount_above_limit',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _changeInvoiceMeta = const VerificationMeta(
+    'changeInvoice',
+  );
+  late final GeneratedColumn<int> changeInvoice = GeneratedColumn<int>(
+    'change_invoice',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _refundMeta = const VerificationMeta('refund');
+  late final GeneratedColumn<int> refund = GeneratedColumn<int>(
+    'refund',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _adjustQuantityMeta = const VerificationMeta(
+    'adjustQuantity',
+  );
+  late final GeneratedColumn<int> adjustQuantity = GeneratedColumn<int>(
+    'adjust_quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _useCashBoxMeta = const VerificationMeta(
+    'useCashBox',
+  );
+  late final GeneratedColumn<int> useCashBox = GeneratedColumn<int>(
+    'use_cash_box',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _seeOthersSalesMeta = const VerificationMeta(
+    'seeOthersSales',
+  );
+  late final GeneratedColumn<int> seeOthersSales = GeneratedColumn<int>(
+    'see_others_sales',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _seeDebtsMeta = const VerificationMeta(
+    'seeDebts',
+  );
+  late final GeneratedColumn<int> seeDebts = GeneratedColumn<int>(
+    'see_debts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 1',
+    defaultValue: const CustomExpression('1'),
+  );
+  static const VerificationMeta _changeExchangeRateMeta =
+      const VerificationMeta('changeExchangeRate');
+  late final GeneratedColumn<int> changeExchangeRate = GeneratedColumn<int>(
+    'change_exchange_rate',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _seePasscodesMeta = const VerificationMeta(
+    'seePasscodes',
+  );
+  late final GeneratedColumn<int> seePasscodes = GeneratedColumn<int>(
+    'see_passcodes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _exportDataMeta = const VerificationMeta(
+    'exportData',
+  );
+  late final GeneratedColumn<int> exportData = GeneratedColumn<int>(
+    'export_data',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3306,6 +3714,21 @@ class Employees extends Table with TableInfo<Employees, EmployeeRow> {
     isOwner,
     pinCheck,
     pinStopped,
+    role,
+    isSuspended,
+    pinIsTemporary,
+    seeCost,
+    sellBelowPrice,
+    discountAboveLimit,
+    changeInvoice,
+    refund,
+    adjustQuantity,
+    useCashBox,
+    seeOthersSales,
+    seeDebts,
+    changeExchangeRate,
+    seePasscodes,
+    exportData,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3349,6 +3772,126 @@ class Employees extends Table with TableInfo<Employees, EmployeeRow> {
         pinStopped.isAcceptableOrUnknown(data['pin_stopped']!, _pinStoppedMeta),
       );
     }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    }
+    if (data.containsKey('is_suspended')) {
+      context.handle(
+        _isSuspendedMeta,
+        isSuspended.isAcceptableOrUnknown(
+          data['is_suspended']!,
+          _isSuspendedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pin_is_temporary')) {
+      context.handle(
+        _pinIsTemporaryMeta,
+        pinIsTemporary.isAcceptableOrUnknown(
+          data['pin_is_temporary']!,
+          _pinIsTemporaryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('see_cost')) {
+      context.handle(
+        _seeCostMeta,
+        seeCost.isAcceptableOrUnknown(data['see_cost']!, _seeCostMeta),
+      );
+    }
+    if (data.containsKey('sell_below_price')) {
+      context.handle(
+        _sellBelowPriceMeta,
+        sellBelowPrice.isAcceptableOrUnknown(
+          data['sell_below_price']!,
+          _sellBelowPriceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('discount_above_limit')) {
+      context.handle(
+        _discountAboveLimitMeta,
+        discountAboveLimit.isAcceptableOrUnknown(
+          data['discount_above_limit']!,
+          _discountAboveLimitMeta,
+        ),
+      );
+    }
+    if (data.containsKey('change_invoice')) {
+      context.handle(
+        _changeInvoiceMeta,
+        changeInvoice.isAcceptableOrUnknown(
+          data['change_invoice']!,
+          _changeInvoiceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('refund')) {
+      context.handle(
+        _refundMeta,
+        refund.isAcceptableOrUnknown(data['refund']!, _refundMeta),
+      );
+    }
+    if (data.containsKey('adjust_quantity')) {
+      context.handle(
+        _adjustQuantityMeta,
+        adjustQuantity.isAcceptableOrUnknown(
+          data['adjust_quantity']!,
+          _adjustQuantityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('use_cash_box')) {
+      context.handle(
+        _useCashBoxMeta,
+        useCashBox.isAcceptableOrUnknown(
+          data['use_cash_box']!,
+          _useCashBoxMeta,
+        ),
+      );
+    }
+    if (data.containsKey('see_others_sales')) {
+      context.handle(
+        _seeOthersSalesMeta,
+        seeOthersSales.isAcceptableOrUnknown(
+          data['see_others_sales']!,
+          _seeOthersSalesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('see_debts')) {
+      context.handle(
+        _seeDebtsMeta,
+        seeDebts.isAcceptableOrUnknown(data['see_debts']!, _seeDebtsMeta),
+      );
+    }
+    if (data.containsKey('change_exchange_rate')) {
+      context.handle(
+        _changeExchangeRateMeta,
+        changeExchangeRate.isAcceptableOrUnknown(
+          data['change_exchange_rate']!,
+          _changeExchangeRateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('see_passcodes')) {
+      context.handle(
+        _seePasscodesMeta,
+        seePasscodes.isAcceptableOrUnknown(
+          data['see_passcodes']!,
+          _seePasscodesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('export_data')) {
+      context.handle(
+        _exportDataMeta,
+        exportData.isAcceptableOrUnknown(data['export_data']!, _exportDataMeta),
+      );
+    }
     return context;
   }
 
@@ -3386,6 +3929,66 @@ class Employees extends Table with TableInfo<Employees, EmployeeRow> {
         DriftSqlType.int,
         data['${effectivePrefix}pin_stopped'],
       )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      isSuspended: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}is_suspended'],
+      )!,
+      pinIsTemporary: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pin_is_temporary'],
+      )!,
+      seeCost: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}see_cost'],
+      )!,
+      sellBelowPrice: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sell_below_price'],
+      )!,
+      discountAboveLimit: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}discount_above_limit'],
+      )!,
+      changeInvoice: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_invoice'],
+      )!,
+      refund: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}refund'],
+      )!,
+      adjustQuantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}adjust_quantity'],
+      )!,
+      useCashBox: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}use_cash_box'],
+      )!,
+      seeOthersSales: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}see_others_sales'],
+      )!,
+      seeDebts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}see_debts'],
+      )!,
+      changeExchangeRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change_exchange_rate'],
+      )!,
+      seePasscodes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}see_passcodes'],
+      )!,
+      exportData: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}export_data'],
+      )!,
     );
   }
 
@@ -3411,6 +4014,26 @@ class EmployeeRow extends DataClass implements Insertable<EmployeeRow> {
   final int isOwner;
   final String pinCheck;
   final int pinStopped;
+
+  /// What follows came with format 2. An operation of format 1 leaves it out, so the defaults are what that person is
+  /// now: a seller with the usual permissions. Where is_owner is 1, that alone counts and the role says nothing.
+  final String role;
+  final int isSuspended;
+
+  /// Changes only together with pin_check.
+  final int pinIsTemporary;
+  final int seeCost;
+  final int sellBelowPrice;
+  final int discountAboveLimit;
+  final int changeInvoice;
+  final int refund;
+  final int adjustQuantity;
+  final int useCashBox;
+  final int seeOthersSales;
+  final int seeDebts;
+  final int changeExchangeRate;
+  final int seePasscodes;
+  final int exportData;
   const EmployeeRow({
     required this.id,
     required this.branch,
@@ -3418,6 +4041,21 @@ class EmployeeRow extends DataClass implements Insertable<EmployeeRow> {
     required this.isOwner,
     required this.pinCheck,
     required this.pinStopped,
+    required this.role,
+    required this.isSuspended,
+    required this.pinIsTemporary,
+    required this.seeCost,
+    required this.sellBelowPrice,
+    required this.discountAboveLimit,
+    required this.changeInvoice,
+    required this.refund,
+    required this.adjustQuantity,
+    required this.useCashBox,
+    required this.seeOthersSales,
+    required this.seeDebts,
+    required this.changeExchangeRate,
+    required this.seePasscodes,
+    required this.exportData,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3434,6 +4072,21 @@ class EmployeeRow extends DataClass implements Insertable<EmployeeRow> {
     map['is_owner'] = Variable<int>(isOwner);
     map['pin_check'] = Variable<String>(pinCheck);
     map['pin_stopped'] = Variable<int>(pinStopped);
+    map['role'] = Variable<String>(role);
+    map['is_suspended'] = Variable<int>(isSuspended);
+    map['pin_is_temporary'] = Variable<int>(pinIsTemporary);
+    map['see_cost'] = Variable<int>(seeCost);
+    map['sell_below_price'] = Variable<int>(sellBelowPrice);
+    map['discount_above_limit'] = Variable<int>(discountAboveLimit);
+    map['change_invoice'] = Variable<int>(changeInvoice);
+    map['refund'] = Variable<int>(refund);
+    map['adjust_quantity'] = Variable<int>(adjustQuantity);
+    map['use_cash_box'] = Variable<int>(useCashBox);
+    map['see_others_sales'] = Variable<int>(seeOthersSales);
+    map['see_debts'] = Variable<int>(seeDebts);
+    map['change_exchange_rate'] = Variable<int>(changeExchangeRate);
+    map['see_passcodes'] = Variable<int>(seePasscodes);
+    map['export_data'] = Variable<int>(exportData);
     return map;
   }
 
@@ -3445,6 +4098,21 @@ class EmployeeRow extends DataClass implements Insertable<EmployeeRow> {
       isOwner: Value(isOwner),
       pinCheck: Value(pinCheck),
       pinStopped: Value(pinStopped),
+      role: Value(role),
+      isSuspended: Value(isSuspended),
+      pinIsTemporary: Value(pinIsTemporary),
+      seeCost: Value(seeCost),
+      sellBelowPrice: Value(sellBelowPrice),
+      discountAboveLimit: Value(discountAboveLimit),
+      changeInvoice: Value(changeInvoice),
+      refund: Value(refund),
+      adjustQuantity: Value(adjustQuantity),
+      useCashBox: Value(useCashBox),
+      seeOthersSales: Value(seeOthersSales),
+      seeDebts: Value(seeDebts),
+      changeExchangeRate: Value(changeExchangeRate),
+      seePasscodes: Value(seePasscodes),
+      exportData: Value(exportData),
     );
   }
 
@@ -3460,6 +4128,25 @@ class EmployeeRow extends DataClass implements Insertable<EmployeeRow> {
       isOwner: serializer.fromJson<int>(json['is_owner']),
       pinCheck: serializer.fromJson<String>(json['pin_check']),
       pinStopped: serializer.fromJson<int>(json['pin_stopped']),
+      role: serializer.fromJson<String>(json['role']),
+      isSuspended: serializer.fromJson<int>(json['is_suspended']),
+      pinIsTemporary: serializer.fromJson<int>(json['pin_is_temporary']),
+      seeCost: serializer.fromJson<int>(json['see_cost']),
+      sellBelowPrice: serializer.fromJson<int>(json['sell_below_price']),
+      discountAboveLimit: serializer.fromJson<int>(
+        json['discount_above_limit'],
+      ),
+      changeInvoice: serializer.fromJson<int>(json['change_invoice']),
+      refund: serializer.fromJson<int>(json['refund']),
+      adjustQuantity: serializer.fromJson<int>(json['adjust_quantity']),
+      useCashBox: serializer.fromJson<int>(json['use_cash_box']),
+      seeOthersSales: serializer.fromJson<int>(json['see_others_sales']),
+      seeDebts: serializer.fromJson<int>(json['see_debts']),
+      changeExchangeRate: serializer.fromJson<int>(
+        json['change_exchange_rate'],
+      ),
+      seePasscodes: serializer.fromJson<int>(json['see_passcodes']),
+      exportData: serializer.fromJson<int>(json['export_data']),
     );
   }
   @override
@@ -3472,6 +4159,21 @@ class EmployeeRow extends DataClass implements Insertable<EmployeeRow> {
       'is_owner': serializer.toJson<int>(isOwner),
       'pin_check': serializer.toJson<String>(pinCheck),
       'pin_stopped': serializer.toJson<int>(pinStopped),
+      'role': serializer.toJson<String>(role),
+      'is_suspended': serializer.toJson<int>(isSuspended),
+      'pin_is_temporary': serializer.toJson<int>(pinIsTemporary),
+      'see_cost': serializer.toJson<int>(seeCost),
+      'sell_below_price': serializer.toJson<int>(sellBelowPrice),
+      'discount_above_limit': serializer.toJson<int>(discountAboveLimit),
+      'change_invoice': serializer.toJson<int>(changeInvoice),
+      'refund': serializer.toJson<int>(refund),
+      'adjust_quantity': serializer.toJson<int>(adjustQuantity),
+      'use_cash_box': serializer.toJson<int>(useCashBox),
+      'see_others_sales': serializer.toJson<int>(seeOthersSales),
+      'see_debts': serializer.toJson<int>(seeDebts),
+      'change_exchange_rate': serializer.toJson<int>(changeExchangeRate),
+      'see_passcodes': serializer.toJson<int>(seePasscodes),
+      'export_data': serializer.toJson<int>(exportData),
     };
   }
 
@@ -3482,6 +4184,21 @@ class EmployeeRow extends DataClass implements Insertable<EmployeeRow> {
     int? isOwner,
     String? pinCheck,
     int? pinStopped,
+    String? role,
+    int? isSuspended,
+    int? pinIsTemporary,
+    int? seeCost,
+    int? sellBelowPrice,
+    int? discountAboveLimit,
+    int? changeInvoice,
+    int? refund,
+    int? adjustQuantity,
+    int? useCashBox,
+    int? seeOthersSales,
+    int? seeDebts,
+    int? changeExchangeRate,
+    int? seePasscodes,
+    int? exportData,
   }) => EmployeeRow(
     id: id ?? this.id,
     branch: branch ?? this.branch,
@@ -3489,6 +4206,21 @@ class EmployeeRow extends DataClass implements Insertable<EmployeeRow> {
     isOwner: isOwner ?? this.isOwner,
     pinCheck: pinCheck ?? this.pinCheck,
     pinStopped: pinStopped ?? this.pinStopped,
+    role: role ?? this.role,
+    isSuspended: isSuspended ?? this.isSuspended,
+    pinIsTemporary: pinIsTemporary ?? this.pinIsTemporary,
+    seeCost: seeCost ?? this.seeCost,
+    sellBelowPrice: sellBelowPrice ?? this.sellBelowPrice,
+    discountAboveLimit: discountAboveLimit ?? this.discountAboveLimit,
+    changeInvoice: changeInvoice ?? this.changeInvoice,
+    refund: refund ?? this.refund,
+    adjustQuantity: adjustQuantity ?? this.adjustQuantity,
+    useCashBox: useCashBox ?? this.useCashBox,
+    seeOthersSales: seeOthersSales ?? this.seeOthersSales,
+    seeDebts: seeDebts ?? this.seeDebts,
+    changeExchangeRate: changeExchangeRate ?? this.changeExchangeRate,
+    seePasscodes: seePasscodes ?? this.seePasscodes,
+    exportData: exportData ?? this.exportData,
   );
   EmployeeRow copyWithCompanion(EmployeesCompanion data) {
     return EmployeeRow(
@@ -3500,6 +4232,43 @@ class EmployeeRow extends DataClass implements Insertable<EmployeeRow> {
       pinStopped: data.pinStopped.present
           ? data.pinStopped.value
           : this.pinStopped,
+      role: data.role.present ? data.role.value : this.role,
+      isSuspended: data.isSuspended.present
+          ? data.isSuspended.value
+          : this.isSuspended,
+      pinIsTemporary: data.pinIsTemporary.present
+          ? data.pinIsTemporary.value
+          : this.pinIsTemporary,
+      seeCost: data.seeCost.present ? data.seeCost.value : this.seeCost,
+      sellBelowPrice: data.sellBelowPrice.present
+          ? data.sellBelowPrice.value
+          : this.sellBelowPrice,
+      discountAboveLimit: data.discountAboveLimit.present
+          ? data.discountAboveLimit.value
+          : this.discountAboveLimit,
+      changeInvoice: data.changeInvoice.present
+          ? data.changeInvoice.value
+          : this.changeInvoice,
+      refund: data.refund.present ? data.refund.value : this.refund,
+      adjustQuantity: data.adjustQuantity.present
+          ? data.adjustQuantity.value
+          : this.adjustQuantity,
+      useCashBox: data.useCashBox.present
+          ? data.useCashBox.value
+          : this.useCashBox,
+      seeOthersSales: data.seeOthersSales.present
+          ? data.seeOthersSales.value
+          : this.seeOthersSales,
+      seeDebts: data.seeDebts.present ? data.seeDebts.value : this.seeDebts,
+      changeExchangeRate: data.changeExchangeRate.present
+          ? data.changeExchangeRate.value
+          : this.changeExchangeRate,
+      seePasscodes: data.seePasscodes.present
+          ? data.seePasscodes.value
+          : this.seePasscodes,
+      exportData: data.exportData.present
+          ? data.exportData.value
+          : this.exportData,
     );
   }
 
@@ -3511,14 +4280,50 @@ class EmployeeRow extends DataClass implements Insertable<EmployeeRow> {
           ..write('name: $name, ')
           ..write('isOwner: $isOwner, ')
           ..write('pinCheck: $pinCheck, ')
-          ..write('pinStopped: $pinStopped')
+          ..write('pinStopped: $pinStopped, ')
+          ..write('role: $role, ')
+          ..write('isSuspended: $isSuspended, ')
+          ..write('pinIsTemporary: $pinIsTemporary, ')
+          ..write('seeCost: $seeCost, ')
+          ..write('sellBelowPrice: $sellBelowPrice, ')
+          ..write('discountAboveLimit: $discountAboveLimit, ')
+          ..write('changeInvoice: $changeInvoice, ')
+          ..write('refund: $refund, ')
+          ..write('adjustQuantity: $adjustQuantity, ')
+          ..write('useCashBox: $useCashBox, ')
+          ..write('seeOthersSales: $seeOthersSales, ')
+          ..write('seeDebts: $seeDebts, ')
+          ..write('changeExchangeRate: $changeExchangeRate, ')
+          ..write('seePasscodes: $seePasscodes, ')
+          ..write('exportData: $exportData')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, branch, name, isOwner, pinCheck, pinStopped);
+  int get hashCode => Object.hashAll([
+    id,
+    branch,
+    name,
+    isOwner,
+    pinCheck,
+    pinStopped,
+    role,
+    isSuspended,
+    pinIsTemporary,
+    seeCost,
+    sellBelowPrice,
+    discountAboveLimit,
+    changeInvoice,
+    refund,
+    adjustQuantity,
+    useCashBox,
+    seeOthersSales,
+    seeDebts,
+    changeExchangeRate,
+    seePasscodes,
+    exportData,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3528,7 +4333,22 @@ class EmployeeRow extends DataClass implements Insertable<EmployeeRow> {
           other.name == this.name &&
           other.isOwner == this.isOwner &&
           other.pinCheck == this.pinCheck &&
-          other.pinStopped == this.pinStopped);
+          other.pinStopped == this.pinStopped &&
+          other.role == this.role &&
+          other.isSuspended == this.isSuspended &&
+          other.pinIsTemporary == this.pinIsTemporary &&
+          other.seeCost == this.seeCost &&
+          other.sellBelowPrice == this.sellBelowPrice &&
+          other.discountAboveLimit == this.discountAboveLimit &&
+          other.changeInvoice == this.changeInvoice &&
+          other.refund == this.refund &&
+          other.adjustQuantity == this.adjustQuantity &&
+          other.useCashBox == this.useCashBox &&
+          other.seeOthersSales == this.seeOthersSales &&
+          other.seeDebts == this.seeDebts &&
+          other.changeExchangeRate == this.changeExchangeRate &&
+          other.seePasscodes == this.seePasscodes &&
+          other.exportData == this.exportData);
 }
 
 class EmployeesCompanion extends UpdateCompanion<EmployeeRow> {
@@ -3538,6 +4358,21 @@ class EmployeesCompanion extends UpdateCompanion<EmployeeRow> {
   final Value<int> isOwner;
   final Value<String> pinCheck;
   final Value<int> pinStopped;
+  final Value<String> role;
+  final Value<int> isSuspended;
+  final Value<int> pinIsTemporary;
+  final Value<int> seeCost;
+  final Value<int> sellBelowPrice;
+  final Value<int> discountAboveLimit;
+  final Value<int> changeInvoice;
+  final Value<int> refund;
+  final Value<int> adjustQuantity;
+  final Value<int> useCashBox;
+  final Value<int> seeOthersSales;
+  final Value<int> seeDebts;
+  final Value<int> changeExchangeRate;
+  final Value<int> seePasscodes;
+  final Value<int> exportData;
   final Value<int> rowid;
   const EmployeesCompanion({
     this.id = const Value.absent(),
@@ -3546,6 +4381,21 @@ class EmployeesCompanion extends UpdateCompanion<EmployeeRow> {
     this.isOwner = const Value.absent(),
     this.pinCheck = const Value.absent(),
     this.pinStopped = const Value.absent(),
+    this.role = const Value.absent(),
+    this.isSuspended = const Value.absent(),
+    this.pinIsTemporary = const Value.absent(),
+    this.seeCost = const Value.absent(),
+    this.sellBelowPrice = const Value.absent(),
+    this.discountAboveLimit = const Value.absent(),
+    this.changeInvoice = const Value.absent(),
+    this.refund = const Value.absent(),
+    this.adjustQuantity = const Value.absent(),
+    this.useCashBox = const Value.absent(),
+    this.seeOthersSales = const Value.absent(),
+    this.seeDebts = const Value.absent(),
+    this.changeExchangeRate = const Value.absent(),
+    this.seePasscodes = const Value.absent(),
+    this.exportData = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   EmployeesCompanion.insert({
@@ -3555,6 +4405,21 @@ class EmployeesCompanion extends UpdateCompanion<EmployeeRow> {
     required int isOwner,
     required String pinCheck,
     this.pinStopped = const Value.absent(),
+    this.role = const Value.absent(),
+    this.isSuspended = const Value.absent(),
+    this.pinIsTemporary = const Value.absent(),
+    this.seeCost = const Value.absent(),
+    this.sellBelowPrice = const Value.absent(),
+    this.discountAboveLimit = const Value.absent(),
+    this.changeInvoice = const Value.absent(),
+    this.refund = const Value.absent(),
+    this.adjustQuantity = const Value.absent(),
+    this.useCashBox = const Value.absent(),
+    this.seeOthersSales = const Value.absent(),
+    this.seeDebts = const Value.absent(),
+    this.changeExchangeRate = const Value.absent(),
+    this.seePasscodes = const Value.absent(),
+    this.exportData = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        branch = Value(branch),
@@ -3568,6 +4433,21 @@ class EmployeesCompanion extends UpdateCompanion<EmployeeRow> {
     Expression<int>? isOwner,
     Expression<String>? pinCheck,
     Expression<int>? pinStopped,
+    Expression<String>? role,
+    Expression<int>? isSuspended,
+    Expression<int>? pinIsTemporary,
+    Expression<int>? seeCost,
+    Expression<int>? sellBelowPrice,
+    Expression<int>? discountAboveLimit,
+    Expression<int>? changeInvoice,
+    Expression<int>? refund,
+    Expression<int>? adjustQuantity,
+    Expression<int>? useCashBox,
+    Expression<int>? seeOthersSales,
+    Expression<int>? seeDebts,
+    Expression<int>? changeExchangeRate,
+    Expression<int>? seePasscodes,
+    Expression<int>? exportData,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3577,6 +4457,23 @@ class EmployeesCompanion extends UpdateCompanion<EmployeeRow> {
       if (isOwner != null) 'is_owner': isOwner,
       if (pinCheck != null) 'pin_check': pinCheck,
       if (pinStopped != null) 'pin_stopped': pinStopped,
+      if (role != null) 'role': role,
+      if (isSuspended != null) 'is_suspended': isSuspended,
+      if (pinIsTemporary != null) 'pin_is_temporary': pinIsTemporary,
+      if (seeCost != null) 'see_cost': seeCost,
+      if (sellBelowPrice != null) 'sell_below_price': sellBelowPrice,
+      if (discountAboveLimit != null)
+        'discount_above_limit': discountAboveLimit,
+      if (changeInvoice != null) 'change_invoice': changeInvoice,
+      if (refund != null) 'refund': refund,
+      if (adjustQuantity != null) 'adjust_quantity': adjustQuantity,
+      if (useCashBox != null) 'use_cash_box': useCashBox,
+      if (seeOthersSales != null) 'see_others_sales': seeOthersSales,
+      if (seeDebts != null) 'see_debts': seeDebts,
+      if (changeExchangeRate != null)
+        'change_exchange_rate': changeExchangeRate,
+      if (seePasscodes != null) 'see_passcodes': seePasscodes,
+      if (exportData != null) 'export_data': exportData,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3588,6 +4485,21 @@ class EmployeesCompanion extends UpdateCompanion<EmployeeRow> {
     Value<int>? isOwner,
     Value<String>? pinCheck,
     Value<int>? pinStopped,
+    Value<String>? role,
+    Value<int>? isSuspended,
+    Value<int>? pinIsTemporary,
+    Value<int>? seeCost,
+    Value<int>? sellBelowPrice,
+    Value<int>? discountAboveLimit,
+    Value<int>? changeInvoice,
+    Value<int>? refund,
+    Value<int>? adjustQuantity,
+    Value<int>? useCashBox,
+    Value<int>? seeOthersSales,
+    Value<int>? seeDebts,
+    Value<int>? changeExchangeRate,
+    Value<int>? seePasscodes,
+    Value<int>? exportData,
     Value<int>? rowid,
   }) {
     return EmployeesCompanion(
@@ -3597,6 +4509,21 @@ class EmployeesCompanion extends UpdateCompanion<EmployeeRow> {
       isOwner: isOwner ?? this.isOwner,
       pinCheck: pinCheck ?? this.pinCheck,
       pinStopped: pinStopped ?? this.pinStopped,
+      role: role ?? this.role,
+      isSuspended: isSuspended ?? this.isSuspended,
+      pinIsTemporary: pinIsTemporary ?? this.pinIsTemporary,
+      seeCost: seeCost ?? this.seeCost,
+      sellBelowPrice: sellBelowPrice ?? this.sellBelowPrice,
+      discountAboveLimit: discountAboveLimit ?? this.discountAboveLimit,
+      changeInvoice: changeInvoice ?? this.changeInvoice,
+      refund: refund ?? this.refund,
+      adjustQuantity: adjustQuantity ?? this.adjustQuantity,
+      useCashBox: useCashBox ?? this.useCashBox,
+      seeOthersSales: seeOthersSales ?? this.seeOthersSales,
+      seeDebts: seeDebts ?? this.seeDebts,
+      changeExchangeRate: changeExchangeRate ?? this.changeExchangeRate,
+      seePasscodes: seePasscodes ?? this.seePasscodes,
+      exportData: exportData ?? this.exportData,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3624,6 +4551,51 @@ class EmployeesCompanion extends UpdateCompanion<EmployeeRow> {
     if (pinStopped.present) {
       map['pin_stopped'] = Variable<int>(pinStopped.value);
     }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (isSuspended.present) {
+      map['is_suspended'] = Variable<int>(isSuspended.value);
+    }
+    if (pinIsTemporary.present) {
+      map['pin_is_temporary'] = Variable<int>(pinIsTemporary.value);
+    }
+    if (seeCost.present) {
+      map['see_cost'] = Variable<int>(seeCost.value);
+    }
+    if (sellBelowPrice.present) {
+      map['sell_below_price'] = Variable<int>(sellBelowPrice.value);
+    }
+    if (discountAboveLimit.present) {
+      map['discount_above_limit'] = Variable<int>(discountAboveLimit.value);
+    }
+    if (changeInvoice.present) {
+      map['change_invoice'] = Variable<int>(changeInvoice.value);
+    }
+    if (refund.present) {
+      map['refund'] = Variable<int>(refund.value);
+    }
+    if (adjustQuantity.present) {
+      map['adjust_quantity'] = Variable<int>(adjustQuantity.value);
+    }
+    if (useCashBox.present) {
+      map['use_cash_box'] = Variable<int>(useCashBox.value);
+    }
+    if (seeOthersSales.present) {
+      map['see_others_sales'] = Variable<int>(seeOthersSales.value);
+    }
+    if (seeDebts.present) {
+      map['see_debts'] = Variable<int>(seeDebts.value);
+    }
+    if (changeExchangeRate.present) {
+      map['change_exchange_rate'] = Variable<int>(changeExchangeRate.value);
+    }
+    if (seePasscodes.present) {
+      map['see_passcodes'] = Variable<int>(seePasscodes.value);
+    }
+    if (exportData.present) {
+      map['export_data'] = Variable<int>(exportData.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3639,6 +4611,540 @@ class EmployeesCompanion extends UpdateCompanion<EmployeeRow> {
           ..write('isOwner: $isOwner, ')
           ..write('pinCheck: $pinCheck, ')
           ..write('pinStopped: $pinStopped, ')
+          ..write('role: $role, ')
+          ..write('isSuspended: $isSuspended, ')
+          ..write('pinIsTemporary: $pinIsTemporary, ')
+          ..write('seeCost: $seeCost, ')
+          ..write('sellBelowPrice: $sellBelowPrice, ')
+          ..write('discountAboveLimit: $discountAboveLimit, ')
+          ..write('changeInvoice: $changeInvoice, ')
+          ..write('refund: $refund, ')
+          ..write('adjustQuantity: $adjustQuantity, ')
+          ..write('useCashBox: $useCashBox, ')
+          ..write('seeOthersSales: $seeOthersSales, ')
+          ..write('seeDebts: $seeDebts, ')
+          ..write('changeExchangeRate: $changeExchangeRate, ')
+          ..write('seePasscodes: $seePasscodes, ')
+          ..write('exportData: $exportData, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class SettledChanges extends Table
+    with TableInfo<SettledChanges, SettledChangeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  SettledChanges(this.attachedDatabase, [this._alias]);
+  late final GeneratedColumnWithTypeConverter<RecordId, Uint8List> id =
+      GeneratedColumn<Uint8List>(
+        'id',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL PRIMARY KEY',
+      ).withConverter<RecordId>(SettledChanges.$converterid);
+  late final GeneratedColumnWithTypeConverter<RecordId, Uint8List> branch =
+      GeneratedColumn<Uint8List>(
+        'branch',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL',
+      ).withConverter<RecordId>(SettledChanges.$converterbranch);
+  late final GeneratedColumnWithTypeConverter<RecordId, Uint8List> device =
+      GeneratedColumn<Uint8List>(
+        'device',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL',
+      ).withConverter<RecordId>(SettledChanges.$converterdevice);
+  static const VerificationMeta _operationMeta = const VerificationMeta(
+    'operation',
+  );
+  late final GeneratedColumn<int> operation = GeneratedColumn<int>(
+    'operation',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _madeMeta = const VerificationMeta('made');
+  late final GeneratedColumn<int> made = GeneratedColumn<int>(
+    'made',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _madeAtMeta = const VerificationMeta('madeAt');
+  late final GeneratedColumn<int> madeAt = GeneratedColumn<int>(
+    'made_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  late final GeneratedColumnWithTypeConverter<RecordId, Uint8List> employee =
+      GeneratedColumn<Uint8List>(
+        'employee',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL',
+      ).withConverter<RecordId>(SettledChanges.$converteremployee);
+  late final GeneratedColumnWithTypeConverter<RecordId, Uint8List> fieldChange =
+      GeneratedColumn<Uint8List>(
+        'field_change',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+        $customConstraints: 'NOT NULL',
+      ).withConverter<RecordId>(SettledChanges.$converterfieldChange);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    branch,
+    device,
+    operation,
+    made,
+    madeAt,
+    employee,
+    fieldChange,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'settled_changes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SettledChangeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('operation')) {
+      context.handle(
+        _operationMeta,
+        operation.isAcceptableOrUnknown(data['operation']!, _operationMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_operationMeta);
+    }
+    if (data.containsKey('made')) {
+      context.handle(
+        _madeMeta,
+        made.isAcceptableOrUnknown(data['made']!, _madeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_madeMeta);
+    }
+    if (data.containsKey('made_at')) {
+      context.handle(
+        _madeAtMeta,
+        madeAt.isAcceptableOrUnknown(data['made_at']!, _madeAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_madeAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SettledChangeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettledChangeRow(
+      id: SettledChanges.$converterid.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.blob,
+          data['${effectivePrefix}id'],
+        )!,
+      ),
+      branch: SettledChanges.$converterbranch.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.blob,
+          data['${effectivePrefix}branch'],
+        )!,
+      ),
+      device: SettledChanges.$converterdevice.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.blob,
+          data['${effectivePrefix}device'],
+        )!,
+      ),
+      operation: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}operation'],
+      )!,
+      made: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}made'],
+      )!,
+      madeAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}made_at'],
+      )!,
+      employee: SettledChanges.$converteremployee.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.blob,
+          data['${effectivePrefix}employee'],
+        )!,
+      ),
+      fieldChange: SettledChanges.$converterfieldChange.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.blob,
+          data['${effectivePrefix}field_change'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  SettledChanges createAlias(String alias) {
+    return SettledChanges(attachedDatabase, alias);
+  }
+
+  static TypeConverter<RecordId, Uint8List> $converterid =
+      const RecordIdConverter();
+  static TypeConverter<RecordId, Uint8List> $converterbranch =
+      const RecordIdConverter();
+  static TypeConverter<RecordId, Uint8List> $converterdevice =
+      const RecordIdConverter();
+  static TypeConverter<RecordId, Uint8List> $converteremployee =
+      const RecordIdConverter();
+  static TypeConverter<RecordId, Uint8List> $converterfieldChange =
+      const RecordIdConverter();
+  @override
+  bool get isStrict => true;
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class SettledChangeRow extends DataClass
+    implements Insertable<SettledChangeRow> {
+  final RecordId id;
+  final RecordId branch;
+  final RecordId device;
+  final int operation;
+  final int made;
+  final int madeAt;
+  final RecordId employee;
+  final RecordId fieldChange;
+  const SettledChangeRow({
+    required this.id,
+    required this.branch,
+    required this.device,
+    required this.operation,
+    required this.made,
+    required this.madeAt,
+    required this.employee,
+    required this.fieldChange,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['id'] = Variable<Uint8List>(SettledChanges.$converterid.toSql(id));
+    }
+    {
+      map['branch'] = Variable<Uint8List>(
+        SettledChanges.$converterbranch.toSql(branch),
+      );
+    }
+    {
+      map['device'] = Variable<Uint8List>(
+        SettledChanges.$converterdevice.toSql(device),
+      );
+    }
+    map['operation'] = Variable<int>(operation);
+    map['made'] = Variable<int>(made);
+    map['made_at'] = Variable<int>(madeAt);
+    {
+      map['employee'] = Variable<Uint8List>(
+        SettledChanges.$converteremployee.toSql(employee),
+      );
+    }
+    {
+      map['field_change'] = Variable<Uint8List>(
+        SettledChanges.$converterfieldChange.toSql(fieldChange),
+      );
+    }
+    return map;
+  }
+
+  SettledChangesCompanion toCompanion(bool nullToAbsent) {
+    return SettledChangesCompanion(
+      id: Value(id),
+      branch: Value(branch),
+      device: Value(device),
+      operation: Value(operation),
+      made: Value(made),
+      madeAt: Value(madeAt),
+      employee: Value(employee),
+      fieldChange: Value(fieldChange),
+    );
+  }
+
+  factory SettledChangeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettledChangeRow(
+      id: serializer.fromJson<RecordId>(json['id']),
+      branch: serializer.fromJson<RecordId>(json['branch']),
+      device: serializer.fromJson<RecordId>(json['device']),
+      operation: serializer.fromJson<int>(json['operation']),
+      made: serializer.fromJson<int>(json['made']),
+      madeAt: serializer.fromJson<int>(json['made_at']),
+      employee: serializer.fromJson<RecordId>(json['employee']),
+      fieldChange: serializer.fromJson<RecordId>(json['field_change']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<RecordId>(id),
+      'branch': serializer.toJson<RecordId>(branch),
+      'device': serializer.toJson<RecordId>(device),
+      'operation': serializer.toJson<int>(operation),
+      'made': serializer.toJson<int>(made),
+      'made_at': serializer.toJson<int>(madeAt),
+      'employee': serializer.toJson<RecordId>(employee),
+      'field_change': serializer.toJson<RecordId>(fieldChange),
+    };
+  }
+
+  SettledChangeRow copyWith({
+    RecordId? id,
+    RecordId? branch,
+    RecordId? device,
+    int? operation,
+    int? made,
+    int? madeAt,
+    RecordId? employee,
+    RecordId? fieldChange,
+  }) => SettledChangeRow(
+    id: id ?? this.id,
+    branch: branch ?? this.branch,
+    device: device ?? this.device,
+    operation: operation ?? this.operation,
+    made: made ?? this.made,
+    madeAt: madeAt ?? this.madeAt,
+    employee: employee ?? this.employee,
+    fieldChange: fieldChange ?? this.fieldChange,
+  );
+  SettledChangeRow copyWithCompanion(SettledChangesCompanion data) {
+    return SettledChangeRow(
+      id: data.id.present ? data.id.value : this.id,
+      branch: data.branch.present ? data.branch.value : this.branch,
+      device: data.device.present ? data.device.value : this.device,
+      operation: data.operation.present ? data.operation.value : this.operation,
+      made: data.made.present ? data.made.value : this.made,
+      madeAt: data.madeAt.present ? data.madeAt.value : this.madeAt,
+      employee: data.employee.present ? data.employee.value : this.employee,
+      fieldChange: data.fieldChange.present
+          ? data.fieldChange.value
+          : this.fieldChange,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettledChangeRow(')
+          ..write('id: $id, ')
+          ..write('branch: $branch, ')
+          ..write('device: $device, ')
+          ..write('operation: $operation, ')
+          ..write('made: $made, ')
+          ..write('madeAt: $madeAt, ')
+          ..write('employee: $employee, ')
+          ..write('fieldChange: $fieldChange')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    branch,
+    device,
+    operation,
+    made,
+    madeAt,
+    employee,
+    fieldChange,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettledChangeRow &&
+          other.id == this.id &&
+          other.branch == this.branch &&
+          other.device == this.device &&
+          other.operation == this.operation &&
+          other.made == this.made &&
+          other.madeAt == this.madeAt &&
+          other.employee == this.employee &&
+          other.fieldChange == this.fieldChange);
+}
+
+class SettledChangesCompanion extends UpdateCompanion<SettledChangeRow> {
+  final Value<RecordId> id;
+  final Value<RecordId> branch;
+  final Value<RecordId> device;
+  final Value<int> operation;
+  final Value<int> made;
+  final Value<int> madeAt;
+  final Value<RecordId> employee;
+  final Value<RecordId> fieldChange;
+  final Value<int> rowid;
+  const SettledChangesCompanion({
+    this.id = const Value.absent(),
+    this.branch = const Value.absent(),
+    this.device = const Value.absent(),
+    this.operation = const Value.absent(),
+    this.made = const Value.absent(),
+    this.madeAt = const Value.absent(),
+    this.employee = const Value.absent(),
+    this.fieldChange = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettledChangesCompanion.insert({
+    required RecordId id,
+    required RecordId branch,
+    required RecordId device,
+    required int operation,
+    required int made,
+    required int madeAt,
+    required RecordId employee,
+    required RecordId fieldChange,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       branch = Value(branch),
+       device = Value(device),
+       operation = Value(operation),
+       made = Value(made),
+       madeAt = Value(madeAt),
+       employee = Value(employee),
+       fieldChange = Value(fieldChange);
+  static Insertable<SettledChangeRow> custom({
+    Expression<Uint8List>? id,
+    Expression<Uint8List>? branch,
+    Expression<Uint8List>? device,
+    Expression<int>? operation,
+    Expression<int>? made,
+    Expression<int>? madeAt,
+    Expression<Uint8List>? employee,
+    Expression<Uint8List>? fieldChange,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (branch != null) 'branch': branch,
+      if (device != null) 'device': device,
+      if (operation != null) 'operation': operation,
+      if (made != null) 'made': made,
+      if (madeAt != null) 'made_at': madeAt,
+      if (employee != null) 'employee': employee,
+      if (fieldChange != null) 'field_change': fieldChange,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettledChangesCompanion copyWith({
+    Value<RecordId>? id,
+    Value<RecordId>? branch,
+    Value<RecordId>? device,
+    Value<int>? operation,
+    Value<int>? made,
+    Value<int>? madeAt,
+    Value<RecordId>? employee,
+    Value<RecordId>? fieldChange,
+    Value<int>? rowid,
+  }) {
+    return SettledChangesCompanion(
+      id: id ?? this.id,
+      branch: branch ?? this.branch,
+      device: device ?? this.device,
+      operation: operation ?? this.operation,
+      made: made ?? this.made,
+      madeAt: madeAt ?? this.madeAt,
+      employee: employee ?? this.employee,
+      fieldChange: fieldChange ?? this.fieldChange,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<Uint8List>(
+        SettledChanges.$converterid.toSql(id.value),
+      );
+    }
+    if (branch.present) {
+      map['branch'] = Variable<Uint8List>(
+        SettledChanges.$converterbranch.toSql(branch.value),
+      );
+    }
+    if (device.present) {
+      map['device'] = Variable<Uint8List>(
+        SettledChanges.$converterdevice.toSql(device.value),
+      );
+    }
+    if (operation.present) {
+      map['operation'] = Variable<int>(operation.value);
+    }
+    if (made.present) {
+      map['made'] = Variable<int>(made.value);
+    }
+    if (madeAt.present) {
+      map['made_at'] = Variable<int>(madeAt.value);
+    }
+    if (employee.present) {
+      map['employee'] = Variable<Uint8List>(
+        SettledChanges.$converteremployee.toSql(employee.value),
+      );
+    }
+    if (fieldChange.present) {
+      map['field_change'] = Variable<Uint8List>(
+        SettledChanges.$converterfieldChange.toSql(fieldChange.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettledChangesCompanion(')
+          ..write('id: $id, ')
+          ..write('branch: $branch, ')
+          ..write('device: $device, ')
+          ..write('operation: $operation, ')
+          ..write('made: $made, ')
+          ..write('madeAt: $madeAt, ')
+          ..write('employee: $employee, ')
+          ..write('fieldChange: $fieldChange, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5138,9 +6644,18 @@ abstract class _$ShopDatabase extends GeneratedDatabase {
     'field_changes_by_operation',
     'CREATE INDEX field_changes_by_operation ON field_changes (device, number)',
   );
+  late final Index fieldChangesByReplaced = Index(
+    'field_changes_by_replaced',
+    'CREATE INDEX field_changes_by_replaced ON field_changes (replaces)',
+  );
   late final Shops shops = Shops(this);
   late final Branches branches = Branches(this);
   late final Employees employees = Employees(this);
+  late final SettledChanges settledChanges = SettledChanges(this);
+  late final Index settledChangesByChange = Index(
+    'settled_changes_by_change',
+    'CREATE INDEX settled_changes_by_change ON settled_changes (field_change)',
+  );
   late final TrialEntries trialEntries = TrialEntries(this);
   late final Index trialEntriesByNumber = Index(
     'trial_entries_by_number',
@@ -5188,6 +6703,35 @@ abstract class _$ShopDatabase extends GeneratedDatabase {
     ).asyncMap(this.fieldChanges.mapFromRow);
   }
 
+  Selectable<OpenStaffChangesResult> openStaffChanges({
+    required List<String> fields,
+  }) {
+    var $arrayStartIndex = 1;
+    final expandedfields = $expandVar($arrayStartIndex, fields.length);
+    $arrayStartIndex += fields.length;
+    return customSelect(
+      'SELECT c.id, c.record, c.field, c.value, CAST(json_extract(o.body, \'\$.by\') AS TEXT) AS made_by, EXISTS (SELECT 1 AS _c0 FROM settled_changes AS s WHERE s.field_change = c.id) AS is_settled FROM field_changes AS c INNER JOIN operations AS o ON o.device = c.device AND o.number = c.number LEFT JOIN receipts AS r ON r.device = c.device AND r.number = c.number WHERE c.target_table = \'employees\' AND c.field IN ($expandedfields) AND NOT EXISTS (SELECT 1 AS _c1 FROM field_changes AS x WHERE x.replaces = c.id) ORDER BY min(o.made, coalesce(r.received, o.made)) DESC, c.device DESC, c.number DESC, c.id DESC',
+      variables: [for (var $ in fields) Variable<String>($)],
+      readsFrom: {
+        this.fieldChanges,
+        this.operations,
+        this.settledChanges,
+        this.receipts,
+      },
+    ).map(
+      (QueryRow row) => OpenStaffChangesResult(
+        id: FieldChanges.$converterid.fromSql(row.read<Uint8List>('id')),
+        record: FieldChanges.$converterrecord.fromSql(
+          row.read<Uint8List>('record'),
+        ),
+        field: row.read<String>('field'),
+        value: row.readNullable<String>('value'),
+        madeBy: row.read<String>('made_by'),
+        isSettled: row.read<bool>('is_settled'),
+      ),
+    );
+  }
+
   Selectable<int?> latestStamp() {
     return customSelect(
       'SELECT max(min(o.made, coalesce(r.received, o.made))) AS latest FROM operations AS o LEFT JOIN receipts AS r ON r.device = o.device AND r.number = o.number',
@@ -5210,9 +6754,12 @@ abstract class _$ShopDatabase extends GeneratedDatabase {
     fieldChanges,
     fieldChangesByField,
     fieldChangesByOperation,
+    fieldChangesByReplaced,
     shops,
     branches,
     employees,
+    settledChanges,
+    settledChangesByChange,
     trialEntries,
     trialEntriesByNumber,
     auditLog,
@@ -6704,12 +8251,22 @@ typedef $ShopsCreateCompanionBuilder = ShopsCompanion Function({
   required RecordId id,
   required String name,
   required String timeZone,
+  Value<int> devices,
+  Value<int> used,
+  Value<int> repair,
+  Value<int> software,
+  Value<int> topup,
   Value<int> rowid,
 });
 typedef $ShopsUpdateCompanionBuilder = ShopsCompanion Function({
   Value<RecordId> id,
   Value<String> name,
   Value<String> timeZone,
+  Value<int> devices,
+  Value<int> used,
+  Value<int> repair,
+  Value<int> software,
+  Value<int> topup,
   Value<int> rowid,
 });
 
@@ -6736,6 +8293,31 @@ class $ShopsFilterComposer extends Composer<_$ShopDatabase, Shops> {
     column: $table.timeZone,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<int> get devices => $composableBuilder(
+    column: $table.devices,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get used => $composableBuilder(
+    column: $table.used,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get repair => $composableBuilder(
+    column: $table.repair,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get software => $composableBuilder(
+    column: $table.software,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get topup => $composableBuilder(
+    column: $table.topup,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $ShopsOrderingComposer extends Composer<_$ShopDatabase, Shops> {
@@ -6760,6 +8342,31 @@ class $ShopsOrderingComposer extends Composer<_$ShopDatabase, Shops> {
     column: $table.timeZone,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get devices => $composableBuilder(
+    column: $table.devices,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get used => $composableBuilder(
+    column: $table.used,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get repair => $composableBuilder(
+    column: $table.repair,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get software => $composableBuilder(
+    column: $table.software,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get topup => $composableBuilder(
+    column: $table.topup,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $ShopsAnnotationComposer extends Composer<_$ShopDatabase, Shops> {
@@ -6778,6 +8385,21 @@ class $ShopsAnnotationComposer extends Composer<_$ShopDatabase, Shops> {
 
   GeneratedColumn<String> get timeZone =>
       $composableBuilder(column: $table.timeZone, builder: (column) => column);
+
+  GeneratedColumn<int> get devices =>
+      $composableBuilder(column: $table.devices, builder: (column) => column);
+
+  GeneratedColumn<int> get used =>
+      $composableBuilder(column: $table.used, builder: (column) => column);
+
+  GeneratedColumn<int> get repair =>
+      $composableBuilder(column: $table.repair, builder: (column) => column);
+
+  GeneratedColumn<int> get software =>
+      $composableBuilder(column: $table.software, builder: (column) => column);
+
+  GeneratedColumn<int> get topup =>
+      $composableBuilder(column: $table.topup, builder: (column) => column);
 }
 
 class $ShopsTableManager
@@ -6811,11 +8433,21 @@ class $ShopsTableManager
                 Value<RecordId> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> timeZone = const Value.absent(),
+                Value<int> devices = const Value.absent(),
+                Value<int> used = const Value.absent(),
+                Value<int> repair = const Value.absent(),
+                Value<int> software = const Value.absent(),
+                Value<int> topup = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShopsCompanion(
                 id: id,
                 name: name,
                 timeZone: timeZone,
+                devices: devices,
+                used: used,
+                repair: repair,
+                software: software,
+                topup: topup,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6823,11 +8455,21 @@ class $ShopsTableManager
                 required RecordId id,
                 required String name,
                 required String timeZone,
+                Value<int> devices = const Value.absent(),
+                Value<int> used = const Value.absent(),
+                Value<int> repair = const Value.absent(),
+                Value<int> software = const Value.absent(),
+                Value<int> topup = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ShopsCompanion.insert(
                 id: id,
                 name: name,
                 timeZone: timeZone,
+                devices: devices,
+                used: used,
+                repair: repair,
+                software: software,
+                topup: topup,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6996,6 +8638,21 @@ typedef $EmployeesCreateCompanionBuilder = EmployeesCompanion Function({
   required int isOwner,
   required String pinCheck,
   Value<int> pinStopped,
+  Value<String> role,
+  Value<int> isSuspended,
+  Value<int> pinIsTemporary,
+  Value<int> seeCost,
+  Value<int> sellBelowPrice,
+  Value<int> discountAboveLimit,
+  Value<int> changeInvoice,
+  Value<int> refund,
+  Value<int> adjustQuantity,
+  Value<int> useCashBox,
+  Value<int> seeOthersSales,
+  Value<int> seeDebts,
+  Value<int> changeExchangeRate,
+  Value<int> seePasscodes,
+  Value<int> exportData,
   Value<int> rowid,
 });
 typedef $EmployeesUpdateCompanionBuilder = EmployeesCompanion Function({
@@ -7005,6 +8662,21 @@ typedef $EmployeesUpdateCompanionBuilder = EmployeesCompanion Function({
   Value<int> isOwner,
   Value<String> pinCheck,
   Value<int> pinStopped,
+  Value<String> role,
+  Value<int> isSuspended,
+  Value<int> pinIsTemporary,
+  Value<int> seeCost,
+  Value<int> sellBelowPrice,
+  Value<int> discountAboveLimit,
+  Value<int> changeInvoice,
+  Value<int> refund,
+  Value<int> adjustQuantity,
+  Value<int> useCashBox,
+  Value<int> seeOthersSales,
+  Value<int> seeDebts,
+  Value<int> changeExchangeRate,
+  Value<int> seePasscodes,
+  Value<int> exportData,
   Value<int> rowid,
 });
 
@@ -7047,6 +8719,81 @@ class $EmployeesFilterComposer extends Composer<_$ShopDatabase, Employees> {
     column: $table.pinStopped,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get isSuspended => $composableBuilder(
+    column: $table.isSuspended,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pinIsTemporary => $composableBuilder(
+    column: $table.pinIsTemporary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seeCost => $composableBuilder(
+    column: $table.seeCost,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sellBelowPrice => $composableBuilder(
+    column: $table.sellBelowPrice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get discountAboveLimit => $composableBuilder(
+    column: $table.discountAboveLimit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changeInvoice => $composableBuilder(
+    column: $table.changeInvoice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refund => $composableBuilder(
+    column: $table.refund,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get adjustQuantity => $composableBuilder(
+    column: $table.adjustQuantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get useCashBox => $composableBuilder(
+    column: $table.useCashBox,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seeOthersSales => $composableBuilder(
+    column: $table.seeOthersSales,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seeDebts => $composableBuilder(
+    column: $table.seeDebts,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get changeExchangeRate => $composableBuilder(
+    column: $table.changeExchangeRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get seePasscodes => $composableBuilder(
+    column: $table.seePasscodes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get exportData => $composableBuilder(
+    column: $table.exportData,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $EmployeesOrderingComposer extends Composer<_$ShopDatabase, Employees> {
@@ -7086,6 +8833,81 @@ class $EmployeesOrderingComposer extends Composer<_$ShopDatabase, Employees> {
     column: $table.pinStopped,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get isSuspended => $composableBuilder(
+    column: $table.isSuspended,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pinIsTemporary => $composableBuilder(
+    column: $table.pinIsTemporary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seeCost => $composableBuilder(
+    column: $table.seeCost,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sellBelowPrice => $composableBuilder(
+    column: $table.sellBelowPrice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get discountAboveLimit => $composableBuilder(
+    column: $table.discountAboveLimit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get changeInvoice => $composableBuilder(
+    column: $table.changeInvoice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refund => $composableBuilder(
+    column: $table.refund,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get adjustQuantity => $composableBuilder(
+    column: $table.adjustQuantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get useCashBox => $composableBuilder(
+    column: $table.useCashBox,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seeOthersSales => $composableBuilder(
+    column: $table.seeOthersSales,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seeDebts => $composableBuilder(
+    column: $table.seeDebts,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get changeExchangeRate => $composableBuilder(
+    column: $table.changeExchangeRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get seePasscodes => $composableBuilder(
+    column: $table.seePasscodes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get exportData => $composableBuilder(
+    column: $table.exportData,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $EmployeesAnnotationComposer extends Composer<_$ShopDatabase, Employees> {
@@ -7113,6 +8935,73 @@ class $EmployeesAnnotationComposer extends Composer<_$ShopDatabase, Employees> {
 
   GeneratedColumn<int> get pinStopped => $composableBuilder(
     column: $table.pinStopped,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<int> get isSuspended => $composableBuilder(
+    column: $table.isSuspended,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pinIsTemporary => $composableBuilder(
+    column: $table.pinIsTemporary,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get seeCost =>
+      $composableBuilder(column: $table.seeCost, builder: (column) => column);
+
+  GeneratedColumn<int> get sellBelowPrice => $composableBuilder(
+    column: $table.sellBelowPrice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get discountAboveLimit => $composableBuilder(
+    column: $table.discountAboveLimit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get changeInvoice => $composableBuilder(
+    column: $table.changeInvoice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get refund =>
+      $composableBuilder(column: $table.refund, builder: (column) => column);
+
+  GeneratedColumn<int> get adjustQuantity => $composableBuilder(
+    column: $table.adjustQuantity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get useCashBox => $composableBuilder(
+    column: $table.useCashBox,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get seeOthersSales => $composableBuilder(
+    column: $table.seeOthersSales,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get seeDebts =>
+      $composableBuilder(column: $table.seeDebts, builder: (column) => column);
+
+  GeneratedColumn<int> get changeExchangeRate => $composableBuilder(
+    column: $table.changeExchangeRate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get seePasscodes => $composableBuilder(
+    column: $table.seePasscodes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get exportData => $composableBuilder(
+    column: $table.exportData,
     builder: (column) => column,
   );
 }
@@ -7151,6 +9040,21 @@ class $EmployeesTableManager
                 Value<int> isOwner = const Value.absent(),
                 Value<String> pinCheck = const Value.absent(),
                 Value<int> pinStopped = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<int> isSuspended = const Value.absent(),
+                Value<int> pinIsTemporary = const Value.absent(),
+                Value<int> seeCost = const Value.absent(),
+                Value<int> sellBelowPrice = const Value.absent(),
+                Value<int> discountAboveLimit = const Value.absent(),
+                Value<int> changeInvoice = const Value.absent(),
+                Value<int> refund = const Value.absent(),
+                Value<int> adjustQuantity = const Value.absent(),
+                Value<int> useCashBox = const Value.absent(),
+                Value<int> seeOthersSales = const Value.absent(),
+                Value<int> seeDebts = const Value.absent(),
+                Value<int> changeExchangeRate = const Value.absent(),
+                Value<int> seePasscodes = const Value.absent(),
+                Value<int> exportData = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EmployeesCompanion(
                 id: id,
@@ -7159,6 +9063,21 @@ class $EmployeesTableManager
                 isOwner: isOwner,
                 pinCheck: pinCheck,
                 pinStopped: pinStopped,
+                role: role,
+                isSuspended: isSuspended,
+                pinIsTemporary: pinIsTemporary,
+                seeCost: seeCost,
+                sellBelowPrice: sellBelowPrice,
+                discountAboveLimit: discountAboveLimit,
+                changeInvoice: changeInvoice,
+                refund: refund,
+                adjustQuantity: adjustQuantity,
+                useCashBox: useCashBox,
+                seeOthersSales: seeOthersSales,
+                seeDebts: seeDebts,
+                changeExchangeRate: changeExchangeRate,
+                seePasscodes: seePasscodes,
+                exportData: exportData,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7169,6 +9088,21 @@ class $EmployeesTableManager
                 required int isOwner,
                 required String pinCheck,
                 Value<int> pinStopped = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<int> isSuspended = const Value.absent(),
+                Value<int> pinIsTemporary = const Value.absent(),
+                Value<int> seeCost = const Value.absent(),
+                Value<int> sellBelowPrice = const Value.absent(),
+                Value<int> discountAboveLimit = const Value.absent(),
+                Value<int> changeInvoice = const Value.absent(),
+                Value<int> refund = const Value.absent(),
+                Value<int> adjustQuantity = const Value.absent(),
+                Value<int> useCashBox = const Value.absent(),
+                Value<int> seeOthersSales = const Value.absent(),
+                Value<int> seeDebts = const Value.absent(),
+                Value<int> changeExchangeRate = const Value.absent(),
+                Value<int> seePasscodes = const Value.absent(),
+                Value<int> exportData = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EmployeesCompanion.insert(
                 id: id,
@@ -7177,6 +9111,21 @@ class $EmployeesTableManager
                 isOwner: isOwner,
                 pinCheck: pinCheck,
                 pinStopped: pinStopped,
+                role: role,
+                isSuspended: isSuspended,
+                pinIsTemporary: pinIsTemporary,
+                seeCost: seeCost,
+                sellBelowPrice: sellBelowPrice,
+                discountAboveLimit: discountAboveLimit,
+                changeInvoice: changeInvoice,
+                refund: refund,
+                adjustQuantity: adjustQuantity,
+                useCashBox: useCashBox,
+                seeOthersSales: seeOthersSales,
+                seeDebts: seeDebts,
+                changeExchangeRate: changeExchangeRate,
+                seePasscodes: seePasscodes,
+                exportData: exportData,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -7208,6 +9157,280 @@ typedef $EmployeesProcessedTableManager =
       $EmployeesUpdateCompanionBuilder,
       (EmployeeRow, BaseReferences<_$ShopDatabase, Employees, EmployeeRow>),
       EmployeeRow,
+      PrefetchHooks Function()
+    >;
+typedef $SettledChangesCreateCompanionBuilder =
+    SettledChangesCompanion Function({
+      required RecordId id,
+      required RecordId branch,
+      required RecordId device,
+      required int operation,
+      required int made,
+      required int madeAt,
+      required RecordId employee,
+      required RecordId fieldChange,
+      Value<int> rowid,
+    });
+typedef $SettledChangesUpdateCompanionBuilder =
+    SettledChangesCompanion Function({
+      Value<RecordId> id,
+      Value<RecordId> branch,
+      Value<RecordId> device,
+      Value<int> operation,
+      Value<int> made,
+      Value<int> madeAt,
+      Value<RecordId> employee,
+      Value<RecordId> fieldChange,
+      Value<int> rowid,
+    });
+
+class $SettledChangesFilterComposer
+    extends Composer<_$ShopDatabase, SettledChanges> {
+  $SettledChangesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<RecordId, RecordId, Uint8List> get id =>
+      $composableBuilder(
+        column: $table.id,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<RecordId, RecordId, Uint8List> get branch =>
+      $composableBuilder(
+        column: $table.branch,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<RecordId, RecordId, Uint8List> get device =>
+      $composableBuilder(
+        column: $table.device,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get operation => $composableBuilder(
+    column: $table.operation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get made => $composableBuilder(
+    column: $table.made,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get madeAt => $composableBuilder(
+    column: $table.madeAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<RecordId, RecordId, Uint8List> get employee =>
+      $composableBuilder(
+        column: $table.employee,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<RecordId, RecordId, Uint8List>
+  get fieldChange => $composableBuilder(
+    column: $table.fieldChange,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+}
+
+class $SettledChangesOrderingComposer
+    extends Composer<_$ShopDatabase, SettledChanges> {
+  $SettledChangesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<Uint8List> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get branch => $composableBuilder(
+    column: $table.branch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get device => $composableBuilder(
+    column: $table.device,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get operation => $composableBuilder(
+    column: $table.operation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get made => $composableBuilder(
+    column: $table.made,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get madeAt => $composableBuilder(
+    column: $table.madeAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get employee => $composableBuilder(
+    column: $table.employee,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get fieldChange => $composableBuilder(
+    column: $table.fieldChange,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $SettledChangesAnnotationComposer
+    extends Composer<_$ShopDatabase, SettledChanges> {
+  $SettledChangesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<RecordId, Uint8List> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RecordId, Uint8List> get branch =>
+      $composableBuilder(column: $table.branch, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RecordId, Uint8List> get device =>
+      $composableBuilder(column: $table.device, builder: (column) => column);
+
+  GeneratedColumn<int> get operation =>
+      $composableBuilder(column: $table.operation, builder: (column) => column);
+
+  GeneratedColumn<int> get made =>
+      $composableBuilder(column: $table.made, builder: (column) => column);
+
+  GeneratedColumn<int> get madeAt =>
+      $composableBuilder(column: $table.madeAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RecordId, Uint8List> get employee =>
+      $composableBuilder(column: $table.employee, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RecordId, Uint8List> get fieldChange =>
+      $composableBuilder(
+        column: $table.fieldChange,
+        builder: (column) => column,
+      );
+}
+
+class $SettledChangesTableManager
+    extends
+        RootTableManager<
+          _$ShopDatabase,
+          SettledChanges,
+          SettledChangeRow,
+          $SettledChangesFilterComposer,
+          $SettledChangesOrderingComposer,
+          $SettledChangesAnnotationComposer,
+          $SettledChangesCreateCompanionBuilder,
+          $SettledChangesUpdateCompanionBuilder,
+          (
+            SettledChangeRow,
+            BaseReferences<_$ShopDatabase, SettledChanges, SettledChangeRow>,
+          ),
+          SettledChangeRow,
+          PrefetchHooks Function()
+        > {
+  $SettledChangesTableManager(_$ShopDatabase db, SettledChanges table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $SettledChangesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $SettledChangesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $SettledChangesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<RecordId> id = const Value.absent(),
+                Value<RecordId> branch = const Value.absent(),
+                Value<RecordId> device = const Value.absent(),
+                Value<int> operation = const Value.absent(),
+                Value<int> made = const Value.absent(),
+                Value<int> madeAt = const Value.absent(),
+                Value<RecordId> employee = const Value.absent(),
+                Value<RecordId> fieldChange = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SettledChangesCompanion(
+                id: id,
+                branch: branch,
+                device: device,
+                operation: operation,
+                made: made,
+                madeAt: madeAt,
+                employee: employee,
+                fieldChange: fieldChange,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required RecordId id,
+                required RecordId branch,
+                required RecordId device,
+                required int operation,
+                required int made,
+                required int madeAt,
+                required RecordId employee,
+                required RecordId fieldChange,
+                Value<int> rowid = const Value.absent(),
+              }) => SettledChangesCompanion.insert(
+                id: id,
+                branch: branch,
+                device: device,
+                operation: operation,
+                made: made,
+                madeAt: madeAt,
+                employee: employee,
+                fieldChange: fieldChange,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<SettledChanges, SettledChangeRow>(table),
+                  BaseReferences<
+                    _$ShopDatabase,
+                    SettledChanges,
+                    SettledChangeRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $SettledChangesProcessedTableManager =
+    ProcessedTableManager<
+      _$ShopDatabase,
+      SettledChanges,
+      SettledChangeRow,
+      $SettledChangesFilterComposer,
+      $SettledChangesOrderingComposer,
+      $SettledChangesAnnotationComposer,
+      $SettledChangesCreateCompanionBuilder,
+      $SettledChangesUpdateCompanionBuilder,
+      (
+        SettledChangeRow,
+        BaseReferences<_$ShopDatabase, SettledChanges, SettledChangeRow>,
+      ),
+      SettledChangeRow,
       PrefetchHooks Function()
     >;
 typedef $TrialEntriesCreateCompanionBuilder = TrialEntriesCompanion Function({
@@ -7935,6 +10158,8 @@ class $ShopDatabaseManager {
       $BranchesTableManager(_db, _db.branches);
   $EmployeesTableManager get employees =>
       $EmployeesTableManager(_db, _db.employees);
+  $SettledChangesTableManager get settledChanges =>
+      $SettledChangesTableManager(_db, _db.settledChanges);
   $TrialEntriesTableManager get trialEntries =>
       $TrialEntriesTableManager(_db, _db.trialEntries);
   $AuditLogTableManager get auditLog =>
@@ -7965,5 +10190,22 @@ class ListEntriesResult {
     this.reverses,
     this.issuer,
     required this.isReversed,
+  });
+}
+
+class OpenStaffChangesResult {
+  final RecordId id;
+  final RecordId record;
+  final String field;
+  final String? value;
+  final String madeBy;
+  final bool isSettled;
+  OpenStaffChangesResult({
+    required this.id,
+    required this.record,
+    required this.field,
+    this.value,
+    required this.madeBy,
+    required this.isSettled,
   });
 }

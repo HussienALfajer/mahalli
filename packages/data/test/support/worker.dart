@@ -11,6 +11,7 @@ import 'support.dart';
 ///
 ///     worker.dart issue <folder>      issues, cancels and renames without a pause, and syncs when it is connected
 ///     worker.dart wrong-pin <folder>  tries one wrong PIN, and speaks while the PIN is still being checked
+///     worker.dart own-pin <folder>    gives the seller a temporary PIN and chooses their own, again and again
 ///
 /// The folder holds `secrets.json`, the stand-in for the key store. It says `pid <n>` first, as the server does: the
 /// tests end a program by its number.
@@ -19,7 +20,12 @@ Future<void> main(List<String> arguments) async {
   final [command, path] = arguments;
   final secrets = MemorySecrets();
   secrets.values.addAll((jsonDecode(File('$path/secrets.json').readAsStringSync()) as Map).cast<String, String>());
-  final opening = await DeviceStore(folder: Directory(path), secrets: secrets, uptime: testUptime).open();
+  final opening = await DeviceStore(
+    folder: Directory(path),
+    secrets: secrets,
+    uptime: testUptime,
+    pinCheck: command == 'own-pin' ? quickPinCheck : const PinCheck(),
+  ).open();
   final shop = (opening as ShopReady).shop;
   final person = (await shop.people.watch().first).firstWhere((employee) => employee.isOwner);
 
@@ -32,6 +38,15 @@ Future<void> main(List<String> arguments) async {
     return;
   }
 
+  if (command == 'own-pin') {
+    final seller = (await shop.people.watch().first).firstWhere((employee) => !employee.isOwner);
+    while (true) {
+      stdout.writeln('temporary ${await shop.people.giveTemporaryPin(by: person, employee: seller.id)}');
+      await shop.people.chooseOwnPin(by: seller, pin: '7315');
+      stdout.writeln('own');
+    }
+  }
+
   shop.sync.start();
   for (var i = 1; ; i += 1) {
     await shop.entries.issue(by: person, description: 'شاحن $i', amount: Money(i, Currency.syp));
@@ -39,7 +54,7 @@ Future<void> main(List<String> arguments) async {
       final open = (await shop.entries.watch().first).where((entry) => !entry.isReversal && !entry.isReversed);
       if (open.isNotEmpty) await shop.entries.reverse(by: person, entry: open.first.id);
     }
-    if (i % 5 == 0) await shop.people.rename(by: person, employee: person.id, name: 'أحمد $i');
+    if (i % 5 == 0) await shop.people.change(by: person, employee: person.id, name: 'أحمد $i');
     stdout.writeln('issued $i');
   }
 }

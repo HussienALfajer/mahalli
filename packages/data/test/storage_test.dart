@@ -54,7 +54,16 @@ void main() {
   test('a row of an insert-only table cannot be changed, deleted or replaced, through any of its unique keys', () async {
     final (_, [device, other]) = await shopOn(2);
     await device.shop.entries.issue(by: device.person, description: 'شاحن', amount: const Money(2500, Currency.syp));
-    await device.shop.people.rename(by: device.person, employee: device.person.id, name: 'أبو أحمد');
+    await device.shop.people.change(by: device.person, employee: device.person.id, name: 'أبو أحمد');
+    final (seller, _) = await device.addStaff('سامر');
+    await device.shop.sync.run();
+    await other.shop.sync.run();
+    await device.shop.people.change(by: device.person, employee: seller.id, role: Role.technician);
+    await other.shop.people.change(by: other.person, employee: seller.id, role: Role.accountant);
+    await device.shop.sync.run();
+    await other.shop.sync.run();
+    await device.shop.sync.run();
+    await device.shop.people.lookedAt(by: device.person, employee: seller.id);
     await device.shop.sync.run();
     await other.shop.sync.run();
     final db = device.shop.database;

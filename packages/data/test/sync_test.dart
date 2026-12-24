@@ -14,6 +14,7 @@ const _shared = {
   'employees': 'id',
   'trial_entries': 'id',
   'audit_log': 'id',
+  'settled_changes': 'id',
   'field_changes': 'id',
   'receipts': 'device, number',
 };
@@ -64,6 +65,9 @@ Future<List<String>> randomShop(int seed, {ExchangeReply Function(ExchangeReply 
     if (without != null) device.weather.tamper = (reply) => without(reply, random);
   }
 
+  final (seller, _) = await devices.first.addStaff('سامر');
+  await settleAll(devices);
+
   var issued = 0;
   var total = 0;
   for (var step = 0; step < 160; step += 1) {
@@ -80,8 +84,11 @@ Future<List<String>> randomShop(int seed, {ExchangeReply Function(ExchangeReply 
         }
         issued += 1;
         total += amount;
-      case < 6:
-        await device.shop.people.rename(by: device.person, employee: device.person.id, name: 'أحمد $step');
+      case 5:
+        const roles = [Role.branchManager, Role.seller, Role.technician, Role.accountant];
+        await device.shop.people.change(by: device.person, employee: seller.id, role: roles[random.nextInt(4)]);
+      case < 5:
+        await device.shop.people.change(by: device.person, employee: device.person.id, name: 'أحمد $step');
       case 6 when step.isEven:
         await device.restart();
       case 7:
@@ -160,10 +167,10 @@ void main() {
       ahead.now = () => time.add(const Duration(days: 400));
       await ahead.restart();
       honest.weather.isDown = true;
-      await ahead.shop.people.rename(by: ahead.person, employee: ahead.person.id, name: 'من جهاز ساعته متقدمة');
+      await ahead.shop.people.change(by: ahead.person, employee: ahead.person.id, name: 'من جهاز ساعته متقدمة');
       await ahead.shop.sync.run();
       honest.now = () => time.add(const Duration(hours: 1));
-      await honest.shop.people.rename(by: honest.person, employee: honest.person.id, name: 'الاسم الأحدث');
+      await honest.shop.people.change(by: honest.person, employee: honest.person.id, name: 'الاسم الأحدث');
       await settleAll([honest, ahead]);
       expect(await ownerNameOn(honest), await ownerNameOn(ahead));
       return ownerNameOn(honest);
@@ -187,7 +194,7 @@ void main() {
       await issue(first, i * 1000, currency: i.isEven ? Currency.usd : Currency.syp);
     }
     await first.shop.entries.reverse(by: first.person, entry: (await entriesOf(first)).first.id);
-    await first.shop.people.add(by: first.person, name: 'سامر', pinOwner: PinOwner.staff, pin: '4826');
+    await first.addStaff('سامر');
     final before = await contentOf(first, without: {'receipts'});
 
     await first.connect();
@@ -212,7 +219,7 @@ void main() {
             Operation.seal(
               device: entry.operation.device,
               number: entry.operation.number,
-              format: 2,
+              format: 3,
               made: entry.operation.made,
               madeAt: entry.operation.madeAt,
               body: '{"from":"the future"}',
@@ -303,10 +310,14 @@ void main() {
 
   test('neither a PIN nor a secret gets into an operation, the server\'s files or its log', () async {
     final (server, [first, second]) = await shopOn(2);
-    const pins = [ownerPin, '4826', '7315'];
-    final employee = await first.shop.people.add(by: first.person, name: 'سامر', pinOwner: PinOwner.staff, pin: pins[1]);
-    await first.shop.people.setPin(by: first.person, employee: employee, pin: pins[2]);
-    await first.shop.people.signIn(employee, pins[1]);
+    final (seller, temporary) = await first.addStaff('سامر');
+    await first.shop.people.chooseOwnPin(by: seller, pin: '7315');
+    await first.shop.people.changeOwnPin(by: seller, present: '7315', pin: '8462');
+    await first.shop.people.signIn(seller.id, '9753');
+    final given = await first.shop.people.giveTemporaryPin(by: first.person, employee: seller.id);
+    await first.shop.people.suspend(by: first.person, employee: seller.id);
+    final again = await first.shop.people.bringBack(by: first.person, employee: seller.id);
+    final pins = [ownerPin, temporary, '7315', '8462', '9753', given, again];
     await settleAll([first, second]);
     final secrets = [...pins, ...first.secrets.values.values, ...second.secrets.values.values];
     for (final row in await second.rows('SELECT body FROM operations')) {

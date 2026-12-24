@@ -87,9 +87,9 @@ final class DeviceStore {
     try {
       // Any other problem is not about the key and is not hidden: a key called missing can be given up in [startAfresh].
       if (inBackground) {
-        await ShopDatabase.tryKeyInBackground(_file.path, databaseKey);
+        await ShopDatabase.prepareInBackground(_file.path, databaseKey);
       } else {
-        ShopDatabase.tryKey(_file.path, databaseKey);
+        ShopDatabase.prepare(_file.path, databaseKey);
       }
     } on CannotOpenDatabase {
       return const KeyMissing();
@@ -128,7 +128,15 @@ final class DeviceStore {
         rows: [
           NewRow('shops', {'id': ids.next(), 'name': shopName, 'time_zone': ShopTimeZone.damascus.name}),
           NewRow('branches', {'id': branch, 'name': shopName}),
-          People.newEmployee(id: owner, branch: branch, name: ownerName, pinOwner: PinOwner.owner, pinCheck: check),
+          People.newEmployee(
+            id: owner,
+            branch: branch,
+            name: ownerName.trim(),
+            role: Role.owner,
+            permissions: usualPermissions(Role.owner),
+            pinCheck: check,
+            pinIsTemporary: false,
+          ),
           shop.recorder.audit(branch: branch, event: 'shop.created', employee: owner, newValue: shopName),
         ],
       ),
@@ -205,7 +213,7 @@ final class DeviceStore {
     if (found is! NoShop) throw StateError('This device already holds a shop');
   }
 
-  static const _suffixes = ['', '-wal', '-shm'];
+  static const _suffixes = ['', '-wal', '-shm', ShopDatabase.copySuffix];
 
   Future<ShopDatabase> _newFile() async {
     _deleteFile();
@@ -293,7 +301,46 @@ final class Shop {
     final String address => Uri.parse(address),
   };
 
-  Future<Duration> signOutAfter() async => Duration(minutes: (await _db.select(_db.thisDevice).getSingle()).signOutAfterMinutes);
+  /// What the shop has (decision 0015). Everything, until the first exchange of a device that has just joined.
+  Stream<ShopFeatures> watchFeatures() => _db
+      .select(_db.shops)
+      .watch()
+      .map(
+        (rows) => switch (rows.firstOrNull) {
+          null => ShopFeatures.all,
+          final row => ShopFeatures({
+            for (final group in FeatureSwitch.values)
+              if (switch (group) {
+                    FeatureSwitch.devices => row.devices,
+                    FeatureSwitch.used => row.used,
+                    FeatureSwitch.repair => row.repair,
+                    FeatureSwitch.software => row.software,
+                    FeatureSwitch.topup => row.topup,
+                  } ==
+                  1)
+                group,
+          }),
+        },
+      );
+
+  /// After how many minutes without a touch this work device signs out.
+  Stream<int> watchSignOutAfter() => _db.select(_db.thisDevice).watchSingle().map((row) => row.signOutAfterMinutes).distinct();
+
+  /// Sets it for this work device only. The audit log of the shop says that it was done.
+  Future<void> setSignOutAfter({required Employee by, required int minutes}) async {
+    if (!signOutChoices.contains(minutes)) throw ArgumentError.value(minutes, 'minutes', 'Not one of the choices');
+    await recorder.save(() async {
+      final before = (await _db.select(_db.thisDevice).getSingle()).signOutAfterMinutes;
+      if (!(await people.present(by)).managesStaff) throw const NotAllowed('the time of signing out');
+      return OperationBody(
+        kind: 'device.sign_out_after',
+        by: by.id,
+        rows: [
+          recorder.audit(branch: by.branch, event: 'device.sign_out_after', employee: by.id, oldValue: '$before', newValue: '$minutes'),
+        ],
+      );
+    }, andAlso: () => _db.update(_db.thisDevice).write(ThisDeviceCompanion(signOutAfterMinutes: Value(minutes))));
+  }
 
   /// Moves a local shop to connected mode. Nothing is typed again: the exchange starts from operation 1.
   Future<void> connect({required Uri server, required String code}) async {

@@ -80,6 +80,7 @@ CREATE TABLE field_changes (
 ) STRICT AS FieldChangeRow;
 CREATE INDEX field_changes_by_field ON field_changes (target_table, record, field);
 CREATE INDEX field_changes_by_operation ON field_changes (device, number);
+CREATE INDEX field_changes_by_replaced ON field_changes (replaces);
 
 -- A document and an audit entry also keep where they come from: the device, its operation, and both clocks (decision
 -- 0008). These four columns are filled in from the operation and do not travel twice.
@@ -89,7 +90,13 @@ CREATE INDEX field_changes_by_operation ON field_changes (device, number);
 CREATE TABLE shops (
   id BLOB NOT NULL PRIMARY KEY MAPPED BY `const RecordIdConverter()`,
   name TEXT NOT NULL,
-  time_zone TEXT NOT NULL
+  time_zone TEXT NOT NULL,
+  -- The feature switches of release 1 (decision 0015), named by their keys. A shop has everything until told otherwise.
+  devices INTEGER NOT NULL DEFAULT 1,
+  used INTEGER NOT NULL DEFAULT 1,
+  repair INTEGER NOT NULL DEFAULT 1,
+  software INTEGER NOT NULL DEFAULT 1,
+  topup INTEGER NOT NULL DEFAULT 1
 ) STRICT AS ShopRow;
 
 CREATE TABLE branches (
@@ -103,8 +110,40 @@ CREATE TABLE employees (
   name TEXT NOT NULL,
   is_owner INTEGER NOT NULL,
   pin_check TEXT NOT NULL,
-  pin_stopped INTEGER NOT NULL DEFAULT 0
+  pin_stopped INTEGER NOT NULL DEFAULT 0,
+  -- What follows came with format 2. An operation of format 1 leaves it out, so the defaults are what that person is
+  -- now: a seller with the usual permissions. Where is_owner is 1, that alone counts and the role says nothing.
+  role TEXT NOT NULL DEFAULT 'seller',
+  is_suspended INTEGER NOT NULL DEFAULT 0,
+  -- Changes only together with pin_check.
+  pin_is_temporary INTEGER NOT NULL DEFAULT 0,
+  see_cost INTEGER NOT NULL DEFAULT 0,
+  sell_below_price INTEGER NOT NULL DEFAULT 0,
+  discount_above_limit INTEGER NOT NULL DEFAULT 0,
+  change_invoice INTEGER NOT NULL DEFAULT 0,
+  refund INTEGER NOT NULL DEFAULT 0,
+  adjust_quantity INTEGER NOT NULL DEFAULT 0,
+  use_cash_box INTEGER NOT NULL DEFAULT 0,
+  see_others_sales INTEGER NOT NULL DEFAULT 0,
+  see_debts INTEGER NOT NULL DEFAULT 1,
+  change_exchange_rate INTEGER NOT NULL DEFAULT 0,
+  see_passcodes INTEGER NOT NULL DEFAULT 0,
+  export_data INTEGER NOT NULL DEFAULT 0
 ) STRICT AS EmployeeRow;
+
+-- Changes that need nobody's attention any more, although a change made without seeing them counts too: the owner looked
+-- at the difference, or the value was changed again by somebody who saw both.
+CREATE TABLE settled_changes (
+  id BLOB NOT NULL PRIMARY KEY MAPPED BY `const RecordIdConverter()`,
+  branch BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  device BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  operation INTEGER NOT NULL,
+  made INTEGER NOT NULL,
+  made_at INTEGER NOT NULL,
+  employee BLOB NOT NULL MAPPED BY `const RecordIdConverter()`,
+  field_change BLOB NOT NULL MAPPED BY `const RecordIdConverter()`
+) STRICT AS SettledChangeRow;
+CREATE INDEX settled_changes_by_change ON settled_changes (field_change);
 
 -- The trivial record of the walking skeleton: a numbered document with one amount. It is no feature of the catalogue
 -- and leaves with the first real document (milestone M3).
@@ -158,6 +197,17 @@ changesOfField: SELECT c.* FROM field_changes c
     INNER JOIN operations o ON o.device = c.device AND o.number = c.number
     LEFT JOIN receipts r ON r.device = c.device AND r.number = c.number
   WHERE c.target_table = :table AND c.record = :record AND c.field = :field
+  ORDER BY min(o.made, coalesce(r.received, o.made)) DESC, c.device DESC, c.number DESC, c.id DESC;
+
+-- The changes of the staff that no other change replaces, the one that counts first. More than one for a field means that
+-- they were made without seeing each other.
+openStaffChanges: SELECT c.id, c.record, c.field, c.value, CAST(json_extract(o.body, '$.by') AS TEXT) AS made_by,
+    EXISTS (SELECT 1 FROM settled_changes s WHERE s.field_change = c.id) AS is_settled
+  FROM field_changes c
+    INNER JOIN operations o ON o.device = c.device AND o.number = c.number
+    LEFT JOIN receipts r ON r.device = c.device AND r.number = c.number
+  WHERE c.target_table = 'employees' AND c.field IN :fields
+    AND NOT EXISTS (SELECT 1 FROM field_changes x WHERE x.replaces = c.id)
   ORDER BY min(o.made, coalesce(r.received, o.made)) DESC, c.device DESC, c.number DESC, c.id DESC;
 
 -- The latest moment anything known here counts as made.
