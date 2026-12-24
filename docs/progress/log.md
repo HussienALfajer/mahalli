@@ -2,6 +2,17 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-24 Spec S-002 written: the exchange rate and the currency engine
+
+- Done: `docs/specs/S-002-exchange-rate.md`, status `draft`, 25 acceptance checks, no open marker. Branch `feat/s-002-exchange-rate`. F-CSH-001 to F-CSH-004 are `specified`. No product code.
+- Decisions by the owner: the calculation of F-CSH-001 is built now and the feature is completed with the first invoice, so the roadmap lists it under M3; the market rate prices goods at first and the owner can change it; a daily line on the home until the rate is recorded, with one press for "unchanged"; the only other choice for customers is pounds with the USD equivalent, after a warning; the migration tool is an option in an amount field; the equivalent in old pounds is one setting for the shop, off at first; only the owner changes the settings of the currency; the worked numbers in the spec.
+- Chosen by the session and waiting for the owner's approval: points 9 to 15 under "Assumptions and clarifications" of the spec.
+- Reviewed by a fresh reader before approval: twelve defects, all corrected in the spec. The gravest: a check demanded that a rate made with a clock running ahead loses, while 0009 lets it count from the moment the server received it.
+- Rejected: proving the frozen rate with a trial entry, because its columns would stay in the format of the log for ever while the entry itself leaves in M3.
+- Left for later specs: hiding USD completely inside the shop (C-03), with the first screen that shows a cost in M2; what a rate change does to an unfinished invoice, with the sale in M3.
+- Verified by: `node scripts/verify.mjs`: OK. The worked numbers and the rounding table were calculated again by a script.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-24 S-001 built and verified: staff, sign-in, permissions and the frame
 
 - Decision by the owner: measure on the connected Galaxy A56, which is no low-end phone, and build. The gate of 0003 is postponed to before M2, not passed (0017, with all figures). Found by the measurement and corrected: a hidden progress mark redrew every form about 120 times a second.

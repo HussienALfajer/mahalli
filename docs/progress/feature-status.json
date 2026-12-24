@@ -422,20 +422,20 @@
       "slice": null
     },
     "F-CSH-001": {
-      "status": "not_started",
-      "slice": null
+      "status": "specified",
+      "slice": "S-002"
     },
     "F-CSH-002": {
-      "status": "not_started",
-      "slice": null
+      "status": "specified",
+      "slice": "S-002"
     },
     "F-CSH-003": {
-      "status": "not_started",
-      "slice": null
+      "status": "specified",
+      "slice": "S-002"
     },
     "F-CSH-004": {
-      "status": "not_started",
-      "slice": null
+      "status": "specified",
+      "slice": "S-002"
     },
     "F-CSH-005": {
       "status": "not_started",

@@ -65,13 +65,13 @@ M0 is done when all three hold: every decision that "When each decision is neede
 
 In parallel and outside the code, the owner collects the field answers that `docs/product/open-questions.md` asks for. None of them blocks M0.
 
-### M1 Platform base (16 features)
+### M1 Platform base (15 features)
 
 What every later slice stands on: staff, permissions, the audit log, the currency engine, the offline base and the two modes. The low-end phone gate of decision 0003 is due before M2 (0017). It starts only after the decisions that `docs/decisions/README.md` places before M1 have accepted records (they do: feature switches in 0015, navigation and the home screen in 0016). From here on every optional screen asks its feature switch (decision 0005), although switching a shop's features by code or from the control panel arrives in M7.
 
 - F-OFF-001 to F-OFF-005, F-BRN-001, F-LIC-001, F-LIC-009
 - F-EMP-001 to F-EMP-004
-- F-CSH-001 to F-CSH-004
+- F-CSH-002 to F-CSH-004
 
 ### M2 Stock and purchasing (18 features)
 
@@ -82,12 +82,12 @@ Stock enters through purchases; devices by IMEI, accessories and parts by quanti
 - F-PRT-001, F-PRT-002
 - F-PUR-001 to F-PUR-004
 
-### M3 Sales, cash boxes, debts and data safety (30 features)
+### M3 Sales, cash boxes, debts and data safety (31 features)
 
-The invoice, the money it moves, the customer who pays later, and the safety a real shop needs before it trusts the system.
+The invoice, the money it moves, the customer who pays later, and the safety a real shop needs before it trusts the system. The calculation behind the rate frozen on each invoice line is built in M1 with S-002; its feature is completed here, with the first invoice (the owner, 2026-12-24).
 
 - F-POS-001 to F-POS-012, F-NEW-006, F-PRT-003, F-LIC-005
-- F-CSH-005 to F-CSH-009
+- F-CSH-001, F-CSH-005 to F-CSH-009
 - F-DEB-001 to F-DEB-004
 - F-CRM-001, F-CRM-004
 - F-BAK-001 to F-BAK-003, F-LIC-012
