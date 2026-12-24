@@ -2,6 +2,19 @@
 
 Append-only, newest first. One entry per working session, five to ten points: what was done, how it was verified (the command and its result), what was tried and rejected, decisions taken, and what comes next. Corrections are new entries; old entries are not edited.
 
+## 2026-12-24 S-002 built and verified: the exchange rate and the currency engine
+
+- Done: the rules in `packages/rules` (reading a rate, the question before a doubtful one, USD to pounds, cash rounding, old pounds, what a customer reads); the rates and the settings of the currency in the shop's database, with its second migration and format 3 of the log; in the client the page of the rate, its form, the line on the home, the settings of the currency and the option for old pounds in an amount field.
+- Reviewed by a `critic` (eleven findings) and a `spec-reviewer` (ten), one round each. What was corrected and what was not, with reasons, is in the "Verification record" of the spec. The gravest: «لم يُحفظ السعر» stayed on the screen after the rate had been saved another way; and midnight in the first seconds after opening brought no line, which the test had hidden by setting the clock back.
+- Found by looking at the images: the black button stood on saving a rate that was probably typed in old pounds.
+- Tried: the program of S-001 itself, given a rate recorded by this version. It asks for an update and keeps working.
+- The journey failed once: its Windows window was minimised. The first error was hidden by a second one in the cleaning up, which is corrected.
+- The Stop hook was seen firing for the first time: it stopped the end of a turn because a table had been written into a module file, where the catalogue reads every table.
+- Differs from the spec: the steps of rounding that are offered are a list in the code, not data (BR-14).
+- Verified by: `node scripts/verify.mjs`: OK, 457 tests and 3 builds. `node scripts/e2e.mjs`: OK in 223 seconds, both directions, with AC-23. Both release builds were used by hand, on Windows and on an emulator.
+- Not verified: a real cheap phone, daylight, a screen reader, a person from a shop, the text of the circular (Q-02). The private page that shows the design system was not updated; it stands at the state before S-001.
+- Next: see `docs/progress/STATUS.md`.
+
 ## 2026-12-24 Spec S-002 approved
 
 - Decision by the owner: the spec S-002 is approved as written, with points 9 to 15 that the session had chosen. Its status is `ready` and its acceptance checks are frozen.

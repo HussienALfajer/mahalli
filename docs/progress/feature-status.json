@@ -422,20 +422,32 @@
       "slice": null
     },
     "F-CSH-001": {
-      "status": "in_progress",
+      "status": "implemented",
       "slice": "S-002"
     },
     "F-CSH-002": {
-      "status": "in_progress",
-      "slice": "S-002"
+      "status": "verified",
+      "slice": "S-002",
+      "verified": {
+        "date": "2026-12-24",
+        "evidence": "docs/specs/S-002-exchange-rate.md, AC-1 to AC-8, AC-12, AC-19, AC-22 to AC-24"
+      }
     },
     "F-CSH-003": {
-      "status": "in_progress",
-      "slice": "S-002"
+      "status": "verified",
+      "slice": "S-002",
+      "verified": {
+        "date": "2026-12-24",
+        "evidence": "docs/specs/S-002-exchange-rate.md, AC-15, AC-20"
+      }
     },
     "F-CSH-004": {
-      "status": "in_progress",
-      "slice": "S-002"
+      "status": "verified",
+      "slice": "S-002",
+      "verified": {
+        "date": "2026-12-24",
+        "evidence": "docs/specs/S-002-exchange-rate.md, AC-13, AC-14, AC-16 to AC-18"
+      }
     },
     "F-CSH-005": {
       "status": "not_started",

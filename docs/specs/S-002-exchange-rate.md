@@ -1,6 +1,6 @@
 # S-002 The exchange rate and the currency engine
 
-- Status: in_progress
+- Status: verified
 - Approved: 2026-12-24
 - Milestone: M1
 - Delivers: F-CSH-002, F-CSH-003, F-CSH-004; and the calculation of F-CSH-001, which is completed by the first invoice in M3 (see "What becomes of F-CSH-001")
@@ -316,10 +316,49 @@ Not checked by this slice: the text of the circular (Q-02), whether shops round 
 
 ## Verification record
 
-Filled in at close, one entry per acceptance check: the date, the command that was run and the relevant lines of its output, or the path of a screenshot in the folder S-002 of `docs/specs/evidence/`. A check that was not run is listed as not run, with the reason.
+Run on 2026-12-24 on the branch `feat/s-002-exchange-rate`. Tests are named after the check they prove; the whole suite ran with `node scripts/verify.mjs`.
 
-- AC-1 to AC-25: not run, nothing is built yet.
+| Command | Result |
+|---|---|
+| `node scripts/verify.mjs` | OK: 457 tests (rules 85, sync 14, data 102, server 15, client 241), format, analysis, and the builds of the server, Windows and Android. Before the slice there were 323, and none was taken away |
+| `node scripts/e2e.mjs --avd Medium_Phone_API_36.1` | "OK: the journey passed on Windows and on Android, each as the first and as the second work device", 223 seconds. An earlier run failed because its Windows window was minimised; in this one it was kept drawn |
+| The program of S-001, taken from `main`, given a rate recorded by this version | It stopped with `needsUpdate`, went on issuing entries, and its entries reached the other device. Run once by hand, not part of the suite |
+| Release builds in use | On Windows and on an emulator, joined through a trial server on this machine: `docs/specs/evidence/S-002/`: `windows-first-rates.png`, `windows-old-pounds-question.png`, `android-rate-saved-offline.png` (a rate saved with the network off, old pounds switched on from Windows), `windows-shows-the-phones-rate.png` (the same rate after the network came back), opened and judged |
+
+| Check | Evidence | Result |
+|---|---|---|
+| AC-1, AC-2 | `packages/data/test/currency_book_test.dart`, and through the screens in `apps/client/test/exchange_rate_test.dart` | passed |
+| AC-3, AC-4 | `packages/rules/test/currency_test.dart`, the same data test, `exchange_rate_test.dart` | passed |
+| AC-5 | `packages/rules/test/currency_test.dart`; `currency_book_test.dart` tries each of the five roles and the seller with the permission below the interface; `exchange_rate_test.dart` | passed |
+| AC-6, AC-8 | `currency_book_test.dart`, `exchange_rate_test.dart` | passed |
+| AC-7 | `packages/data/test/kill_rates_test.dart`: a program killed at random moments | passed |
+| AC-9, AC-13, AC-18 | `packages/rules/test/currency_test.dart`, with 100,000 random amounts each for AC-13 and AC-18 | passed |
+| AC-10, AC-11 | `packages/rules/test/currency_test.dart`, `currency_book_test.dart`; the screen of AC-11 in `apps/client/test/currency_settings_test.dart` | passed |
+| AC-12, AC-14, AC-15 | `currency_book_test.dart`, `currency_settings_test.dart`; the function of BR-19 in `packages/rules/test/currency_test.dart` | passed |
+| AC-16, AC-17 | `currency_settings_test.dart`; the other device in `currency_book_test.dart` | passed |
+| AC-19 | `currency_book_test.dart` | passed |
+| AC-20 | `apps/client/test/currency_screens_{phone,desktop,small,window}_test.dart`; images under `apps/client/test/approved/`, each opened | passed |
+| AC-21, AC-22 | `exchange_rate_test.dart` | passed |
+| AC-23 | the journey: "no rate on the other", "rate", "rate is there", in both directions | passed |
+| AC-24 | `currency_book_test.dart`, in both orders, with the right clock and with one a day ahead | passed |
+| AC-25 | `packages/data/test/earlier_version_test.dart`, on a database and a log written by S-001; the format of the new records in `currency_book_test.dart`, a device that meets a newer format in `sync_test.dart`, and the run with the old program above | passed |
+
+Reviews, one round each. The `critic` had eleven findings on the rendered screens. Corrected: the black button stood on saving a rate that is probably in old pounds, now on «تعديل»; the value in use was greyed when it had no rate; «سعر جديد» was offered while the rates could not be read; numbers and dates broke across lines; the band of a failed save stood in the wrong place; one example for old pounds instead of two; the weight of the label of a switch; two images were taken in the wrong position. Not taken over, because they change approved strings or screens, and left to the owner:
+
+- The page of the rate does not say in words that its rate is not of today; only the line of the home does.
+- «منذ» after «السعر لم يتغيّر» names the time of the confirmation, which can be read as the time of a change, and the history does not mark a confirmed rate.
+- The button «السعر لم يتغيّر» on the home does not carry the value; the line above it does.
+- A first rate that is far too large gets the ordinary question of BR-7 only, and «سجّل هذا السعر أولًا.» does not lead to the form.
+
+The `spec-reviewer` had ten findings, none of them a wrong amount, a lost record or a broken permission. Corrected, each with a test: «لم يُحفظ السعر» stayed after a rate had been recorded another way; midnight in the first seconds after opening did not bring the line, and the test for it had gone back in time and hidden that; rates that cannot be read hid every other line of the home; the question before another rate in use could name a price that had changed meanwhile; the data layer took a rate with more than two decimals. Added: the tests for AC-17 on two devices, for the format in AC-25 and for a rate in use that is weeks old, and the missing images of AC-20. The tenth is the first point under "As-built notes".
+
+Not checked: a real cheap phone (0017), daylight, a screen reader, a person from a shop, the text of the circular (Q-02), whether shops round as BR-14 does.
 
 ## As-built notes
 
-Filled in at close: what differs from the spec and why, follow-ups, and which rules were promoted where.
+- **BR-14 says that the steps are data.** The direction and the step that a shop chose are data, and a device applies any step that another one sends. The list of the four that are offered is in the code, `CashRounding.steps`: if a new note appears, offering its step needs an update of the application.
+- Two headings were added on the screen of rounding, «الاتجاه» and «الخطوة (ل.س)», because the two groups of choices could not be told apart without them.
+- «السعر لم يتغيّر» stands inside the panel of the rate on its page, so that the page has one black button.
+- When a rate looks like old pounds, «تعديل» is the black answer and «حفظ السعر» the outlined one.
+- While the rates cannot be read, the page of the rate offers no «سعر جديد»; the home then says so to whoever may record a rate, and shows its other lines.
+- The rules are in `docs/product/modules/11-cash-currency.md`, with what M2, M3 and M7 still owe; the terms in `GLOSSARY.md`; the components on their pages in `docs/design/components/`.
